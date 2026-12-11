@@ -1,20 +1,18 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Camera))]
 public class CameraFollow2D : MonoBehaviour
 {
+    [SerializeField] private Camera mainCamera;
     [SerializeField] private Transform target;
     [SerializeField] private float smoothTime = 0.18f;
     [SerializeField] private float mouseLookAhead = 1.2f;
 
-    private Camera cam;
     private Vector3 velocity;
     private float fixedZ;
 
     private void Awake()
     {
-        cam = GetComponent<Camera>();
         fixedZ = transform.position.z;
     }
 
@@ -38,11 +36,11 @@ public class CameraFollow2D : MonoBehaviour
     {
         var basePos = new Vector3(target.position.x, target.position.y, fixedZ);
 
-        if (mouseLookAhead <= 0f || Mouse.current == null)
+        if (mouseLookAhead <= 0f || Mouse.current == null || mainCamera == null)
             return basePos;
 
         var mousePos = Mouse.current.position.ReadValue();
-        var viewport = cam.ScreenToViewportPoint(mousePos);
+        var viewport = mainCamera.ScreenToViewportPoint(mousePos);
 
         var offset = new Vector2(
             Mathf.Clamp((viewport.x - 0.5f) * 2f, -1f, 1f),
