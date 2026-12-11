@@ -1,50 +1,101 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class HexCellUI : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPointerExitHandler
+public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    [SerializeField] private Image cellImage;
-    [SerializeField] private Color normalColor = new(0.2f, 0.22f, 0.28f, 1f);
-    [SerializeField] private Color hoverColor = new(0.32f, 0.38f, 0.48f, 1f);
+    [Header("Компоненты клетки")]
+    [SerializeField] private RectTransform rectTransform;
+    [SerializeField] private Image backgroundImage;
+    [SerializeField] private Image highlightImage;
+    [SerializeField] private TMP_Text roleLabel;
 
-    private HexGridView _grid;
+    [Header("Цвета ролей")]
+    [SerializeField] private Color buildableColor = new(0.22f, 0.24f, 0.28f, 1f);
+    [SerializeField] private Color coreColor = new(0.95f, 0.78f, 0.25f, 1f);
+    [SerializeField] private Color blockedColor = new(0.14f, 0.15f, 0.18f, 0.75f);
+    [SerializeField] private Color nightmareTargetColor = new(0.55f, 0.22f, 0.65f, 1f);
+    [SerializeField] private Color lightSourceTargetColor = new(0.25f, 0.72f, 0.85f, 1f);
 
     public HexCoords Coords { get; private set; }
-    public RectTransform RectTransform { get; private set; }
-    public HexModuleUI Occupant { get; set; }
-    public bool IsOccupied => Occupant != null;
+    public HexCellType CellType { get; private set; }
+    public bool IsOccupied { get; private set; }
 
-    public void Initialize(HexCoords coords, HexGridView grid)
+    public Vector2 BoardLocalPosition => rectTransform.anchoredPosition;
+    public bool CanPlaceModule => CellType == HexCellType.Buildable && !IsOccupied;
+
+    private void Reset()
     {
-        Coords = coords;
-        _grid = grid;
-        RectTransform = GetComponent<RectTransform>();
-
-        if (cellImage != null)
-            cellImage.color = normalColor;
+        rectTransform = GetComponent<RectTransform>();
+        backgroundImage = GetComponent<Image>();
     }
 
-    public void OnDrop(PointerEventData eventData)
+    public void Initialize(HexCoords coords, HexCellType cellType, Vector2 localPosition, Vector2 cellSize)
     {
-        if (eventData.pointerDrag == null) return;
+        Coords = coords;
+        CellType = cellType;
+        IsOccupied = false;
 
-        var module = eventData.pointerDrag.GetComponent<HexModuleUI>();
-        if (module != null)
+        if (rectTransform != null)
         {
-            _grid.TryMoveModule(module, this);
+            rectTransform.anchoredPosition = localPosition;
+            rectTransform.sizeDelta = cellSize;
+            rectTransform.localScale = Vector3.one;
         }
+
+        ApplyVisuals();
+        SetHighlighted(false);
+    }
+
+    public void SetOccupied(bool occupied)
+    {
+        IsOccupied = occupied;
+        if (occupied)
+            SetHighlighted(false);
+    }
+
+    public void SetHighlighted(bool active)
+    {
+        if (highlightImage != null)
+            highlightImage.enabled = active;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (cellImage != null)
-            cellImage.color = hoverColor;
+        if (CanPlaceModule)
+            SetHighlighted(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (cellImage != null)
-            cellImage.color = normalColor;
+        SetHighlighted(false);
+    }
+
+    private void ApplyVisuals()
+    {
+        if (backgroundImage != null)
+        {
+            backgroundImage.color = CellType switch
+            {
+                HexCellType.Core => coreColor,
+                HexCellType.Blocked => blockedColor,
+                HexCellType.NightmareTarget => nightmareTargetColor,
+                HexCellType.LightSourceTarget => lightSourceTargetColor,
+                _ => buildableColor
+            };
+        }
+
+        if (roleLabel != null)
+        {
+            roleLabel.text = CellType switch
+            {
+                HexCellType.Core => "ЯДРО",
+                HexCellType.Blocked => "×",
+                HexCellType.NightmareTarget => "КОШМАР",
+                HexCellType.LightSourceTarget => "СВЕТ",
+                _ => string.Empty
+            };
+        }
     }
 }

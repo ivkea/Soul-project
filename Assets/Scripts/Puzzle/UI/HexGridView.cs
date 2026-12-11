@@ -3,91 +3,108 @@ using UnityEngine;
 
 public class HexGridView : MonoBehaviour
 {
-    [Header("Параметры сетки")]
-    [SerializeField] private int gridRadius = 2;
-    [SerializeField] private float hexRadius = 55f;
-    [SerializeField] private float cellGap = 4f;
+    private const float Sqrt3 = 1.7320508f;
 
-    [Header("Контейнеры на Canvas")]
-    [Tooltip("Должен быть ВЫШЕ в иерархии, чтобы ячейки рисовались под модулями")]
-    [SerializeField] private RectTransform cellsContainer;
-    [Tooltip("Контейнер для перетаскиваемых модулей")]
-    [SerializeField] private RectTransform modulesContainer;
-
-    [Header("Префабы")]
+    [Header("Ссылки")]
     [SerializeField] private HexCellUI cellPrefab;
-    [SerializeField] private HexModuleUI modulePrefab;
+    [SerializeField] private RectTransform cellsContainer;
 
-    private readonly Dictionary<HexCoords, HexCellUI> _cells = new();
+    [Header("Геометрия сетки")]
+    [SerializeField] private int gridRadius = 3;
+    [SerializeField] private float hexRadius = 60f;
+    [Range(0.75f, 1f)]
+    [SerializeField] private float cellFillRatio = 0.94f;
+    [SerializeField] private bool blockInnerRing = true;
 
-    private void Start()
+    [Header("Целевые порты на поле")]
+    [SerializeField]
+    private List<HexCoords> nightmareTargetCoords = new()
+    {
+        new HexCoords(3, 0)
+    };
+    [SerializeField]
+    private List<HexCoords> lightSourceTargetCoords = new()
+    {
+        new HexCoords(-3, 2)
+    };
+
+    private readonly Dictionary<HexCoords, HexCellUI> cells = new();
+
+    public IReadOnlyDictionary<HexCoords, HexCellUI> Cells => cells;
+    public HexCellUI CoreCell { get; private set; }
+    public float HexRadius => hexRadius;
+    public float BoardOuterRadius => (gridRadius + 0.5f) * hexRadius * Sqrt3;
+
+    private void Awake()
     {
         GenerateGrid();
-        SpawnModuleAt(new HexCoords(0, 0));
     }
 
     public void GenerateGrid()
     {
         ClearGrid();
 
-        float stepRadius = hexRadius + cellGap;
-        Vector2 visualSize = new Vector2(Mathf.Sqrt(3f) * hexRadius, 2f * hexRadius);
+        if (cellPrefab == null || cellsContainer == null) return;
 
-        for (int q = -gridRadius; q <= gridRadius; q++)
+        var cellSize = new Vector2(
+            hexRadius * Sqrt3 * cellFillRatio,
+            hexRadius * 2f * cellFillRatio
+        );
+
+        for (var q = -gridRadius; q <= gridRadius; q++)
         {
-            int rMin = Mathf.Max(-gridRadius, -q - gridRadius);
-            int rMax = Mathf.Min(gridRadius, -q + gridRadius);
+            var rMin = Mathf.Max(-gridRadius, -q - gridRadius);
+            var rMax = Mathf.Min(gridRadius, -q + gridRadius);
 
-            for (int r = rMin; r <= rMax; r++)
+            for (var r = rMin; r <= rMax; r++)
             {
-                HexCoords coords = new HexCoords(q, r);
-                HexCellUI cell = Instantiate(cellPrefab, cellsContainer);
-                cell.name = $"HexCell_{q}_{r}";
+                var coords = new HexCoords(q, r);
+                var cellType = ResolveCellType(coords);
+                var localPos = coords.ToLocalPosition(hexRadius);
 
-                RectTransform rt = cell.GetComponent<RectTransform>();
-                rt.sizeDelta = visualSize;
-                rt.anchoredPosition = coords.ToAnchoredPosition(stepRadius);
+                var cell = Instantiate(cellPrefab, cellsContainer);
+                cell.name = $"Hex_{q}_{r}_{cellType}";
+                cell.Initialize(coords, cellType, localPos, cellSize);
 
-                cell.Initialize(coords, this);
-                _cells[coords] = cell;
+                cells[coords] = cell;
+
+                if (cellType == HexCellType.Core)
+                    CoreCell = cell;
             }
         }
     }
 
-    public HexModuleUI SpawnModuleAt(HexCoords coords)
+    public bool TryGetCell(HexCoords coords, out HexCellUI cell) =>
+        cells.TryGetValue(coords, out cell);
+
+    private HexCellType ResolveCellType(HexCoords coords)
     {
-        if (!_cells.TryGetValue(coords, out HexCellUI cell) || cell.IsOccupied)
-            return null;
+        var dist = coords.DistanceFromCenter;
 
-        HexModuleUI module = Instantiate(modulePrefab, modulesContainer);
-        RectTransform rt = module.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(Mathf.Sqrt(3f) * hexRadius * 0.9f, 2f * hexRadius * 0.9f);
+        if (dist == 0)
+            return HexCellType.Core;
 
-        module.Initialize(modulesContainer, cell);
-        return module;
-    }
+        if (blockInnerRing && dist == 1)
+            return HexCellType.Blocked;
 
-    public bool TryMoveModule(HexModuleUI module, HexCellUI targetCell)
-    {
-        if (module == null || targetCell == null) return false;
-        if (targetCell == module.CurrentCell) return true;
+        if (nightmareTargetCoords.Contains(coords))
+            return HexCellType.NightmareTarget;
 
-        if (targetCell.IsOccupied) return false;
+        if (lightSourceTargetCoords.Contains(coords))
+            return HexCellType.LightSourceTarget;
 
-        module.SetCell(targetCell);
-        return true;
-    }
-
-    public HexCellUI GetCell(HexCoords coords)
-    {
-        _cells.TryGetValue(coords, out var cell);
-        return cell;
+        return HexCellType.Buildable;
     }
 
     private void ClearGrid()
     {
-        foreach (Transform child in cellsContainer) Destroy(child.gameObject);
-        foreach (Transform child in modulesContainer) Destroy(child.gameObject);
-        _cells.Clear();
+        foreach (var pair in cells)
+        {
+            if (pair.Value != null)
+                Destroy(pair.Value.gameObject);
+        }
+
+        cells.Clear();
+        CoreCell = null;
     }
 }
