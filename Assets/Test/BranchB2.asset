@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: BranchB2
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: 4
+  title: 34
+  description: 
+  maxLevel: 3
+  baseCost: 10
+  costMultiplier: 2
+  coordinates:
+    radius: 360
+    angleDegrees: 200
+  modifiers: []
+  logicMode: 0
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: 72abd97f0c84fbd4e90191883c9a3361, type: 2}
+    requiredLevel: 2

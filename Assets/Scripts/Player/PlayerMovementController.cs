@@ -1,0 +1,173 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(Rigidbody2D), typeof(PlayerInput))]
+public class PlayerMovementController : MonoBehaviour
+{
+    [Header("Связь с деревом прокачки")]
+    [SerializeField] private UpgradeTreeManager treeManager;
+
+    [Header("Настройки скорости")]
+    [SerializeField] private float baseWalkSpeed = 5f;
+    [SerializeField] private float sprintSpeedMultiplier = 1.6f;
+    [SerializeField] private float stealthSpeedMultiplier = 0.5f;
+
+    [Header("Настройки радиуса шума")]
+    [SerializeField] private float baseWalkNoise = 4f;
+    [SerializeField] private float sprintNoiseMultiplier = 2f;
+    [SerializeField] private float stealthNoiseMultiplier = 0.35f;
+
+    [SerializeField] private bool toggleStealth = false;
+
+
+    private Rigidbody2D rb;
+    private Vector2 moveInput;
+    private bool isSprintPressed;
+    private bool isStealthPressed;
+    private bool isStealthToggled;
+
+    private float bonusMoveSpeed;
+    private float bonusNoiseReduction;
+
+    public MovementMode CurrentMode { get; private set; } = MovementMode.Walk;
+    public float CurrentSpeed { get; private set; }
+    public float CurrentNoiseRadius { get; private set; }
+    public bool IsMovementLocked { get; private set; }
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        rb.gravityScale = 0f;
+        rb.freezeRotation = true;
+    }
+
+    private void OnEnable()
+    {
+        if (treeManager != null)
+        {
+            treeManager.OnStatsRecalculated += UpdateStatsFromTree;
+            UpdateStatsFromTree();
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (treeManager != null)
+        {
+            treeManager.OnStatsRecalculated -= UpdateStatsFromTree;
+        }
+    }
+
+    private void OnMove(InputValue value)
+    {
+        moveInput = value.Get<Vector2>();
+        if (moveInput.sqrMagnitude > 1f)
+            moveInput.Normalize();
+    }
+
+    private void OnSprint(InputValue value)
+    {
+        isSprintPressed = value.isPressed;
+        if (isSprintPressed)
+            isStealthToggled = false;
+    }
+
+    private void OnStealth(InputValue value)
+    {
+        if (toggleStealth)
+        {
+            if (value.isPressed)
+                isStealthToggled = !isStealthToggled;
+        }
+        else
+        {
+            isStealthPressed = value.isPressed;
+        }
+    }
+
+    private void Update()
+    {
+        if (IsMovementLocked)
+        {
+            CurrentNoiseRadius = 0f;
+            return;
+        }
+
+        UpdateMovementMode();
+        CalculateCurrentParameters();
+    }
+
+    private void FixedUpdate()
+    {
+        rb.linearVelocity = IsMovementLocked ? Vector2.zero : moveInput * CurrentSpeed;
+    }
+
+    private void UpdateMovementMode()
+    {
+        if (isSprintPressed && moveInput.sqrMagnitude > 0.01f)
+        {
+            CurrentMode = MovementMode.Sprint;
+            return;
+        }
+
+        var isStealthActive = toggleStealth ? isStealthToggled : isStealthPressed;
+        CurrentMode = isStealthActive ? MovementMode.Stealth : MovementMode.Walk;
+    }
+
+    private void CalculateCurrentParameters()
+    {
+        var effectiveBaseSpeed = baseWalkSpeed + bonusMoveSpeed;
+
+        CurrentSpeed = CurrentMode switch
+        {
+            MovementMode.Sprint => effectiveBaseSpeed * sprintSpeedMultiplier,
+            MovementMode.Stealth => effectiveBaseSpeed * stealthSpeedMultiplier,
+            _ => effectiveBaseSpeed
+        };
+
+        if (moveInput.sqrMagnitude < 0.01f)
+        {
+            CurrentNoiseRadius = 0f;
+            return;
+        }
+
+        var effectiveBaseNoise = Mathf.Max(0.5f, baseWalkNoise - bonusNoiseReduction);
+
+        CurrentNoiseRadius = CurrentMode switch
+        {
+            MovementMode.Sprint => effectiveBaseNoise * sprintNoiseMultiplier,
+            MovementMode.Stealth => effectiveBaseNoise * stealthNoiseMultiplier,
+            _ => effectiveBaseNoise
+        };
+    }
+
+    private void UpdateStatsFromTree()
+    {
+        if (treeManager == null) return;
+
+        bonusMoveSpeed = treeManager.GetTotalStatBonus(StatType.MoveSpeed);
+        bonusNoiseReduction = treeManager.GetTotalStatBonus(StatType.StealthNoiseReduction);
+        CalculateCurrentParameters();
+    }
+
+    public void SetMovementLocked(bool isLocked)
+    {
+        IsMovementLocked = isLocked;
+        if (isLocked && rb != null)
+            rb.linearVelocity = Vector2.zero;
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (!Application.isPlaying || CurrentNoiseRadius <= 0f) return;
+
+        Gizmos.color = CurrentMode switch
+        {
+            MovementMode.Sprint => new Color(1f, 0.2f, 0.2f, 0.6f),
+            MovementMode.Stealth => new Color(0.2f, 0.8f, 1f, 0.6f),
+            _ => new Color(1f, 0.9f, 0.2f, 0.6f)
+        };
+
+        Gizmos.DrawWireSphere(transform.position, CurrentNoiseRadius);
+    }
+}
