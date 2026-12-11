@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class HexGridView : MonoBehaviour
+public class BoardView : MonoBehaviour
 {
     private const float Sqrt3 = 1.7320508f;
 
