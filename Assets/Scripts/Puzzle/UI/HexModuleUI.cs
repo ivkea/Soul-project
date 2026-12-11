@@ -1,118 +1,206 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(CanvasGroup))]
-public class HexModuleUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
+[RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
+public class HexModuleUI : MonoBehaviour,
+    IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
-    [Header("Настройки поворота")]
-    [SerializeField] private Key rotateClockwiseKey = Key.E;
-    [SerializeField] private Key rotateCounterClockwiseKey = Key.Q;
-    [SerializeField] private Key quickRotateKey = Key.R;
+    [Header("Компоненты")]
+    [SerializeField] private RectTransform rectTransform;
+    [SerializeField] private CanvasGroup canvasGroup;
 
-    private RectTransform _rectTransform;
-    private RectTransform _containerRect;
-    private CanvasGroup _canvasGroup;
-    private bool _isDragging;
+    [Header("Ввод (Input System)")]
+    [SerializeField] private InputActionReference rotateClockwiseAction;
+    [SerializeField] private InputActionReference rotateCounterClockwiseAction;
+
+    [Header("Настройки перетаскивания")]
+    [Range(0.2f, 1f)]
+    [SerializeField] private float dragAlpha = 0.85f;
+
+    private RectTransform containerRect;
+    private bool isDragging;
+    private bool isSubscribedToInput;
 
     public HexCellUI CurrentCell { get; private set; }
-
     public int RotationStep { get; private set; }
+    public float RotationAngle => -RotationStep * 60f;
 
-    private void Awake()
+    public event Action<HexModuleUI> OnStateChanged;
+    public event Action<HexModuleUI> OnDroppedOutside;
+
+    private void Reset()
     {
-        _rectTransform = GetComponent<RectTransform>();
-        _canvasGroup = GetComponent<CanvasGroup>();
+        rectTransform = GetComponent<RectTransform>();
+        canvasGroup = GetComponent<CanvasGroup>();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeRotationInput();
     }
 
     public void Initialize(RectTransform modulesContainer, HexCellUI startCell)
     {
-        _containerRect = modulesContainer;
+        containerRect = modulesContainer;
         SetCell(startCell);
+    }
+
+    public bool TryMoveToCell(HexCellUI targetCell)
+    {
+        if (targetCell == null || targetCell == CurrentCell || !targetCell.CanPlaceModule)
+            return false;
+
+        SetCell(targetCell);
+        return true;
     }
 
     public void SetCell(HexCellUI newCell)
     {
-        if (CurrentCell != null && CurrentCell.Occupant == this)
-        {
-            CurrentCell.Occupant = null;
-        }
+        if (CurrentCell != null)
+            CurrentCell.SetOccupied(false);
 
         CurrentCell = newCell;
 
         if (CurrentCell != null)
         {
-            CurrentCell.Occupant = this;
+            CurrentCell.SetOccupied(true);
             SnapToCurrentCell();
         }
+
+        OnStateChanged?.Invoke(this);
+    }
+
+    public void DetachFromCell()
+    {
+        if (CurrentCell == null) return;
+
+        CurrentCell.SetOccupied(false);
+        CurrentCell = null;
+        OnStateChanged?.Invoke(this);
     }
 
     public void SnapToCurrentCell()
     {
-        if (CurrentCell != null)
-        {
-            _rectTransform.anchoredPosition = CurrentCell.RectTransform.anchoredPosition;
-        }
+        if (CurrentCell != null && rectTransform != null)
+            rectTransform.anchoredPosition = CurrentCell.BoardLocalPosition;
     }
 
     public void Rotate(int stepDelta)
     {
-        RotationStep = (RotationStep + stepDelta % 6 + 6) % 6;
-        _rectTransform.localRotation = Quaternion.Euler(0f, 0f, -RotationStep * 60f);
-    }
+        RotationStep = ((RotationStep + stepDelta) % 6 + 6) % 6;
 
-    private void Update()
-    {
-        if (!_isDragging || Keyboard.current == null) return;
+        if (rectTransform != null)
+            rectTransform.localRotation = Quaternion.Euler(0f, 0f, RotationAngle);
 
-        var kb = Keyboard.current;
-        if (kb[quickRotateKey].wasPressedThisFrame || kb[rotateClockwiseKey].wasPressedThisFrame)
-        {
-            Rotate(1);
-        }
-        else if (kb[rotateCounterClockwiseKey].wasPressedThisFrame)
-        {
-            Rotate(-1);
-        }
+        OnStateChanged?.Invoke(this);
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
         if (eventData.button != PointerEventData.InputButton.Left) return;
 
-        _isDragging = true;
-        _canvasGroup.blocksRaycasts = false;
-        _canvasGroup.alpha = 0.85f;
+        isDragging = true;
+        SetDragVisualState(true);
+        SubscribeRotationInput();
         transform.SetAsLastSibling();
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!_isDragging || _containerRect == null) return;
+        if (!isDragging || containerRect == null || rectTransform == null) return;
 
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            _containerRect, eventData.position, eventData.pressEventCamera, out Vector2 localPoint))
+                containerRect, eventData.position, eventData.pressEventCamera, out var localPoint))
         {
-            _rectTransform.anchoredPosition = localPoint;
+            rectTransform.anchoredPosition = localPoint;
         }
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (!_isDragging) return;
+        if (!isDragging) return;
 
-        _isDragging = false;
-        _canvasGroup.blocksRaycasts = true;
-        _canvasGroup.alpha = 1f;
+        var droppedOnCell = TryGetCellUnderPointer(eventData, out var targetCell);
 
-        SnapToCurrentCell();
+        isDragging = false;
+        UnsubscribeRotationInput();
+        SetDragVisualState(false);
+
+        if (droppedOnCell)
+        {
+            if (!TryMoveToCell(targetCell))
+                SnapToCurrentCell();
+
+            return;
+        }
+
+        if (OnDroppedOutside != null)
+            OnDroppedOutside.Invoke(this);
+        else
+            SnapToCurrentCell();
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (eventData.dragging) return;
+
         if (eventData.button == PointerEventData.InputButton.Right)
-        {
             Rotate(1);
+    }
+
+    private void SubscribeRotationInput()
+    {
+        if (isSubscribedToInput) return;
+
+        if (rotateClockwiseAction != null && rotateClockwiseAction.action != null)
+        {
+            rotateClockwiseAction.action.Enable();
+            rotateClockwiseAction.action.performed += HandleRotateClockwise;
         }
+
+        if (rotateCounterClockwiseAction != null && rotateCounterClockwiseAction.action != null)
+        {
+            rotateCounterClockwiseAction.action.Enable();
+            rotateCounterClockwiseAction.action.performed += HandleRotateCounterClockwise;
+        }
+
+        isSubscribedToInput = true;
+    }
+
+    private void UnsubscribeRotationInput()
+    {
+        if (!isSubscribedToInput) return;
+
+        if (rotateClockwiseAction != null && rotateClockwiseAction.action != null)
+            rotateClockwiseAction.action.performed -= HandleRotateClockwise;
+
+        if (rotateCounterClockwiseAction != null && rotateCounterClockwiseAction.action != null)
+            rotateCounterClockwiseAction.action.performed -= HandleRotateCounterClockwise;
+
+        isSubscribedToInput = false;
+    }
+
+    private void HandleRotateClockwise(InputAction.CallbackContext _) => Rotate(1);
+
+    private void HandleRotateCounterClockwise(InputAction.CallbackContext _) => Rotate(-1);
+
+    private void SetDragVisualState(bool dragging)
+    {
+        if (canvasGroup == null) return;
+
+        canvasGroup.blocksRaycasts = !dragging;
+        canvasGroup.alpha = dragging ? dragAlpha : 1f;
+    }
+
+    private static bool TryGetCellUnderPointer(PointerEventData eventData, out HexCellUI cell)
+    {
+        var hovered = eventData.pointerCurrentRaycast.gameObject;
+        if (hovered != null && hovered.TryGetComponent(out cell))
+            return true;
+
+        cell = null;
+        return false;
     }
 }

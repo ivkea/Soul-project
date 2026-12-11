@@ -10,8 +10,8 @@ public class HexGridView : MonoBehaviour
     [SerializeField] private RectTransform cellsContainer;
 
     [Header("Геометрия сетки")]
-    [SerializeField] private int gridRadius = 3;
-    [SerializeField] private float hexRadius = 60f;
+    [SerializeField, Min(1)] private int gridRadius = 3;
+    [SerializeField, Min(1)] private float hexRadius = 60f;
     [Range(0.75f, 1f)]
     [SerializeField] private float cellFillRatio = 0.94f;
     [SerializeField] private bool blockInnerRing = true;
