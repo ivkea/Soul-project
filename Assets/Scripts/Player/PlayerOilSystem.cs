@@ -15,6 +15,7 @@ public class PlayerOilSystem : MonoBehaviour
     public float NormalizedOil => maxOil > 0f ? currentOil / maxOil : 0f;
 
     public event Action<float, float> OnOilChanged;
+    public event Action<float> OnDamageTaken;
     public event Action OnOilDepleted;
 
     private void Awake()
@@ -43,6 +44,7 @@ public class PlayerOilSystem : MonoBehaviour
         if (isDepleted || !isDraining) return;
 
         ConsumeOil(oilLoss);
+        OnDamageTaken?.Invoke(oilLoss);
         Debug.Log($"[Масло] Получен удар, осталось {currentOil:F1}/{maxOil}");
     }
 

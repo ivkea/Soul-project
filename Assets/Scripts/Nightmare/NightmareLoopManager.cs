@@ -11,7 +11,7 @@ public class NightmareLoopManager : MonoBehaviour
     [SerializeField] private RunInventory runInventory;
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private UpgradeTreeManager treeManager;
-    [SerializeField] private CameraFollow2D cameraFollow;
+    [SerializeField] private CameraManager cameraManager;
 
     [Header("Зоны и точки спавна")]
     [SerializeField] private Transform lobbySpawnPoint;
@@ -162,11 +162,10 @@ public class NightmareLoopManager : MonoBehaviour
     {
         if (targetPoint == null || playerController == null) return;
 
-        var rb = playerController.GetComponent<Rigidbody2D>();
-        if (rb != null) rb.linearVelocity = Vector2.zero;
+        playerController.Teleport(targetPoint.position);
 
-        playerController.transform.position = targetPoint.position;
-        cameraFollow?.SnapToTarget();
+        if (cameraManager != null)
+            cameraManager.SnapToTarget();
     }
 
     private void UpdateAllUI()

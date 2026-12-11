@@ -3,6 +3,7 @@
 [RequireComponent(typeof(Collider2D))]
 public class AmberPickup : MonoBehaviour
 {
+    [SerializeField] private Collider2D pickupCollider;
     [SerializeField] private int amberAmount = 5;
     [SerializeField] private float baseMagnetRadius = 1.5f;
     [SerializeField] private float magnetSpeed = 6f;
@@ -11,10 +12,18 @@ public class AmberPickup : MonoBehaviour
     private Transform playerTransform;
     private UpgradeTreeManager treeManager;
 
+    private void Reset()
+    {
+        pickupCollider = GetComponent<Collider2D>();
+        if (pickupCollider != null)
+            pickupCollider.isTrigger = true;
+    }
+
     private void Awake()
     {
         initialPosition = transform.position;
-        GetComponent<Collider2D>().isTrigger = true;
+        if (pickupCollider != null)
+            pickupCollider.isTrigger = true;
     }
 
     public void Initialize(Transform player, UpgradeTreeManager tree)
@@ -52,8 +61,7 @@ public class AmberPickup : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        var inventory = other.GetComponent<RunInventory>();
-        if (inventory == null) return;
+        if (!other.TryGetComponent(out RunInventory inventory)) return;
 
         if (inventory.TryAddAmber(amberAmount))
         {

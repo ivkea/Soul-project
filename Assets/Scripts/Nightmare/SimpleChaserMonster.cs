@@ -3,12 +3,12 @@
 [RequireComponent(typeof(Rigidbody2D))]
 public class SimpleChaserMonster : MonoBehaviour
 {
+    [SerializeField] private Rigidbody2D rb;
     [SerializeField] private float moveSpeed = 2.2f;
     [SerializeField] private float attackRange = 0.9f;
     [SerializeField] private float oilDamage = 25f;
     [SerializeField] private float attackCooldown = 1.5f;
 
-    private Rigidbody2D rb;
     private Transform target;
     private PlayerOilSystem targetOil;
     private Vector3 spawnPosition;
@@ -16,11 +16,19 @@ public class SimpleChaserMonster : MonoBehaviour
     private bool isActive;
     private float cooldownTimer;
 
-    private void Awake()
+    private void Reset()
     {
         rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0f;
-        rb.freezeRotation = true;
+    }
+
+    private void Awake()
+    {
+        if (rb != null)
+        {
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+        }
+
         spawnPosition = transform.position;
     }
 
@@ -33,7 +41,7 @@ public class SimpleChaserMonster : MonoBehaviour
     public void SetActiveChase(bool active)
     {
         isActive = active;
-        if (!active)
+        if (!active && rb != null)
             rb.linearVelocity = Vector2.zero;
     }
 
@@ -41,7 +49,10 @@ public class SimpleChaserMonster : MonoBehaviour
     {
         isActive = false;
         cooldownTimer = 0f;
-        rb.linearVelocity = Vector2.zero;
+
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
+
         transform.position = spawnPosition;
     }
 
@@ -55,13 +66,17 @@ public class SimpleChaserMonster : MonoBehaviour
         var dist = Vector2.Distance(transform.position, target.position);
         if (dist <= attackRange && cooldownTimer <= 0f)
         {
-            targetOil?.TakeDamage(oilDamage);
+            if (targetOil != null)
+                targetOil.TakeDamage(oilDamage);
+
             cooldownTimer = attackCooldown;
         }
     }
 
     private void FixedUpdate()
     {
+        if (rb == null) return;
+
         if (!isActive || target == null)
         {
             rb.linearVelocity = Vector2.zero;

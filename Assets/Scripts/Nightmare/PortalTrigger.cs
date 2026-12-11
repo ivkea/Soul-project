@@ -10,18 +10,27 @@ public enum PortalType
 [RequireComponent(typeof(Collider2D))]
 public class PortalTrigger : MonoBehaviour
 {
+    [SerializeField] private Collider2D portalCollider;
     [SerializeField] private PortalType portalType;
     [SerializeField] private NightmareLoopManager loopManager;
 
+    private void Reset()
+    {
+        portalCollider = GetComponent<Collider2D>();
+        if (portalCollider != null)
+            portalCollider.isTrigger = true;
+    }
+
     private void Awake()
     {
-        GetComponent<Collider2D>().isTrigger = true;
+        if (portalCollider != null)
+            portalCollider.isTrigger = true;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (loopManager == null) return;
-        if (other.GetComponent<PlayerMovementController>() == null) return;
+        if (!other.TryGetComponent(out PlayerMovementController _)) return;
 
         switch (portalType)
         {

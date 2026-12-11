@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D), typeof(PlayerInput))]
 public class PlayerMovementController : MonoBehaviour
 {
-    [Header("Связь с деревом прокачки")]
+    [Header("Компоненты")]
+    [SerializeField] private Rigidbody2D rb;
     [SerializeField] private UpgradeTreeManager treeManager;
 
     [Header("Настройки скорости")]
@@ -19,8 +20,6 @@ public class PlayerMovementController : MonoBehaviour
 
     [SerializeField] private bool toggleStealth = false;
 
-
-    private Rigidbody2D rb;
     private Vector2 moveInput;
     private bool isSprintPressed;
     private bool isStealthPressed;
@@ -34,11 +33,18 @@ public class PlayerMovementController : MonoBehaviour
     public float CurrentNoiseRadius { get; private set; }
     public bool IsMovementLocked { get; private set; }
 
-    private void Awake()
+    private void Reset()
     {
         rb = GetComponent<Rigidbody2D>();
-        rb.gravityScale = 0f;
-        rb.freezeRotation = true;
+    }
+
+    private void Awake()
+    {
+        if (rb != null)
+        {
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+        }
     }
 
     private void OnEnable()
@@ -99,7 +105,24 @@ public class PlayerMovementController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (rb == null) return;
+
         rb.linearVelocity = IsMovementLocked ? Vector2.zero : moveInput * CurrentSpeed;
+    }
+
+    public void Teleport(Vector3 targetPosition)
+    {
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
+
+        transform.position = targetPosition;
+    }
+
+    public void SetMovementLocked(bool isLocked)
+    {
+        IsMovementLocked = isLocked;
+        if (isLocked && rb != null)
+            rb.linearVelocity = Vector2.zero;
     }
 
     private void UpdateMovementMode()
@@ -148,13 +171,6 @@ public class PlayerMovementController : MonoBehaviour
         bonusMoveSpeed = treeManager.GetTotalStatBonus(StatType.MoveSpeed);
         bonusNoiseReduction = treeManager.GetTotalStatBonus(StatType.StealthNoiseReduction);
         CalculateCurrentParameters();
-    }
-
-    public void SetMovementLocked(bool isLocked)
-    {
-        IsMovementLocked = isLocked;
-        if (isLocked && rb != null)
-            rb.linearVelocity = Vector2.zero;
     }
 
     private void OnDrawGizmos()
