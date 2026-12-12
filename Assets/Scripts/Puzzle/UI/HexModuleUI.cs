@@ -6,12 +6,12 @@ using UnityEngine.UI;
 
 [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
 public class HexModuleUI : MonoBehaviour,
+    IPointerEnterHandler, IPointerExitHandler,
     IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     [Header("Компоненты")]
     [SerializeField] private RectTransform rectTransform;
     [SerializeField] private CanvasGroup canvasGroup;
-
     [SerializeField] private Image iconImage;
 
     [Header("Ввод (Input System)")]
@@ -24,12 +24,14 @@ public class HexModuleUI : MonoBehaviour,
 
     private RectTransform containerRect;
     private bool isDragging;
+    private bool isHovered;
     private bool isSubscribedToInput;
 
-    public OpticalModuleSO ModuleData { get; private set; }
     public HexCellUI CurrentCell { get; private set; }
+    public OpticalModuleSO ModuleData { get; private set; }
     public int RotationStep { get; private set; }
     public float RotationAngle => -RotationStep * 60f;
+    public bool IsDragging => isDragging;
 
     public event Action<HexModuleUI> OnStateChanged;
     public event Action<HexModuleUI> OnDroppedOutside;
@@ -42,6 +44,8 @@ public class HexModuleUI : MonoBehaviour,
 
     private void OnDisable()
     {
+        isHovered = false;
+        isDragging = false;
         UnsubscribeRotationInput();
     }
 
@@ -103,7 +107,20 @@ public class HexModuleUI : MonoBehaviour,
         if (rectTransform != null)
             rectTransform.localRotation = Quaternion.Euler(0f, 0f, RotationAngle);
 
-        OnStateChanged?.Invoke(this);
+        if (!isDragging)
+            OnStateChanged?.Invoke(this);
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isHovered = true;
+        UpdateRotationInputSubscription();
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isHovered = false;
+        UpdateRotationInputSubscription();
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -111,9 +128,11 @@ public class HexModuleUI : MonoBehaviour,
         if (eventData.button != PointerEventData.InputButton.Left) return;
 
         isDragging = true;
+        UpdateRotationInputSubscription();
         SetDragVisualState(true);
-        SubscribeRotationInput();
         transform.SetAsLastSibling();
+
+        OnStateChanged?.Invoke(this);
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -134,21 +153,29 @@ public class HexModuleUI : MonoBehaviour,
         var droppedOnCell = TryGetCellUnderPointer(eventData, out var targetCell);
 
         isDragging = false;
-        UnsubscribeRotationInput();
         SetDragVisualState(false);
+        UpdateRotationInputSubscription();
 
         if (droppedOnCell)
         {
             if (!TryMoveToCell(targetCell))
+            {
                 SnapToCurrentCell();
+                OnStateChanged?.Invoke(this);
+            }
 
             return;
         }
 
         if (OnDroppedOutside != null)
+        {
             OnDroppedOutside.Invoke(this);
+        }
         else
+        {
             SnapToCurrentCell();
+            OnStateChanged?.Invoke(this);
+        }
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -157,6 +184,14 @@ public class HexModuleUI : MonoBehaviour,
 
         if (eventData.button == PointerEventData.InputButton.Right)
             Rotate(1);
+    }
+
+    private void UpdateRotationInputSubscription()
+    {
+        if (isHovered || isDragging)
+            SubscribeRotationInput();
+        else
+            UnsubscribeRotationInput();
     }
 
     private void SubscribeRotationInput()

@@ -199,7 +199,8 @@ public class OpticalBoardController : MonoBehaviour
         for (var i = 0; i < placedModules.Count; i++)
         {
             var module = placedModules[i];
-            if (module == null || module.CurrentCell == null || module.ModuleData == null) continue;
+            if (module == null || module.IsDragging || module.CurrentCell == null || module.ModuleData == null)
+                continue;
 
             moduleStateBuffer.Add(new PlacedModuleState(
                 module.CurrentCell.Coords,
