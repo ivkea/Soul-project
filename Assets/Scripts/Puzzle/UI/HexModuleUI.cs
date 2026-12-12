@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
 public class HexModuleUI : MonoBehaviour,
@@ -10,6 +11,8 @@ public class HexModuleUI : MonoBehaviour,
     [Header("Компоненты")]
     [SerializeField] private RectTransform rectTransform;
     [SerializeField] private CanvasGroup canvasGroup;
+
+    [SerializeField] private Image iconImage;
 
     [Header("Ввод (Input System)")]
     [SerializeField] private InputActionReference rotateClockwiseAction;
@@ -23,6 +26,7 @@ public class HexModuleUI : MonoBehaviour,
     private bool isDragging;
     private bool isSubscribedToInput;
 
+    public OpticalModuleSO ModuleData { get; private set; }
     public HexCellUI CurrentCell { get; private set; }
     public int RotationStep { get; private set; }
     public float RotationAngle => -RotationStep * 60f;
@@ -41,9 +45,14 @@ public class HexModuleUI : MonoBehaviour,
         UnsubscribeRotationInput();
     }
 
-    public void Initialize(RectTransform modulesContainer, HexCellUI startCell)
+    public void Initialize(RectTransform modulesContainer, HexCellUI startCell, OpticalModuleSO moduleData)
     {
         containerRect = modulesContainer;
+        ModuleData = moduleData;
+
+        if (iconImage != null && moduleData != null && moduleData.Icon != null)
+            iconImage.sprite = moduleData.Icon;
+
         SetCell(startCell);
     }
 

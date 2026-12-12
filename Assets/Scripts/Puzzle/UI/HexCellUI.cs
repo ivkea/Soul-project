@@ -17,10 +17,13 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     [SerializeField] private Color blockedColor = new(0.14f, 0.15f, 0.18f, 0.75f);
     [SerializeField] private Color nightmareTargetColor = new(0.55f, 0.22f, 0.65f, 1f);
     [SerializeField] private Color lightSourceTargetColor = new(0.25f, 0.72f, 0.85f, 1f);
+    [SerializeField] private Color nightmarePoweredColor = new(0.88f, 0.35f, 1f, 1f);
+    [SerializeField] private Color lightSourcePoweredColor = new(0.45f, 0.95f, 1f, 1f);
 
     public HexCoords Coords { get; private set; }
     public HexCellType CellType { get; private set; }
     public bool IsOccupied { get; private set; }
+    private bool isTargetPowered;
 
     public Vector2 BoardLocalPosition => rectTransform.anchoredPosition;
     public bool CanPlaceModule => CellType == HexCellType.Buildable && !IsOccupied;
@@ -61,6 +64,13 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
             highlightImage.enabled = active;
     }
 
+    public void SetTargetPowered(bool powered)
+    {
+        if (isTargetPowered == powered) return;
+        isTargetPowered = powered;
+        ApplyVisuals();
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (CanPlaceModule)
@@ -80,8 +90,8 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
             {
                 HexCellType.Core => coreColor,
                 HexCellType.Blocked => blockedColor,
-                HexCellType.NightmareTarget => nightmareTargetColor,
-                HexCellType.LightSourceTarget => lightSourceTargetColor,
+                HexCellType.NightmareTarget => isTargetPowered ? nightmarePoweredColor : nightmareTargetColor,
+                HexCellType.LightSourceTarget => isTargetPowered ? lightSourcePoweredColor : lightSourceTargetColor,
                 _ => buildableColor
             };
         }
