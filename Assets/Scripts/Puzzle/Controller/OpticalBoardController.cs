@@ -8,6 +8,7 @@ public class OpticalBoardController : MonoBehaviour
     [SerializeField] private BoardView boardView;
     [SerializeField] private BeamRendererUI beamRenderer;
     [SerializeField] private RectTransform modulesContainer;
+    [SerializeField] private HexModuleUI modulePrefab;
 
     [Header("Параметры Ядра")]
     [Range(0f, 359f)]
@@ -23,15 +24,6 @@ public class OpticalBoardController : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float defaultTargetRequiredPower = 50f;
 
-    [Header("Тестовый спавн модулей (до Этапа 3)")]
-    [SerializeField] private HexModuleUI modulePrefab;
-    [SerializeField] private OpticalModuleSO starterModule;
-    [SerializeField]
-    private List<HexCoords> starterModuleCoords = new()
-    {
-        new HexCoords(2, 0)
-    };
-
     private readonly BeamTracer2D tracer = new();
     private readonly BeamTraceResult draftResult = new();
     private readonly List<HexModuleUI> placedModules = new();
@@ -39,19 +31,16 @@ public class OpticalBoardController : MonoBehaviour
     private readonly List<HexCellUI> cachedTargetCells = new();
     private readonly List<TargetZone> cachedTargetZones = new();
 
-    private bool isInitialized;
-
     public float CoreAngleDegrees => coreAngleDegrees;
     public BeamTraceResult DraftResult => draftResult;
     public IReadOnlyList<HexModuleUI> PlacedModules => placedModules;
 
     public event Action<BeamTraceResult> OnDraftRecalculated;
+    public event Action<OpticalModuleSO> OnModuleRemovedFromBoard;
 
     private void Start()
     {
         CacheTargetCells();
-        SpawnStarterModules();
-        isInitialized = true;
         RecalculateDraft();
     }
 
@@ -59,20 +48,17 @@ public class OpticalBoardController : MonoBehaviour
     {
         for (var i = 0; i < placedModules.Count; i++)
         {
-            if (placedModules[i] != null)
-                placedModules[i].OnStateChanged -= HandleModuleStateChanged;
+            var module = placedModules[i];
+            if (module == null) continue;
+
+            module.OnStateChanged -= HandleModuleStateChanged;
+            module.OnDroppedOutside -= HandleModuleDroppedOutside;
         }
     }
 
     private void OnValidate()
     {
         coreAngleDegrees = Mathf.Repeat(Mathf.Round(coreAngleDegrees), 360f);
-
-        if (Application.isPlaying && isInitialized)
-        {
-            RebuildTargetZones();
-            RecalculateDraft();
-        }
     }
 
     public void SetCoreAngle(float angleDegrees)
@@ -97,6 +83,7 @@ public class OpticalBoardController : MonoBehaviour
             instance.Rotate(rotationStep);
 
         instance.OnStateChanged += HandleModuleStateChanged;
+        instance.OnDroppedOutside += HandleModuleDroppedOutside;
         placedModules.Add(instance);
 
         RecalculateDraft();
@@ -105,14 +92,19 @@ public class OpticalBoardController : MonoBehaviour
 
     public void RemoveModule(HexModuleUI module)
     {
-        if (module == null) return;
+        if (module == null || !placedModules.Remove(module)) return;
+
+        var moduleData = module.ModuleData;
 
         module.OnStateChanged -= HandleModuleStateChanged;
+        module.OnDroppedOutside -= HandleModuleDroppedOutside;
         module.DetachFromCell();
-        placedModules.Remove(module);
         Destroy(module.gameObject);
 
         RecalculateDraft();
+
+        if (moduleData != null)
+            OnModuleRemovedFromBoard?.Invoke(moduleData);
     }
 
     public void RecalculateDraft()
@@ -175,20 +167,14 @@ public class OpticalBoardController : MonoBehaviour
         }
     }
 
-    private void SpawnStarterModules()
-    {
-        if (boardView == null || starterModule == null || modulePrefab == null) return;
-
-        for (var i = 0; i < starterModuleCoords.Count; i++)
-        {
-            if (boardView.TryGetCell(starterModuleCoords[i], out var cell) && cell.CanPlaceModule)
-                SpawnModuleOnCell(starterModule, cell, rotationStep: 1);
-        }
-    }
-
     private void HandleModuleStateChanged(HexModuleUI _)
     {
         RecalculateDraft();
+    }
+
+    private void HandleModuleDroppedOutside(HexModuleUI module)
+    {
+        RemoveModule(module);
     }
 
     private void BuildPlacedModules()
