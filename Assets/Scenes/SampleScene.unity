@@ -314,6 +314,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 37839955}
+  - component: {fileID: 37839956}
   m_Layer: 5
   m_Name: BeamsContainer
   m_TagString: Untagged
@@ -340,6 +341,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &37839956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 37839954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad63cc279cc46dc4a848238819468996, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeamRendererUI
+  segmentPrefab: {fileID: 7211163704558225751, guid: ac60aa58fb9d8cd46811c15debd31b17, type: 3}
+  segmentsContainer: {fileID: 37839955}
+  draftColor: {r: 1, g: 0.9, b: 0.35, a: 0.85}
+  draftThickness: 7
+  activeColor: {r: 1, g: 0.96, b: 0.6, a: 1}
+  activeThickness: 10
 --- !u!1 &160554774
 GameObject:
   m_ObjectHideFlags: 0
@@ -958,6 +977,7 @@ GameObject:
   - component: {fileID: 558319171}
   - component: {fileID: 558319170}
   - component: {fileID: 558319169}
+  - component: {fileID: 558319172}
   m_Layer: 5
   m_Name: OpticalConsolePanel
   m_TagString: Untagged
@@ -1018,6 +1038,7 @@ RectTransform:
   - {fileID: 395235297}
   - {fileID: 964740458}
   - {fileID: 681245720}
+  - {fileID: 1917797386}
   m_Father: {fileID: 1830865765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1025,6 +1046,22 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &558319172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 558319167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca105657efe4c804dbe5b4de85686320, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModuleInventory
+  initialModules:
+    _serializedList:
+    - Key: {fileID: 11400000, guid: ac1660009191fd14f814b161f5e2a4f3, type: 2}
+      Value: 3
 --- !u!1 &559429862
 GameObject:
   m_ObjectHideFlags: 0
@@ -1259,6 +1296,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &647729617
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 647729618}
+  - component: {fileID: 647729619}
+  m_Layer: 5
+  m_Name: CardsContainer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &647729618
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647729617}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 964740458}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -32, y: -32}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &647729619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647729617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 1
+  m_Spacing: 12
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &649202784
 GameObject:
   m_ObjectHideFlags: 0
@@ -2266,6 +2365,7 @@ GameObject:
   - component: {fileID: 964740458}
   - component: {fileID: 964740460}
   - component: {fileID: 964740459}
+  - component: {fileID: 964740461}
   m_Layer: 5
   m_Name: InventoryPanel
   m_TagString: Untagged
@@ -2284,7 +2384,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 647729618}
   m_Father: {fileID: 558319171}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
@@ -2330,6 +2431,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 964740457}
   m_CullTransparentMesh: 1
+--- !u!114 &964740461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 964740457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f7f3fea091cc3e4a9b1e938f7bdb41a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ModuleInventoryView
+  inventory: {fileID: 558319172}
+  boardController: {fileID: 2002543588}
+  cardPrefab: {fileID: 8955298993176045047, guid: 53a9495f374f29046be7746472c4bde0, type: 3}
+  cardsContainer: {fileID: 647729618}
 --- !u!1 &1046190106
 GameObject:
   m_ObjectHideFlags: 0
@@ -4014,13 +4131,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1430606254}
-  - {fileID: 1336797813}
-  - {fileID: 1577288035}
   - {fileID: 160554775}
   - {fileID: 649202785}
   - {fileID: 1088924078}
   - {fileID: 1216233142}
   - {fileID: 558319171}
+  - {fileID: 1336797813}
+  - {fileID: 1577288035}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4242,6 +4359,41 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1917797385
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1917797386}
+  m_Layer: 5
+  m_Name: DragLayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1917797386
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1917797385}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 558319171}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1974700193
 GameObject:
   m_ObjectHideFlags: 0
@@ -4299,6 +4451,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2002543586}
   - component: {fileID: 2002543587}
+  - component: {fileID: 2002543588}
   m_Layer: 5
   m_Name: BoardContent
   m_TagString: Untagged
@@ -4352,6 +4505,28 @@ MonoBehaviour:
   lightSourceTargetCoords:
   - q: -3
     r: 2
+--- !u!114 &2002543588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002543585}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c2a586b3997b7c4a9b92b3f6cf47a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OpticalBoardController
+  boardView: {fileID: 2002543587}
+  beamRenderer: {fileID: 37839956}
+  modulesContainer: {fileID: 1121030658}
+  dragLayer: {fileID: 1917797386}
+  modulePrefab: {fileID: 8450677912446829296, guid: 079538d7c91a0a540a1f23fdfd0da4cf, type: 3}
+  coreAngleDegrees: 0
+  coreBasePower: 100
+  maxBounces: 24
+  targetHitRadiusRatio: 0.5
+  defaultTargetRequiredPower: 50
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

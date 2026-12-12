@@ -12,18 +12,12 @@ public class ModuleInventoryView : MonoBehaviour
     [SerializeField] private ModuleCardUI cardPrefab;
     [SerializeField] private RectTransform cardsContainer;
 
-    [Header("Перетаскивание")]
-    [SerializeField] private RectTransform dragLayer;
-    [SerializeField] private ModuleDragGhostUI dragGhost;
-
     private readonly Dictionary<OpticalModuleSO, ModuleCardUI> cards = new();
     private ModuleCardUI activeDragCard;
+    private HexModuleUI activeDraggedModule;
 
     private void OnEnable()
     {
-        if (dragGhost != null)
-            dragGhost.End();
-
         SyncAllCards();
 
         if (inventory != null)
@@ -113,34 +107,46 @@ public class ModuleInventoryView : MonoBehaviour
 
     private void HandleCardBeginDrag(ModuleCardUI card, PointerEventData eventData)
     {
-        if (dragGhost == null || dragLayer == null) return;
+        if (boardController == null) return;
 
+        CancelActiveDrag();
         activeDragCard = card;
-        dragGhost.Begin(card.ModuleData, dragLayer, eventData);
+        activeDraggedModule = boardController.CreateDraggingModule(card.ModuleData, eventData);
     }
 
     private void HandleCardDrag(ModuleCardUI card, PointerEventData eventData)
     {
-        if (activeDragCard != card || dragGhost == null) return;
-        dragGhost.UpdatePosition(eventData);
+        if (activeDragCard != card || activeDraggedModule == null) return;
+        activeDraggedModule.UpdateDragPosition(eventData);
     }
 
     private void HandleCardEndDrag(ModuleCardUI card, PointerEventData eventData)
     {
         if (activeDragCard != card) return;
 
-        var rotationStep = dragGhost != null ? dragGhost.RotationStep : 0;
-        CancelActiveDrag();
+        var draggedModule = activeDraggedModule;
+        activeDragCard = null;
+        activeDraggedModule = null;
 
-        if (inventory == null || boardController == null) return;
-        if (!TryGetCellUnderPointer(eventData, out var targetCell) || !targetCell.CanPlaceModule) return;
+        if (draggedModule == null || inventory == null || boardController == null)
+        {
+            if (boardController != null)
+                boardController.CancelExternalModuleDrag(draggedModule);
+            return;
+        }
 
         var moduleData = card.ModuleData;
-        if (!inventory.TryConsume(moduleData)) return;
+        if (TryGetCellUnderPointer(eventData, out var targetCell)
+            && targetCell.CanPlaceModule
+            && inventory.TryConsume(moduleData))
+        {
+            if (boardController.CommitExternalModuleDrag(draggedModule, targetCell))
+                return;
 
-        var spawned = boardController.SpawnModuleOnCell(moduleData, targetCell, rotationStep);
-        if (spawned == null)
             inventory.Return(moduleData);
+        }
+
+        boardController.CancelExternalModuleDrag(draggedModule);
     }
 
     private void HandleCardDragCancelled(ModuleCardUI card)
@@ -153,8 +159,15 @@ public class ModuleInventoryView : MonoBehaviour
     {
         activeDragCard = null;
 
-        if (dragGhost != null)
-            dragGhost.End();
+        if (activeDraggedModule != null)
+        {
+            if (boardController != null)
+                boardController.CancelExternalModuleDrag(activeDraggedModule);
+            else
+                Destroy(activeDraggedModule.gameObject);
+
+            activeDraggedModule = null;
+        }
     }
 
     private static bool TryGetCellUnderPointer(PointerEventData eventData, out HexCellUI cell)

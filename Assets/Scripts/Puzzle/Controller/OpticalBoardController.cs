@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class OpticalBoardController : MonoBehaviour
 {
@@ -8,6 +9,7 @@ public class OpticalBoardController : MonoBehaviour
     [SerializeField] private BoardView boardView;
     [SerializeField] private BeamRendererUI beamRenderer;
     [SerializeField] private RectTransform modulesContainer;
+    [SerializeField] private RectTransform dragLayer;
     [SerializeField] private HexModuleUI modulePrefab;
 
     [Header("Параметры Ядра")]
@@ -70,6 +72,33 @@ public class OpticalBoardController : MonoBehaviour
         RecalculateDraft();
     }
 
+    public HexModuleUI CreateDraggingModule(OpticalModuleSO moduleData, PointerEventData eventData)
+    {
+        if (modulePrefab == null || modulesContainer == null || moduleData == null) return null;
+
+        var targetLayer = dragLayer != null ? dragLayer : modulesContainer;
+        var instance = Instantiate(modulePrefab, targetLayer);
+        instance.name = $"Module_{moduleData.ModuleType}";
+        instance.BeginExternalDrag(modulesContainer, targetLayer, moduleData, GetModuleDragScale(targetLayer), eventData);
+        return instance;
+    }
+
+    public bool CommitExternalModuleDrag(HexModuleUI module, HexCellUI targetCell)
+    {
+        if (module == null || targetCell == null || !targetCell.CanPlaceModule) return false;
+
+        module.FinishExternalDrag(targetCell);
+        RegisterPlacedModule(module);
+        RecalculateDraft();
+        return true;
+    }
+
+    public void CancelExternalModuleDrag(HexModuleUI module)
+    {
+        if (module != null)
+            Destroy(module.gameObject);
+    }
+
     public HexModuleUI SpawnModuleOnCell(OpticalModuleSO moduleData, HexCellUI cell, int rotationStep = 0)
     {
         if (modulePrefab == null || modulesContainer == null || moduleData == null) return null;
@@ -77,15 +106,12 @@ public class OpticalBoardController : MonoBehaviour
 
         var instance = Instantiate(modulePrefab, modulesContainer);
         instance.name = $"Module_{moduleData.ModuleType}";
-        instance.Initialize(modulesContainer, cell, moduleData);
+        instance.Initialize(modulesContainer, dragLayer, cell, moduleData);
 
         if (rotationStep != 0)
             instance.Rotate(rotationStep);
 
-        instance.OnStateChanged += HandleModuleStateChanged;
-        instance.OnDroppedOutside += HandleModuleDroppedOutside;
-        placedModules.Add(instance);
-
+        RegisterPlacedModule(instance);
         RecalculateDraft();
         return instance;
     }
@@ -128,6 +154,27 @@ public class OpticalBoardController : MonoBehaviour
 
         UpdateTargetCellVisuals();
         OnDraftRecalculated?.Invoke(draftResult);
+    }
+
+    private void RegisterPlacedModule(HexModuleUI module)
+    {
+        module.OnStateChanged += HandleModuleStateChanged;
+        module.OnDroppedOutside += HandleModuleDroppedOutside;
+        placedModules.Add(module);
+    }
+
+    private Vector3 GetModuleDragScale(RectTransform targetLayer)
+    {
+        if (modulesContainer == null || targetLayer == null)
+            return Vector3.one;
+
+        var containerScale = modulesContainer.lossyScale;
+        var layerScale = targetLayer.lossyScale;
+
+        return new Vector3(
+            Mathf.Approximately(layerScale.x, 0f) ? 1f : containerScale.x / layerScale.x,
+            Mathf.Approximately(layerScale.y, 0f) ? 1f : containerScale.y / layerScale.y,
+            1f);
     }
 
     private void CacheTargetCells()
