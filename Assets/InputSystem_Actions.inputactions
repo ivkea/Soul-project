@@ -1023,7 +1023,7 @@
                     "name": "",
                     "id": "41a63447-2250-451c-81d1-87fb345f9479",
                     "path": "<Keyboard>/e",
-                    "interactions": "",
+                    "interactions": "Press",
                     "processors": "",
                     "groups": "",
                     "action": "RotateCounterClockwise",

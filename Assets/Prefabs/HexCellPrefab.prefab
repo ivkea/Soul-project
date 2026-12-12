@@ -96,8 +96,10 @@ MonoBehaviour:
   buildableColor: {r: 0.38679248, g: 0.3302332, b: 0.3302332, a: 1}
   coreColor: {r: 0.95, g: 0.78, b: 0.25, a: 1}
   blockedColor: {r: 0.1934407, g: 0.21536858, b: 0.21698111, a: 1}
-  nightmareTargetColor: {r: 0.55, g: 0.22, b: 0.65, a: 1}
-  lightSourceTargetColor: {r: 0.25, g: 0.72, b: 0.85, a: 1}
+  nightmareTargetColor: {r: 0.48027372, g: 0.23366857, b: 0.5566038, a: 1}
+  lightSourceTargetColor: {r: 0.23642753, g: 0.561538, b: 0.6509434, a: 1}
+  nightmarePoweredColor: {r: 0.88, g: 0.35, b: 1, a: 1}
+  lightSourcePoweredColor: {r: 0.45, g: 0.95, b: 1, a: 1}
 --- !u!1 &6971892970339960800
 GameObject:
   m_ObjectHideFlags: 0
