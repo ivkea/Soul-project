@@ -32,13 +32,16 @@ public class UpgradeTreeView : MonoBehaviour
     private void OnEnable()
     {
         if (treeManager != null)
-            treeManager.OnNodeStateChanged += HandleNodeStateChanged;
+            treeManager.OnTreeRefreshed += RefreshAllVisuals;
+
+        if (_spawnedNodes.Count > 0)
+            RefreshAllVisuals();
     }
 
     private void OnDisable()
     {
         if (treeManager != null)
-            treeManager.OnNodeStateChanged -= HandleNodeStateChanged;
+            treeManager.OnTreeRefreshed -= RefreshAllVisuals;
     }
 
     private void Start()
@@ -49,11 +52,11 @@ public class UpgradeTreeView : MonoBehaviour
     public void GenerateVisualTree()
     {
         if (treeManager == null || treeManager.TreeConfig == null) return;
+        if (nodePrefab == null || nodesContainer == null || linesContainer == null) return;
 
         ClearContainers();
 
         var allNodes = treeManager.TreeConfig.AllNodes;
-
 
         foreach (var node in allNodes)
         {
@@ -62,8 +65,8 @@ public class UpgradeTreeView : MonoBehaviour
             UpgradeNodeUI nodeUI = Instantiate(nodePrefab, nodesContainer);
             nodeUI.name = $"NodeUI_{node.Id}";
 
-            RectTransform rt = nodeUI.GetComponent<RectTransform>();
-            rt.anchoredPosition = node.Coordinates.ToCartesian();
+            if (nodeUI.transform is RectTransform rt)
+                rt.anchoredPosition = node.Coordinates.ToCartesian();
 
             nodeUI.Setup(node, treeManager);
             _spawnedNodes[node.Id] = nodeUI;
@@ -113,19 +116,29 @@ public class UpgradeTreeView : MonoBehaviour
         return img;
     }
 
-    private void HandleNodeStateChanged(string nodeId, NodeState state, int level)
+    private void RefreshAllVisuals()
     {
-        if (_spawnedNodes.TryGetValue(nodeId, out var nodeUI))
+        if (treeManager == null) return;
+
+        foreach (var pair in _spawnedNodes)
         {
-            nodeUI.Refresh(state, level);
+            if (pair.Value == null) continue;
+
+            var nodeId = pair.Key;
+            pair.Value.Refresh(treeManager.GetNodeState(nodeId), treeManager.GetNodeLevel(nodeId));
         }
+
         RefreshLines();
     }
 
     private void RefreshLines()
     {
+        if (treeManager == null) return;
+
         foreach (var line in _spawnedLines)
         {
+            if (line.lineImage == null) continue;
+
             NodeState childState = treeManager.GetNodeState(line.childId);
             line.lineImage.gameObject.SetActive(childState != NodeState.Hidden);
 
@@ -136,8 +149,18 @@ public class UpgradeTreeView : MonoBehaviour
 
     private void ClearContainers()
     {
-        foreach (Transform child in nodesContainer) Destroy(child.gameObject);
-        foreach (Transform child in linesContainer) Destroy(child.gameObject);
+        if (nodesContainer != null)
+        {
+            foreach (Transform child in nodesContainer)
+                Destroy(child.gameObject);
+        }
+
+        if (linesContainer != null)
+        {
+            foreach (Transform child in linesContainer)
+                Destroy(child.gameObject);
+        }
+
         _spawnedNodes.Clear();
         _spawnedLines.Clear();
     }

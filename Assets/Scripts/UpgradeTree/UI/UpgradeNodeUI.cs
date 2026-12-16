@@ -19,21 +19,35 @@ public class UpgradeNodeUI : MonoBehaviour
     private UpgradeNodeSO _nodeData;
     private UpgradeTreeManager _treeManager;
 
+    private void OnDestroy()
+    {
+        if (button != null)
+            button.onClick.RemoveListener(OnNodeClicked);
+    }
+
     public void Setup(UpgradeNodeSO nodeData, UpgradeTreeManager treeManager)
     {
         _nodeData = nodeData;
         _treeManager = treeManager;
 
-        if (titleText != null) titleText.text = _nodeData.Title;
+        if (_nodeData == null || _treeManager == null) return;
 
-        button.onClick.RemoveAllListeners();
-        button.onClick.AddListener(OnNodeClicked);
+        if (titleText != null)
+            titleText.text = _nodeData.Title;
+
+        if (button != null)
+        {
+            button.onClick.RemoveListener(OnNodeClicked);
+            button.onClick.AddListener(OnNodeClicked);
+        }
 
         Refresh(_treeManager.GetNodeState(_nodeData.Id), _treeManager.GetNodeLevel(_nodeData.Id));
     }
 
     public void Refresh(NodeState state, int currentLevel)
     {
+        if (_nodeData == null) return;
+
         gameObject.SetActive(state != NodeState.Hidden);
         if (state == NodeState.Hidden) return;
 
@@ -47,7 +61,8 @@ public class UpgradeNodeUI : MonoBehaviour
                 : $"{_nodeData.GetCostForLevel(currentLevel)}";
         }
 
-        button.interactable = (state == NodeState.Available);
+        if (button != null)
+            button.interactable = state == NodeState.Available;
 
         if (backgroundImage != null)
         {
@@ -63,6 +78,7 @@ public class UpgradeNodeUI : MonoBehaviour
 
     private void OnNodeClicked()
     {
-        _treeManager.TryUpgradeNode(_nodeData.Id);
+        if (_treeManager != null && _nodeData != null)
+            _treeManager.TryUpgradeNode(_nodeData.Id);
     }
 }

@@ -15,32 +15,42 @@ public class UpgradeTreeManager : MonoBehaviour
     public UpgradeTreeSO TreeConfig => treeConfig;
 
     public event Action<string, NodeState, int> OnNodeStateChanged;
+    public event Action OnTreeRefreshed;
     public event Action OnStatsRecalculated;
 
     private const string SaveKeyPrefix = "TreeProgress_Save";
 
     private void Awake()
     {
-        if (treeConfig != null) treeConfig.Initialize();
+        if (treeConfig != null)
+            treeConfig.Initialize();
+
         LoadProgress();
     }
 
     public int GetNodeLevel(string nodeId)
     {
+        if (string.IsNullOrEmpty(nodeId)) return 0;
         return _playerProgress.TryGetValue(nodeId, out int level) ? level : 0;
     }
 
     public int GetNodeNextCost(string nodeId)
     {
+        if (treeConfig == null || string.IsNullOrEmpty(nodeId)) return 0;
+
         var node = treeConfig.GetNodeById(nodeId);
         if (node == null) return 0;
+
         return node.GetCostForLevel(GetNodeLevel(nodeId));
     }
 
     public NodeState GetNodeState(string nodeId)
     {
+        if (treeConfig == null || string.IsNullOrEmpty(nodeId)) return NodeState.Hidden;
+
         var node = treeConfig.GetNodeById(nodeId);
         if (node == null) return NodeState.Hidden;
+
         return UpgradeTreeEvaluator.EvaluateNodeState(node, _playerProgress, useFogOfWar);
     }
 
@@ -51,49 +61,25 @@ public class UpgradeTreeManager : MonoBehaviour
 
     public bool TryUpgradeNode(string nodeId)
     {
+        if (treeConfig == null || string.IsNullOrEmpty(nodeId)) return false;
+
         var node = treeConfig.GetNodeById(nodeId);
         if (node == null) return false;
 
         NodeState state = UpgradeTreeEvaluator.EvaluateNodeState(node, _playerProgress, useFogOfWar);
         if (state != NodeState.Available) return false;
 
-
         int currentLevel = GetNodeLevel(nodeId);
         int cost = node.GetCostForLevel(currentLevel);
 
         if (currencyManager != null && !currencyManager.TrySpend(cost))
-        {
             return false;
-        }
 
         _playerProgress[nodeId] = currentLevel + 1;
         RecalculateStats();
         SaveProgress();
         NotifyAllNodesChanged();
         return true;
-    }
-
-    private void RecalculateStats()
-    {
-        _cachedStats.Clear();
-        if (treeConfig == null) return;
-
-        foreach (var node in treeConfig.AllNodes)
-        {
-            if (node == null) continue;
-            int level = GetNodeLevel(node.Id);
-            if (level <= 0) continue;
-
-            foreach (var mod in node.Modifiers)
-            {
-                if (!_cachedStats.ContainsKey(mod.statType))
-                    _cachedStats[mod.statType] = 0f;
-
-                _cachedStats[mod.statType] += mod.valuePerLevel * level;
-            }
-        }
-
-        OnStatsRecalculated?.Invoke();
     }
 
     public void SaveProgress()
@@ -109,13 +95,17 @@ public class UpgradeTreeManager : MonoBehaviour
     public void LoadProgress()
     {
         _playerProgress.Clear();
+
         if (PlayerPrefs.HasKey(SaveKeyPrefix))
         {
             var saveData = JsonUtility.FromJson<TreeSaveData>(PlayerPrefs.GetString(SaveKeyPrefix));
             if (saveData?.entries != null)
             {
                 foreach (var entry in saveData.entries)
-                    _playerProgress[entry.nodeId] = entry.level;
+                {
+                    if (!string.IsNullOrEmpty(entry.nodeId))
+                        _playerProgress[entry.nodeId] = entry.level;
+                }
             }
         }
 
@@ -131,14 +121,42 @@ public class UpgradeTreeManager : MonoBehaviour
         NotifyAllNodesChanged();
     }
 
-    private void NotifyAllNodesChanged()
+    private void RecalculateStats()
     {
+        _cachedStats.Clear();
         if (treeConfig == null) return;
+
         foreach (var node in treeConfig.AllNodes)
         {
             if (node == null) continue;
+
+            int level = GetNodeLevel(node.Id);
+            if (level <= 0) continue;
+
+            foreach (var mod in node.Modifiers)
+            {
+                if (!_cachedStats.ContainsKey(mod.statType))
+                    _cachedStats[mod.statType] = 0f;
+
+                _cachedStats[mod.statType] += mod.valuePerLevel * level;
+            }
+        }
+
+        OnStatsRecalculated?.Invoke();
+    }
+
+    private void NotifyAllNodesChanged()
+    {
+        if (treeConfig == null) return;
+
+        foreach (var node in treeConfig.AllNodes)
+        {
+            if (node == null) continue;
+
             NodeState state = UpgradeTreeEvaluator.EvaluateNodeState(node, _playerProgress, useFogOfWar);
             OnNodeStateChanged?.Invoke(node.Id, state, GetNodeLevel(node.Id));
         }
+
+        OnTreeRefreshed?.Invoke();
     }
 }
