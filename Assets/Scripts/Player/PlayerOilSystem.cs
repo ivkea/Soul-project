@@ -41,7 +41,7 @@ public class PlayerOilSystem : MonoBehaviour
 
     public void TakeDamage(float oilLoss)
     {
-        if (isDepleted || !isDraining) return;
+        if (oilLoss <= 0f || isDepleted || !isDraining) return;
 
         ConsumeOil(oilLoss);
         OnDamageTaken?.Invoke(oilLoss);

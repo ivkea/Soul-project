@@ -587,6 +587,24 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "ToggleUpgradeTree",
+                    "type": "Button",
+                    "id": "ecba4870-2358-4d7f-bb4e-9b542530ae76",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "ToggleOptical",
+                    "type": "Button",
+                    "id": "85346490-872a-42de-828e-3f5894ebbecf",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -1027,6 +1045,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "RotateCounterClockwise",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "54b8a7ce-0cda-43b1-b708-d66f4f3e1629",
+                    "path": "<Keyboard>/tab",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToggleUpgradeTree",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "2d1ac74a-986e-45d7-82ba-cd6d5b65951f",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToggleOptical",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

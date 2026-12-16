@@ -13,11 +13,12 @@ public class CurrencyManager : MonoBehaviour
         CurrentBalance = startingCurrency;
     }
 
-    public bool CanAfford(int amount) => CurrentBalance >= amount;
+    public bool CanAfford(int amount) => amount >= 0 && CurrentBalance >= amount;
 
     public bool TrySpend(int amount)
     {
-        if (!CanAfford(amount)) return false;
+        if (amount < 0 || CurrentBalance < amount) return false;
+        if (amount == 0) return true;
 
         CurrentBalance -= amount;
         OnBalanceChanged?.Invoke(CurrentBalance);
@@ -26,6 +27,8 @@ public class CurrencyManager : MonoBehaviour
 
     public void AddCurrency(int amount)
     {
+        if (amount <= 0) return;
+
         CurrentBalance += amount;
         OnBalanceChanged?.Invoke(CurrentBalance);
     }

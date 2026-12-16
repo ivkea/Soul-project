@@ -82,7 +82,7 @@ public class PlayerMovementController : MonoBehaviour
     {
         if (toggleStealth)
         {
-            if (value.isPressed)
+            if (!IsMovementLocked && value.isPressed)
                 isStealthToggled = !isStealthToggled;
         }
         else
@@ -113,7 +113,10 @@ public class PlayerMovementController : MonoBehaviour
     public void Teleport(Vector3 targetPosition)
     {
         if (rb != null)
+        {
             rb.linearVelocity = Vector2.zero;
+            rb.position = targetPosition;
+        }
 
         transform.position = targetPosition;
     }
