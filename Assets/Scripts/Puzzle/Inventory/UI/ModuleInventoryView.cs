@@ -22,9 +22,6 @@ public class ModuleInventoryView : MonoBehaviour
 
         if (inventory != null)
             inventory.OnModuleCountChanged += HandleModuleCountChanged;
-
-        if (boardController != null)
-            boardController.OnModuleRemovedFromBoard += HandleModuleRemovedFromBoard;
     }
 
     private void OnDisable()
@@ -33,9 +30,6 @@ public class ModuleInventoryView : MonoBehaviour
 
         if (inventory != null)
             inventory.OnModuleCountChanged -= HandleModuleCountChanged;
-
-        if (boardController != null)
-            boardController.OnModuleRemovedFromBoard -= HandleModuleRemovedFromBoard;
     }
 
     private void OnDestroy()
@@ -99,19 +93,13 @@ public class ModuleInventoryView : MonoBehaviour
             CreateCard(moduleData, newCount);
     }
 
-    private void HandleModuleRemovedFromBoard(OpticalModuleSO moduleData)
-    {
-        if (inventory != null && moduleData != null)
-            inventory.Return(moduleData);
-    }
-
     private void HandleCardBeginDrag(ModuleCardUI card, PointerEventData eventData)
     {
         if (boardController == null) return;
 
         CancelActiveDrag();
         activeDragCard = card;
-        activeDraggedModule = boardController.CreateDraggingModule(card.ModuleData, eventData);
+        activeDraggedModule = boardController.BeginDragFromInventory(card.ModuleData, eventData);
     }
 
     private void HandleCardDrag(ModuleCardUI card, PointerEventData eventData)
@@ -128,25 +116,12 @@ public class ModuleInventoryView : MonoBehaviour
         activeDragCard = null;
         activeDraggedModule = null;
 
-        if (draggedModule == null || inventory == null || boardController == null)
-        {
-            if (boardController != null)
-                boardController.CancelExternalModuleDrag(draggedModule);
-            return;
-        }
+        if (draggedModule == null) return;
 
-        var moduleData = card.ModuleData;
-        if (TryGetCellUnderPointer(eventData, out var targetCell)
-            && targetCell.CanPlaceModule
-            && inventory.TryConsume(moduleData))
-        {
-            if (boardController.CommitExternalModuleDrag(draggedModule, targetCell))
-                return;
-
-            inventory.Return(moduleData);
-        }
-
-        boardController.CancelExternalModuleDrag(draggedModule);
+        if (boardController != null)
+            boardController.EndDragFromInventory(draggedModule, eventData);
+        else
+            Destroy(draggedModule.gameObject);
     }
 
     private void HandleCardDragCancelled(ModuleCardUI card)
@@ -159,24 +134,13 @@ public class ModuleInventoryView : MonoBehaviour
     {
         activeDragCard = null;
 
-        if (activeDraggedModule != null)
-        {
-            if (boardController != null)
-                boardController.CancelExternalModuleDrag(activeDraggedModule);
-            else
-                Destroy(activeDraggedModule.gameObject);
+        if (activeDraggedModule == null) return;
 
-            activeDraggedModule = null;
-        }
-    }
+        if (boardController != null)
+            boardController.CancelDragFromInventory(activeDraggedModule);
+        else
+            Destroy(activeDraggedModule.gameObject);
 
-    private static bool TryGetCellUnderPointer(PointerEventData eventData, out HexCellUI cell)
-    {
-        var hovered = eventData.pointerCurrentRaycast.gameObject;
-        if (hovered != null && hovered.TryGetComponent(out cell))
-            return true;
-
-        cell = null;
-        return false;
+        activeDraggedModule = null;
     }
 }

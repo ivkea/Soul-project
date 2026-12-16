@@ -8,6 +8,7 @@ public class OpticalBoardController : MonoBehaviour
     [Header("Ссылки доски")]
     [SerializeField] private BoardView boardView;
     [SerializeField] private BeamRendererUI beamRenderer;
+    [SerializeField] private ModuleInventory inventory;
     [SerializeField] private RectTransform modulesContainer;
     [SerializeField] private RectTransform dragLayer;
     [SerializeField] private HexModuleUI modulePrefab;
@@ -38,7 +39,6 @@ public class OpticalBoardController : MonoBehaviour
     public IReadOnlyList<HexModuleUI> PlacedModules => placedModules;
 
     public event Action<BeamTraceResult> OnDraftRecalculated;
-    public event Action<OpticalModuleSO> OnModuleRemovedFromBoard;
 
     private void Start()
     {
@@ -72,9 +72,10 @@ public class OpticalBoardController : MonoBehaviour
         RecalculateDraft();
     }
 
-    public HexModuleUI CreateDraggingModule(OpticalModuleSO moduleData, PointerEventData eventData)
+    public HexModuleUI BeginDragFromInventory(OpticalModuleSO moduleData, PointerEventData eventData)
     {
         if (modulePrefab == null || modulesContainer == null || moduleData == null) return null;
+        if (inventory == null || inventory.GetCount(moduleData) <= 0) return null;
 
         var targetLayer = dragLayer != null ? dragLayer : modulesContainer;
         var instance = Instantiate(modulePrefab, targetLayer);
@@ -83,17 +84,25 @@ public class OpticalBoardController : MonoBehaviour
         return instance;
     }
 
-    public bool CommitExternalModuleDrag(HexModuleUI module, HexCellUI targetCell)
+    public void EndDragFromInventory(HexModuleUI module, PointerEventData eventData)
     {
-        if (module == null || targetCell == null || !targetCell.CanPlaceModule) return false;
+        if (module == null) return;
 
-        module.FinishExternalDrag(targetCell);
-        RegisterPlacedModule(module);
-        RecalculateDraft();
-        return true;
+        if (TryGetCellUnderPointer(eventData, out var targetCell)
+            && targetCell.CanPlaceModule
+            && inventory != null
+            && inventory.TryConsume(module.ModuleData))
+        {
+            module.FinishExternalDrag(targetCell);
+            RegisterPlacedModule(module);
+            RecalculateDraft();
+            return;
+        }
+
+        Destroy(module.gameObject);
     }
 
-    public void CancelExternalModuleDrag(HexModuleUI module)
+    public void CancelDragFromInventory(HexModuleUI module)
     {
         if (module != null)
             Destroy(module.gameObject);
@@ -116,7 +125,7 @@ public class OpticalBoardController : MonoBehaviour
         return instance;
     }
 
-    public void RemoveModule(HexModuleUI module)
+    public void RemoveModule(HexModuleUI module, bool returnToInventory = true)
     {
         if (module == null || !placedModules.Remove(module)) return;
 
@@ -129,8 +138,8 @@ public class OpticalBoardController : MonoBehaviour
 
         RecalculateDraft();
 
-        if (moduleData != null)
-            OnModuleRemovedFromBoard?.Invoke(moduleData);
+        if (returnToInventory && inventory != null && moduleData != null)
+            inventory.Return(moduleData);
     }
 
     public void RecalculateDraft()
@@ -254,5 +263,15 @@ public class OpticalBoardController : MonoBehaviour
             var receivedPower = draftResult.GetTargetPower(cell.Coords);
             cell.SetTargetPowered(receivedPower >= defaultTargetRequiredPower);
         }
+    }
+
+    private static bool TryGetCellUnderPointer(PointerEventData eventData, out HexCellUI cell)
+    {
+        var hovered = eventData.pointerCurrentRaycast.gameObject;
+        if (hovered != null && hovered.TryGetComponent(out cell))
+            return true;
+
+        cell = null;
+        return false;
     }
 }
