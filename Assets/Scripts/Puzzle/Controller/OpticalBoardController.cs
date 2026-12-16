@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 public class OpticalBoardController : MonoBehaviour
 {
@@ -12,6 +14,10 @@ public class OpticalBoardController : MonoBehaviour
     [SerializeField] private RectTransform modulesContainer;
     [SerializeField] private RectTransform dragLayer;
     [SerializeField] private HexModuleUI modulePrefab;
+
+    [Header("Ввод (Input System)")]
+    [SerializeField] private InputActionReference rotateClockwiseAction;
+    [SerializeField] private InputActionReference rotateCounterClockwiseAction;
 
     [Header("Параметры Ядра")]
     [Range(0f, 359f)]
@@ -34,11 +40,24 @@ public class OpticalBoardController : MonoBehaviour
     private readonly List<HexCellUI> cachedTargetCells = new();
     private readonly List<TargetZone> cachedTargetZones = new();
 
+    private HexModuleUI hoveredModule;
+    private HexModuleUI activeDraggingModule;
+    private HexModuleUI pendingRestoreModule;
+    private bool isDraggingFromInventory;
+
     public float CoreAngleDegrees => coreAngleDegrees;
     public BeamTraceResult DraftResult => draftResult;
     public IReadOnlyList<HexModuleUI> PlacedModules => placedModules;
 
     public event Action<BeamTraceResult> OnDraftRecalculated;
+
+    private void OnEnable()
+    {
+        SubscribeRotationInput();
+
+        if (pendingRestoreModule != null)
+            StartCoroutine(RestorePendingModuleNextFrame());
+    }
 
     private void Start()
     {
@@ -46,16 +65,31 @@ public class OpticalBoardController : MonoBehaviour
         RecalculateDraft();
     }
 
+    private void OnDisable()
+    {
+        UnsubscribeRotationInput();
+        hoveredModule = null;
+
+        if (activeDraggingModule == null) return;
+
+        if (isDraggingFromInventory)
+        {
+            Destroy(activeDraggingModule.gameObject);
+        }
+        else
+        {
+            activeDraggingModule.SetDragging(false);
+            pendingRestoreModule = activeDraggingModule;
+        }
+
+        activeDraggingModule = null;
+        isDraggingFromInventory = false;
+    }
+
     private void OnDestroy()
     {
         for (var i = 0; i < placedModules.Count; i++)
-        {
-            var module = placedModules[i];
-            if (module == null) continue;
-
-            module.OnStateChanged -= HandleModuleStateChanged;
-            module.OnDroppedOutside -= HandleModuleDroppedOutside;
-        }
+            UnregisterPlacedModule(placedModules[i]);
     }
 
     private void OnValidate()
@@ -77,35 +111,60 @@ public class OpticalBoardController : MonoBehaviour
         if (modulePrefab == null || modulesContainer == null || moduleData == null) return null;
         if (inventory == null || inventory.GetCount(moduleData) <= 0) return null;
 
-        var targetLayer = dragLayer != null ? dragLayer : modulesContainer;
+        CancelActiveDrag();
+
+        var targetLayer = GetActiveDragSpace();
         var instance = Instantiate(modulePrefab, targetLayer);
         instance.name = $"Module_{moduleData.ModuleType}";
-        instance.BeginExternalDrag(modulesContainer, targetLayer, moduleData, GetModuleDragScale(targetLayer), eventData);
+        instance.Setup(moduleData);
+        instance.SetLocalScale(GetModuleDragScale(targetLayer));
+        instance.SetDragging(true);
+        instance.transform.SetAsLastSibling();
+        instance.SetPositionInRect(targetLayer, eventData);
+
+        activeDraggingModule = instance;
+        isDraggingFromInventory = true;
         return instance;
+    }
+
+    public void UpdateDragFromInventory(HexModuleUI module, PointerEventData eventData)
+    {
+        if (activeDraggingModule != module || module == null) return;
+        module.SetPositionInRect(GetActiveDragSpace(), eventData);
     }
 
     public void EndDragFromInventory(HexModuleUI module, PointerEventData eventData)
     {
-        if (module == null) return;
-
-        if (TryGetCellUnderPointer(eventData, out var targetCell)
-            && targetCell.CanPlaceModule
-            && inventory != null
-            && inventory.TryConsume(module.ModuleData))
-        {
-            module.FinishExternalDrag(targetCell);
-            RegisterPlacedModule(module);
-            RecalculateDraft();
-            return;
-        }
-
-        Destroy(module.gameObject);
+        if (activeDraggingModule != module) return;
+        FinishActiveDrag(eventData);
     }
 
     public void CancelDragFromInventory(HexModuleUI module)
     {
-        if (module != null)
+        if (activeDraggingModule == module)
+            CancelActiveDrag();
+    }
+
+    public void CancelActiveDrag()
+    {
+        if (activeDraggingModule == null) return;
+
+        var module = activeDraggingModule;
+        var fromInventory = isDraggingFromInventory;
+
+        activeDraggingModule = null;
+        isDraggingFromInventory = false;
+
+        if (fromInventory)
+        {
             Destroy(module.gameObject);
+            return;
+        }
+
+        AttachModuleToBoard(module);
+        module.SetDragging(false);
+        module.SnapToCurrentCell();
+        RecalculateDraft();
     }
 
     public HexModuleUI SpawnModuleOnCell(OpticalModuleSO moduleData, HexCellUI cell, int rotationStep = 0)
@@ -115,10 +174,8 @@ public class OpticalBoardController : MonoBehaviour
 
         var instance = Instantiate(modulePrefab, modulesContainer);
         instance.name = $"Module_{moduleData.ModuleType}";
-        instance.Initialize(modulesContainer, dragLayer, cell, moduleData);
-
-        if (rotationStep != 0)
-            instance.Rotate(rotationStep);
+        instance.Setup(moduleData, rotationStep);
+        instance.SetCell(cell);
 
         RegisterPlacedModule(instance);
         RecalculateDraft();
@@ -131,8 +188,10 @@ public class OpticalBoardController : MonoBehaviour
 
         var moduleData = module.ModuleData;
 
-        module.OnStateChanged -= HandleModuleStateChanged;
-        module.OnDroppedOutside -= HandleModuleDroppedOutside;
+        if (hoveredModule == module) hoveredModule = null;
+        if (pendingRestoreModule == module) pendingRestoreModule = null;
+
+        UnregisterPlacedModule(module);
         module.DetachFromCell();
         Destroy(module.gameObject);
 
@@ -165,11 +224,192 @@ public class OpticalBoardController : MonoBehaviour
         OnDraftRecalculated?.Invoke(draftResult);
     }
 
+    private void FinishActiveDrag(PointerEventData eventData)
+    {
+        var module = activeDraggingModule;
+        var fromInventory = isDraggingFromInventory;
+
+        activeDraggingModule = null;
+        isDraggingFromInventory = false;
+
+        if (module == null) return;
+
+        var droppedOnCell = TryGetCellUnderPointer(eventData, out var targetCell);
+
+        if (fromInventory)
+        {
+            if (droppedOnCell
+                && targetCell.CanPlaceModule
+                && inventory != null
+                && inventory.TryConsume(module.ModuleData))
+            {
+                AttachModuleToBoard(module);
+                module.SetDragging(false);
+                module.SetCell(targetCell);
+                RegisterPlacedModule(module);
+                hoveredModule = module;
+                RecalculateDraft();
+                return;
+            }
+
+            Destroy(module.gameObject);
+            return;
+        }
+
+        if (droppedOnCell)
+        {
+            AttachModuleToBoard(module);
+            module.SetDragging(false);
+
+            if (targetCell != module.CurrentCell && targetCell.CanPlaceModule)
+                module.SetCell(targetCell);
+            else
+                module.SnapToCurrentCell();
+
+            hoveredModule = module;
+            RecalculateDraft();
+            return;
+        }
+
+        RemoveModule(module, returnToInventory: true);
+    }
+
+    private IEnumerator RestorePendingModuleNextFrame()
+    {
+        yield return null;
+
+        var module = pendingRestoreModule;
+        pendingRestoreModule = null;
+
+        if (module == null) yield break;
+
+        AttachModuleToBoard(module);
+        module.SnapToCurrentCell();
+        RecalculateDraft();
+    }
+
     private void RegisterPlacedModule(HexModuleUI module)
     {
-        module.OnStateChanged += HandleModuleStateChanged;
-        module.OnDroppedOutside += HandleModuleDroppedOutside;
+        module.OnPointerEntered += HandleModulePointerEntered;
+        module.OnPointerExited += HandleModulePointerExited;
+        module.OnRightClicked += HandleModuleRightClicked;
+        module.OnDragStarted += HandleModuleDragStarted;
+        module.OnDragged += HandleModuleDragged;
+        module.OnDragEnded += HandleModuleDragEnded;
+
         placedModules.Add(module);
+    }
+
+    private void UnregisterPlacedModule(HexModuleUI module)
+    {
+        if (module == null) return;
+
+        module.OnPointerEntered -= HandleModulePointerEntered;
+        module.OnPointerExited -= HandleModulePointerExited;
+        module.OnRightClicked -= HandleModuleRightClicked;
+        module.OnDragStarted -= HandleModuleDragStarted;
+        module.OnDragged -= HandleModuleDragged;
+        module.OnDragEnded -= HandleModuleDragEnded;
+    }
+
+    private void HandleModulePointerEntered(HexModuleUI module) => hoveredModule = module;
+
+    private void HandleModulePointerExited(HexModuleUI module)
+    {
+        if (hoveredModule == module)
+            hoveredModule = null;
+    }
+
+    private void HandleModuleRightClicked(HexModuleUI module)
+    {
+        if (module == null || module.IsDragging) return;
+
+        module.Rotate(1);
+        RecalculateDraft();
+    }
+
+    private void HandleModuleDragStarted(HexModuleUI module, PointerEventData eventData)
+    {
+        if (module == null || activeDraggingModule != null) return;
+
+        activeDraggingModule = module;
+        isDraggingFromInventory = false;
+
+        MoveModuleToDragLayer(module);
+        module.SetDragging(true);
+        module.SetPositionInRect(GetActiveDragSpace(), eventData);
+
+        RecalculateDraft();
+    }
+
+    private void HandleModuleDragged(HexModuleUI module, PointerEventData eventData)
+    {
+        if (activeDraggingModule != module || module == null) return;
+        module.SetPositionInRect(GetActiveDragSpace(), eventData);
+    }
+
+    private void HandleModuleDragEnded(HexModuleUI module, PointerEventData eventData)
+    {
+        if (activeDraggingModule != module) return;
+        FinishActiveDrag(eventData);
+    }
+
+    private void SubscribeRotationInput()
+    {
+        if (rotateClockwiseAction != null && rotateClockwiseAction.action != null)
+        {
+            rotateClockwiseAction.action.Enable();
+            rotateClockwiseAction.action.performed += HandleRotateClockwise;
+        }
+
+        if (rotateCounterClockwiseAction != null && rotateCounterClockwiseAction.action != null)
+        {
+            rotateCounterClockwiseAction.action.Enable();
+            rotateCounterClockwiseAction.action.performed += HandleRotateCounterClockwise;
+        }
+    }
+
+    private void UnsubscribeRotationInput()
+    {
+        if (rotateClockwiseAction != null && rotateClockwiseAction.action != null)
+            rotateClockwiseAction.action.performed -= HandleRotateClockwise;
+
+        if (rotateCounterClockwiseAction != null && rotateCounterClockwiseAction.action != null)
+            rotateCounterClockwiseAction.action.performed -= HandleRotateCounterClockwise;
+    }
+
+    private void HandleRotateClockwise(InputAction.CallbackContext _) => RotateTargetModule(1);
+
+    private void HandleRotateCounterClockwise(InputAction.CallbackContext _) => RotateTargetModule(-1);
+
+    private void RotateTargetModule(int stepDelta)
+    {
+        var target = activeDraggingModule != null ? activeDraggingModule : hoveredModule;
+        if (target == null) return;
+
+        target.Rotate(stepDelta);
+
+        if (!target.IsDragging)
+            RecalculateDraft();
+    }
+
+    private RectTransform GetActiveDragSpace() => dragLayer != null ? dragLayer : modulesContainer;
+
+    private void MoveModuleToDragLayer(HexModuleUI module)
+    {
+        var targetLayer = GetActiveDragSpace();
+        if (targetLayer != null && module.transform.parent != targetLayer)
+            module.transform.SetParent(targetLayer, worldPositionStays: true);
+
+        module.transform.SetAsLastSibling();
+    }
+
+    private void AttachModuleToBoard(HexModuleUI module)
+    {
+        if (modulesContainer != null && module.transform.parent != modulesContainer)
+            module.transform.SetParent(modulesContainer, worldPositionStays: false);
+
+        module.SetLocalScale(Vector3.one);
     }
 
     private Vector3 GetModuleDragScale(RectTransform targetLayer)
@@ -221,16 +461,6 @@ public class OpticalBoardController : MonoBehaviour
                 cell.BoardLocalPosition,
                 hitRadius));
         }
-    }
-
-    private void HandleModuleStateChanged(HexModuleUI _)
-    {
-        RecalculateDraft();
-    }
-
-    private void HandleModuleDroppedOutside(HexModuleUI module)
-    {
-        RemoveModule(module);
     }
 
     private void BuildPlacedModules()
