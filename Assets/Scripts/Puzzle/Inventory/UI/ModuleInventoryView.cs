@@ -104,8 +104,8 @@ public class ModuleInventoryView : MonoBehaviour
 
     private void HandleCardDrag(ModuleCardUI card, PointerEventData eventData)
     {
-        if (activeDragCard != card || activeDraggedModule == null) return;
-        activeDraggedModule.UpdateDragPosition(eventData);
+        if (activeDragCard != card || activeDraggedModule == null || boardController == null) return;
+        boardController.UpdateDragFromInventory(activeDraggedModule, eventData);
     }
 
     private void HandleCardEndDrag(ModuleCardUI card, PointerEventData eventData)
