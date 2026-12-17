@@ -274,8 +274,8 @@ public static class OpticsMath2D
         var tCenter = Vector2.Dot(center - rayOrigin, rayDir);
         var tSplit = Mathf.Clamp(tCenter, tEnter, tExit);
 
-        hitDistance = tSplit;
-        hitPoint = rayOrigin + rayDir * tSplit;
+        hitDistance = tEnter;
+        hitPoint = rayOrigin + rayDir * tEnter;
         hitNormal = tiedNormalSum.sqrMagnitude > ParallelEpsilon ? tiedNormalSum.normalized : bestNormal;
         return true;
     }

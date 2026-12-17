@@ -110,11 +110,10 @@ public class PrismModuleSO : OpticalModuleSO
             straight = RotateVector(straight, angleCarry);
         }
 
-        var rayCount = 2;
-        var outPower = (incomingPower / rayCount) * powerMultiplier;
+        var outPower = (incomingPower * 0.5f) * powerMultiplier;
 
-        emittedRays.Add(new EmittedRay(hit.Point, exitA.normalized, outPower));
-        emittedRays.Add(new EmittedRay(hit.Point, exitB.normalized, outPower));
+        emittedRays.Add(new EmittedRay(module.Center, exitA.normalized, outPower));
+        emittedRays.Add(new EmittedRay(module.Center, exitB.normalized, outPower));
     }
 
     private static Vector2 DirectionFromAngle(float radians) =>
