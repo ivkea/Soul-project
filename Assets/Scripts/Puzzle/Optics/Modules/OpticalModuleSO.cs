@@ -6,6 +6,8 @@ public abstract class OpticalModuleSO : ScriptableObject
     [Header("Общие данные")]
     [SerializeField] private string displayName;
     [SerializeField] private Sprite icon;
+    [SerializeField] private float iconRotationOffset = 0f;
+    public float IconRotationOffset => iconRotationOffset;
 
     public abstract OpticalModuleType ModuleType { get; }
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;

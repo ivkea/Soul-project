@@ -54,6 +54,7 @@ public class ModuleCardUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
             var hasIcon = moduleData != null && moduleData.Icon != null;
             iconImage.enabled = hasIcon;
             iconImage.sprite = hasIcon ? moduleData.Icon : null;
+            iconImage.preserveAspect = true;
         }
 
         SetCount(count);
