@@ -228,4 +228,96 @@ public static class OpticsMath2D
     }
 
     private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
+    public static bool TryIntersectRayEquilateralTriangle(
+    Vector2 rayOrigin,
+    Vector2 rayDir,
+    Vector2 center,
+    float circumradius,
+    float apexAngleRad,
+    float minDistance,
+    out float hitDistance,
+    out Vector2 hitPoint,
+    out Vector2 hitNormal)
+    {
+        var inradius = circumradius * 0.5f;
+        var delta = rayOrigin - center;
+
+        var n0 = new Vector2(Mathf.Cos(apexAngleRad + Mathf.PI), Mathf.Sin(apexAngleRad + Mathf.PI));
+        var n1 = new Vector2(Mathf.Cos(apexAngleRad + Mathf.PI / 3f), Mathf.Sin(apexAngleRad + Mathf.PI / 3f));
+        var n2 = new Vector2(Mathf.Cos(apexAngleRad - Mathf.PI / 3f), Mathf.Sin(apexAngleRad - Mathf.PI / 3f));
+
+        var tEnter = float.NegativeInfinity;
+        var tExit = float.PositiveInfinity;
+        var bestNormal = Vector2.zero;
+        var tiedNormalSum = Vector2.zero;
+        var vertexTieEpsilon = Mathf.Max(0.25f, circumradius * 0.04f);
+
+        if (!ClipRayAgainstHalfSpace(delta, rayDir, n0, inradius, vertexTieEpsilon, ref tEnter, ref tExit, ref bestNormal, ref tiedNormalSum)
+            || !ClipRayAgainstHalfSpace(delta, rayDir, n1, inradius, vertexTieEpsilon, ref tEnter, ref tExit, ref bestNormal, ref tiedNormalSum)
+            || !ClipRayAgainstHalfSpace(delta, rayDir, n2, inradius, vertexTieEpsilon, ref tEnter, ref tExit, ref bestNormal, ref tiedNormalSum))
+        {
+            hitDistance = 0f;
+            hitPoint = Vector2.zero;
+            hitNormal = Vector2.zero;
+            return false;
+        }
+
+        if (tEnter > tExit || tEnter <= minDistance)
+        {
+            hitDistance = 0f;
+            hitPoint = Vector2.zero;
+            hitNormal = Vector2.zero;
+            return false;
+        }
+
+        var tCenter = Vector2.Dot(center - rayOrigin, rayDir);
+        var tSplit = Mathf.Clamp(tCenter, tEnter, tExit);
+
+        hitDistance = tSplit;
+        hitPoint = rayOrigin + rayDir * tSplit;
+        hitNormal = tiedNormalSum.sqrMagnitude > ParallelEpsilon ? tiedNormalSum.normalized : bestNormal;
+        return true;
+    }
+
+    private static bool ClipRayAgainstHalfSpace(
+        Vector2 delta,
+        Vector2 rayDir,
+        Vector2 normal,
+        float inradius,
+        float vertexTieEpsilon,
+        ref float tEnter,
+        ref float tExit,
+        ref Vector2 bestNormal,
+        ref Vector2 tiedNormalSum)
+    {
+        var signedDist = Vector2.Dot(delta, normal) - inradius;
+        var denom = Vector2.Dot(rayDir, normal);
+
+        if (Mathf.Abs(denom) < ParallelEpsilon)
+            return signedDist <= 0f;
+
+        var t = -signedDist / denom;
+
+        if (denom < 0f)
+        {
+            if (t > tEnter + vertexTieEpsilon)
+            {
+                tEnter = t;
+                bestNormal = normal;
+                tiedNormalSum = normal;
+            }
+            else if (Mathf.Abs(t - tEnter) <= vertexTieEpsilon)
+            {
+                tEnter = Mathf.Max(tEnter, t);
+                tiedNormalSum += normal;
+            }
+        }
+        else if (t < tExit)
+        {
+            tExit = t;
+        }
+
+        return true;
+    }
 }
