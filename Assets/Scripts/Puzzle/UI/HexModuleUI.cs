@@ -11,6 +11,7 @@ public class HexModuleUI : MonoBehaviour,
     [Header("Компоненты")]
     [SerializeField] private RectTransform rectTransform;
     [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private RectTransform opticsHolder;
     [SerializeField] private Image iconImage;
 
     [Header("Настройки перетаскивания")]
@@ -34,6 +35,12 @@ public class HexModuleUI : MonoBehaviour,
     {
         rectTransform = GetComponent<RectTransform>();
         canvasGroup = GetComponent<CanvasGroup>();
+    }
+
+    private void OnDestroy()
+    {
+        if (opticsHolder != null && opticsHolder.parent != transform)
+            Destroy(opticsHolder.gameObject);
     }
 
     public void Setup(OpticalModuleSO moduleData, int rotationStep = 0)
@@ -101,10 +108,35 @@ public class HexModuleUI : MonoBehaviour,
     {
         IsDragging = dragging;
 
+        if (dragging)
+            ReattachOpticsToSelf();
+
         if (canvasGroup == null) return;
 
         canvasGroup.blocksRaycasts = !dragging;
         canvasGroup.alpha = dragging ? dragAlpha : 1f;
+    }
+
+    public void AttachOpticsToLayer(RectTransform opticsLayer)
+    {
+        if (opticsHolder == null || opticsLayer == null || IsDragging) return;
+
+        if (opticsHolder.parent != opticsLayer)
+            opticsHolder.SetParent(opticsLayer, worldPositionStays: false);
+
+        SyncOpticsVisual();
+    }
+
+    public void ReattachOpticsToSelf()
+    {
+        if (opticsHolder == null) return;
+
+        if (opticsHolder.parent != transform)
+            opticsHolder.SetParent(transform, worldPositionStays: false);
+
+        opticsHolder.anchoredPosition3D = Vector3.zero;
+        opticsHolder.localRotation = Quaternion.identity;
+        opticsHolder.localScale = Vector3.one;
     }
 
     public void SetLocalScale(Vector3 scale)
@@ -158,6 +190,18 @@ public class HexModuleUI : MonoBehaviour,
     {
         if (rectTransform != null)
             rectTransform.localRotation = Quaternion.Euler(0f, 0f, RotationAngle);
+
+        SyncOpticsVisual();
+    }
+
+    private void SyncOpticsVisual()
+    {
+        if (opticsHolder == null || rectTransform == null || opticsHolder.parent == transform)
+            return;
+
+        opticsHolder.anchoredPosition3D = rectTransform.anchoredPosition3D;
+        opticsHolder.localRotation = rectTransform.localRotation;
+        opticsHolder.localScale = rectTransform.localScale;
     }
 
     private static int NormalizeRotationStep(int step) => ((step % 6) + 6) % 6;

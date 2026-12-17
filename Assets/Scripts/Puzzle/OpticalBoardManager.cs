@@ -9,6 +9,7 @@ public class OpticalBoardManager : MonoBehaviour
     [SerializeField] private BeamRendererUI beamRenderer;
     [SerializeField] private ModuleInventory inventory;
     [SerializeField] private RectTransform modulesContainer;
+    [SerializeField] private RectTransform modulesOpticsContainer;
     [SerializeField] private HexModuleUI modulePrefab;
 
     [Header("Параметры Ядра")]
@@ -132,6 +133,7 @@ public class OpticalBoardManager : MonoBehaviour
         AttachModuleToContainer(module);
         module.SetDragging(false);
         module.SetCell(targetCell);
+        module.AttachOpticsToLayer(modulesOpticsContainer);
 
         placedModules.Add(module);
         OnModuleAdded?.Invoke(module);
@@ -152,6 +154,7 @@ public class OpticalBoardManager : MonoBehaviour
         else
             module.SnapToCurrentCell();
 
+        module.AttachOpticsToLayer(modulesOpticsContainer);
         RecalculateDraft();
     }
 
@@ -162,6 +165,7 @@ public class OpticalBoardManager : MonoBehaviour
         AttachModuleToContainer(module);
         module.SetDragging(false);
         module.SnapToCurrentCell();
+        module.AttachOpticsToLayer(modulesOpticsContainer);
 
         if (recalculate)
             RecalculateDraft();
@@ -262,6 +266,7 @@ public class OpticalBoardManager : MonoBehaviour
         instance.name = $"Module_{moduleData.ModuleType}";
         instance.Setup(moduleData, rotationStep);
         instance.SetCell(cell);
+        instance.AttachOpticsToLayer(modulesOpticsContainer);
 
         placedModules.Add(instance);
         OnModuleAdded?.Invoke(instance);
