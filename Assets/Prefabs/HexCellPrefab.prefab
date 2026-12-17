@@ -94,6 +94,7 @@ MonoBehaviour:
   highlightImage: {fileID: 847287427511268378}
   roleLabel: {fileID: 0}
   buildableColor: {r: 0.38679248, g: 0.3302332, b: 0.3302332, a: 1}
+  occupiedColor: {r: 0.8773585, g: 0.6351964, b: 0.16140087, a: 1}
   coreColor: {r: 0.95, g: 0.78, b: 0.25, a: 1}
   blockedColor: {r: 0.1934407, g: 0.21536858, b: 0.21698111, a: 1}
   nightmareTargetColor: {r: 0.48027372, g: 0.23366857, b: 0.5566038, a: 1}

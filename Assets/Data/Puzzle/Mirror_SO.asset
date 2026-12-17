@@ -15,7 +15,8 @@ MonoBehaviour:
   displayName: "\u0417\u0435\u0440\u043A\u0430\u043B\u043E"
   icon: {fileID: 21300000, guid: d19fd634b4805754fb4ecf622e51ddd3, type: 3}
   iconRotationOffset: 90
-  halfLengthRatio: 0.78
+  iconPivot: {x: 0.5, y: 0.5}
+  halfLengthRatio: 0.5
   halfThicknessRatio: 0.08
   angleOffset: 0
   isDoubleSided: 1
