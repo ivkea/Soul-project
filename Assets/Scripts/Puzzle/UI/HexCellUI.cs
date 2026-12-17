@@ -13,6 +13,7 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     [Header("Цвета ролей")]
     [SerializeField] private Color buildableColor = new(0.22f, 0.24f, 0.28f, 1f);
+    [SerializeField] private Color occupiedColor = new(0.95f, 0.68f, 0.15f, 1f);
     [SerializeField] private Color coreColor = new(0.95f, 0.78f, 0.25f, 1f);
     [SerializeField] private Color blockedColor = new(0.14f, 0.15f, 0.18f, 0.75f);
     [SerializeField] private Color nightmareTargetColor = new(0.55f, 0.22f, 0.65f, 1f);
@@ -39,6 +40,7 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         Coords = coords;
         CellType = cellType;
         IsOccupied = false;
+        isTargetPowered = false;
 
         if (rectTransform != null)
         {
@@ -53,9 +55,13 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     public void SetOccupied(bool occupied)
     {
+        if (IsOccupied == occupied) return;
+
         IsOccupied = occupied;
         if (occupied)
             SetHighlighted(false);
+
+        ApplyVisuals();
     }
 
     public void SetHighlighted(bool active)
@@ -92,6 +98,7 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
                 HexCellType.Blocked => blockedColor,
                 HexCellType.NightmareTarget => isTargetPowered ? nightmarePoweredColor : nightmareTargetColor,
                 HexCellType.LightSourceTarget => isTargetPowered ? lightSourcePoweredColor : lightSourceTargetColor,
+                HexCellType.Buildable => IsOccupied ? occupiedColor : buildableColor,
                 _ => buildableColor
             };
         }
