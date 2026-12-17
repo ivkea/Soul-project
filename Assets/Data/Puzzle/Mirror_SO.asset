@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Mirror_SO
   m_EditorClassIdentifier: Assembly-CSharp::MirrorModuleSO
   displayName: "\u0417\u0435\u0440\u043A\u0430\u043B\u043E"
-  icon: {fileID: 0}
+  icon: {fileID: -2135585597343286014, guid: d8084923e111c5841ae4cb82404b2de4, type: 3}
   halfLengthRatio: 0.78
+  halfThicknessRatio: 0.08
   angleOffset: 0
   isDoubleSided: 1
   powerMultiplier: 1
