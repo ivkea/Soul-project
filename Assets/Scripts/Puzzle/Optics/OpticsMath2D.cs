@@ -232,7 +232,7 @@ public static class OpticsMath2D
     public static bool TryIntersectRayEquilateralTriangle(
     Vector2 rayOrigin,
     Vector2 rayDir,
-    Vector2 center,
+    Vector2 centroid,
     float circumradius,
     float apexAngleRad,
     float minDistance,
@@ -241,7 +241,7 @@ public static class OpticsMath2D
     out Vector2 hitNormal)
     {
         var inradius = circumradius * 0.5f;
-        var delta = rayOrigin - center;
+        var delta = rayOrigin - centroid;
 
         var n0 = new Vector2(Mathf.Cos(apexAngleRad + Mathf.PI), Mathf.Sin(apexAngleRad + Mathf.PI));
         var n1 = new Vector2(Mathf.Cos(apexAngleRad + Mathf.PI / 3f), Mathf.Sin(apexAngleRad + Mathf.PI / 3f));
@@ -271,11 +271,10 @@ public static class OpticsMath2D
             return false;
         }
 
-        var tCenter = Vector2.Dot(center - rayOrigin, rayDir);
-        var tSplit = Mathf.Clamp(tCenter, tEnter, tExit);
+        var tSplit = (tEnter + tExit) * 0.5f;
 
-        hitDistance = tEnter;
-        hitPoint = rayOrigin + rayDir * tEnter;
+        hitDistance = tSplit;
+        hitPoint = rayOrigin + rayDir * tSplit;
         hitNormal = tiedNormalSum.sqrMagnitude > ParallelEpsilon ? tiedNormalSum.normalized : bestNormal;
         return true;
     }

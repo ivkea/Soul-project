@@ -208,25 +208,12 @@ public class BeamTracer2D
                 emittedBuffer.Clear();
                 hitModule.ModuleData.ResolveHit(hitModule, dir, ray.Power, moduleHit, emittedBuffer);
 
-                var parentForEmitted = currentSegmentIndex;
-
-                if (emittedBuffer.Count > 0)
-                {
-                    var anchorOrigin = emittedBuffer[0].Origin;
-                    if ((anchorOrigin - bestPoint).sqrMagnitude > 0.25f)
-                    {
-                        parentForEmitted = tracedSegments.Count;
-                        tracedSegments.Add(new TracedSegment(bestPoint, anchorOrigin, currentSegmentIndex));
-                        result.Segments.Add(new BeamSegment(bestPoint, anchorOrigin, ray.Power));
-                    }
-                }
-
                 for (var i = 0; i < emittedBuffer.Count; i++)
                 {
                     var emitted = emittedBuffer[i];
                     if (emitted.Power <= MinPowerEpsilon) continue;
 
-                    rayQueue.Add(new QueuedRay(emitted.Origin, emitted.Direction, emitted.Power, parentForEmitted));
+                    rayQueue.Add(new QueuedRay(emitted.Origin, emitted.Direction, emitted.Power, currentSegmentIndex));
                 }
             }
         }

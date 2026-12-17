@@ -7,6 +7,9 @@ public abstract class OpticalModuleSO : ScriptableObject
     [SerializeField] private string displayName;
     [SerializeField] private Sprite icon;
     [SerializeField] private float iconRotationOffset = 0f;
+    [SerializeField] private Vector2 iconPivot = new(0.5f, 0.5f);
+    public Vector2 IconPivot => iconPivot;
+
     public float IconRotationOffset => iconRotationOffset;
 
     public abstract OpticalModuleType ModuleType { get; }

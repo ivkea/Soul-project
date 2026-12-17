@@ -47,7 +47,11 @@ public class HexModuleUI : MonoBehaviour,
             iconImage.enabled = hasIcon;
             iconImage.sprite = hasIcon ? moduleData.Icon : null;
             iconImage.preserveAspect = true;
-            iconImage.rectTransform.localRotation = moduleData != null
+
+            var iconRect = iconImage.rectTransform;
+            iconRect.pivot = moduleData != null ? moduleData.IconPivot : new Vector2(0.5f, 0.5f);
+            iconRect.anchoredPosition = Vector2.zero;
+            iconRect.localRotation = moduleData != null
                 ? Quaternion.Euler(0f, 0f, moduleData.IconRotationOffset)
                 : Quaternion.identity;
         }
