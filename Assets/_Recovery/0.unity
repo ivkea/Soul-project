@@ -4070,6 +4070,143 @@ RectTransform:
   m_AnchoredPosition: {x: -5, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &889264229
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 889264230}
+  - component: {fileID: 889264232}
+  - component: {fileID: 889264231}
+  m_Layer: 5
+  m_Name: PureLightText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &889264230
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 889264229}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1787541812}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 100, y: -30}
+  m_SizeDelta: {x: 200, y: 50}
+  m_Pivot: {x: 0.5, y: 1}
+--- !u!114 &889264231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 889264229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: New Text
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 24
+  m_fontSizeBase: 24
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 1
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &889264232
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 889264229}
+  m_CullTransparentMesh: 1
 --- !u!1 &895602934
 GameObject:
   m_ObjectHideFlags: 0
@@ -5357,6 +5494,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1225127649}
   - component: {fileID: 1225127648}
+  - component: {fileID: 1225127650}
   m_Layer: 0
   m_Name: CurrencyManager
   m_TagString: Untagged
@@ -5393,6 +5531,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1225127650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225127647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb017de041052f348ad859a69e9563ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PureLightGenerator
+  boardManager: {fileID: 2002543589}
+  currencyManager: {fileID: 1225127648}
+  sources:
+  - targetCoords:
+      q: -3
+      r: 2
+    useBoardDefaultPower: 1
+    customRequiredPower: 0
+    lightPerSecond: 2
 --- !u!1 &1294583905
 GameObject:
   m_ObjectHideFlags: 0
@@ -5979,7 +6138,7 @@ MonoBehaviour:
   playerOil: {fileID: 768632424}
   runInventory: {fileID: 768632423}
   currencyManager: {fileID: 1225127648}
-  lightGenerator: {fileID: 0}
+  lightGenerator: {fileID: 1225127650}
   treeManager: {fileID: 1974700194}
   cameraManager: {fileID: 1816708607}
   lobbySpawnPoint: {fileID: 17200491}
@@ -5989,7 +6148,7 @@ MonoBehaviour:
   oilSlider: {fileID: 160554776}
   bagAmberText: {fileID: 649202787}
   bankAmberText: {fileID: 1088924080}
-  pureLightText: {fileID: 0}
+  pureLightText: {fileID: 889264231}
   statusMessageText: {fileID: 1216233140}
 --- !u!4 &1415852600
 Transform:
@@ -6366,6 +6525,7 @@ GameObject:
   - component: {fileID: 1690203795}
   - component: {fileID: 1690203794}
   - component: {fileID: 1690203793}
+  - component: {fileID: 1690203796}
   m_Layer: 0
   m_Name: Portal_EnterNightmare
   m_TagString: Untagged
@@ -6508,6 +6668,30 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1690203796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690203791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf8a9c3baec79f24399ffd5ed573d3f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NightmarePortalLink
+  boardManager: {fileID: 2002543589}
+  targetCoords:
+    q: 3
+    r: 0
+  useBoardDefaultPower: 1
+  customRequiredPower: 50
+  portalTrigger: {fileID: 1690203794}
+  activeVisual: {fileID: 0}
+  lockedVisual: {fileID: 0}
+  portalSprite: {fileID: 1690203795}
+  activeColor: {r: 0.75, g: 0.25, b: 1, a: 1}
+  lockedColor: {r: 0.25, g: 0.25, b: 0.3, a: 0.55}
 --- !u!1 &1714924808
 GameObject:
   m_ObjectHideFlags: 0
@@ -6718,6 +6902,7 @@ RectTransform:
   - {fileID: 160554775}
   - {fileID: 649202785}
   - {fileID: 1088924078}
+  - {fileID: 889264230}
   - {fileID: 1216233142}
   - {fileID: 1336797813}
   - {fileID: 1577288035}
@@ -7290,7 +7475,7 @@ MonoBehaviour:
   inventory: {fileID: 558319172}
   modulesContainer: {fileID: 1121030658}
   modulePrefab: {fileID: 8450677912446829296, guid: 079538d7c91a0a540a1f23fdfd0da4cf, type: 3}
-  coreAngleDegrees: 0
+  coreAngleDegrees: 60
   coreBasePower: 100
   maxBounces: 24
   targetHitRadiusRatio: 0.5
