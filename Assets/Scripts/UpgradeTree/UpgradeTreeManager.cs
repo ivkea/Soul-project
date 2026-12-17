@@ -7,6 +7,7 @@ public class UpgradeTreeManager : MonoBehaviour
     [Header("Ссылки")]
     [SerializeField] private UpgradeTreeSO treeConfig;
     [SerializeField] private CurrencyManager currencyManager;
+    [SerializeField] private CurrencyType upgradeCurrency = CurrencyType.PureLight;
     [SerializeField] private bool useFogOfWar = false;
 
     private readonly Dictionary<string, int> _playerProgress = new();
@@ -72,7 +73,7 @@ public class UpgradeTreeManager : MonoBehaviour
         int currentLevel = GetNodeLevel(nodeId);
         int cost = node.GetCostForLevel(currentLevel);
 
-        if (currencyManager != null && !currencyManager.TrySpend(cost))
+        if (currencyManager != null && !currencyManager.TrySpend(upgradeCurrency, cost))
             return false;
 
         _playerProgress[nodeId] = currentLevel + 1;
