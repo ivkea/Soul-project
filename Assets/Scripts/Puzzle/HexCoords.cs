@@ -4,7 +4,7 @@ using UnityEngine;
 [Serializable]
 public struct HexCoords : IEquatable<HexCoords>
 {
-    private const float Sqrt3 = 1.7320508f;
+    public const float Sqrt3 = 1.7320508f;
 
     [SerializeField] private int q;
     [SerializeField] private int r;
