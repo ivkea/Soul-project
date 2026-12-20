@@ -1,11 +1,5 @@
 ﻿using UnityEngine;
 
-public enum PortalType
-{
-    MainExit = 1,
-    EmergencyExit = 2
-}
-
 [RequireComponent(typeof(Collider2D))]
 public class PortalTrigger : MonoBehaviour
 {
