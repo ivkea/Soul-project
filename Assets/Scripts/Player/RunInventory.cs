@@ -13,14 +13,15 @@ public class RunInventory : MonoBehaviour
 
     public event Action<int, int> OnInventoryChanged;
 
-    public bool TryAddAmber(int amount)
+    public bool TryAddAmber(int amount, out int addedAmount)
     {
+        addedAmount = 0;
         if (IsFull || amount <= 0) return false;
 
-        var added = Mathf.Min(amount, maxCapacity - currentAmber);
-        currentAmber += added;
+        addedAmount = Mathf.Min(amount, maxCapacity - currentAmber);
+        currentAmber += addedAmount;
         OnInventoryChanged?.Invoke(currentAmber, maxCapacity);
-        return true;
+        return addedAmount > 0;
     }
 
     public int ClearAndExtractAll()
