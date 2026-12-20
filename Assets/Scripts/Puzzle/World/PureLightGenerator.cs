@@ -35,6 +35,9 @@ public class PureLightGenerator : MonoBehaviour
 
     private void Start()
     {
+        if (boardManager != null)
+            boardManager.EnsureInitialized();
+
         RecalculateRate(boardManager != null ? boardManager.ActiveResult : null, forceNotify: true);
     }
 
