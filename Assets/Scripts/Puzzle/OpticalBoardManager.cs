@@ -37,6 +37,7 @@ public class OpticalBoardManager : MonoBehaviour
 
     private bool hasUnappliedChanges;
     private bool isActiveSchemeInitialized;
+    private bool isInitialized;
 
     public RectTransform ModulesContainer => modulesContainer;
     public float CoreAngleDegrees => coreAngleDegrees;
@@ -54,11 +55,9 @@ public class OpticalBoardManager : MonoBehaviour
     public event Action<BeamTraceResult> OnDraftRecalculated;
     public event Action<BeamTraceResult> OnActiveSchemeChanged;
 
-    private void Start()
+    private void Awake()
     {
-        CacheTargetCells();
-        RecalculateDraft();
-        CommitDraftInternal(force: true);
+        EnsureInitialized();
     }
 
     private void OnValidate()
@@ -66,8 +65,24 @@ public class OpticalBoardManager : MonoBehaviour
         coreAngleDegrees = Mathf.Repeat(Mathf.Round(coreAngleDegrees), 360f);
     }
 
+    public void EnsureInitialized()
+    {
+        if (isInitialized) return;
+        if (boardView == null) return;
+
+        boardView.EnsureGenerated();
+        if (boardView.CoreCell == null) return;
+
+        isInitialized = true;
+        CacheTargetCells();
+        RecalculateDraft();
+        CommitDraftInternal(force: true);
+    }
+
     public void SetCoreAngle(float angleDegrees)
     {
+        EnsureInitialized();
+
         var snapped = Mathf.Repeat(Mathf.Round(angleDegrees), 360f);
         if (Mathf.Approximately(coreAngleDegrees, snapped)) return;
 
@@ -77,11 +92,13 @@ public class OpticalBoardManager : MonoBehaviour
 
     public void CommitDraft()
     {
+        EnsureInitialized();
         CommitDraftInternal(force: false);
     }
 
     public void RevertDraftToActive()
     {
+        EnsureInitialized();
         if (!isActiveSchemeInitialized || !hasUnappliedChanges) return;
 
         OnBeforeSchemeMutation?.Invoke();
@@ -105,6 +122,7 @@ public class OpticalBoardManager : MonoBehaviour
 
     public void ClearDraftBoard()
     {
+        EnsureInitialized();
         OnBeforeSchemeMutation?.Invoke();
         if (placedModules.Count == 0) return;
 
@@ -127,6 +145,7 @@ public class OpticalBoardManager : MonoBehaviour
 
     public bool TryPlaceDraggedFromInventory(HexModuleUI module, HexCellUI targetCell)
     {
+        EnsureInitialized();
         if (module == null || targetCell == null || !targetCell.CanPlaceModule) return false;
         if (inventory == null || !inventory.TryConsume(module.ModuleData)) return false;
 
@@ -144,6 +163,7 @@ public class OpticalBoardManager : MonoBehaviour
 
     public void CompleteModuleMove(HexModuleUI module, HexCellUI targetCell)
     {
+        EnsureInitialized();
         if (module == null) return;
 
         AttachModuleToContainer(module);
@@ -169,15 +189,6 @@ public class OpticalBoardManager : MonoBehaviour
 
         if (recalculate)
             RecalculateDraft();
-    }
-
-    public HexModuleUI SpawnModuleOnCell(OpticalModuleSO moduleData, HexCellUI cell, int rotationStep = 0)
-    {
-        var instance = SpawnModuleOnCellInternal(moduleData, cell, rotationStep);
-        if (instance != null)
-            RecalculateDraft();
-
-        return instance;
     }
 
     public void RemoveModule(HexModuleUI module, bool returnToInventory = true)
