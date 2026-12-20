@@ -132,7 +132,7 @@ public class BeamTracer2D
             {
                 for (var i = 0; i < crossingBlockers.Count; i++)
                 {
-                    if (TryIntersectRayCircle(ray.Origin, dir, crossingBlockers[i], CrossingBlockerRadius, MinHitDistance, out var dist)
+                    if (OpticsMath2D.TryIntersectRayCircle(ray.Origin, dir, crossingBlockers[i], CrossingBlockerRadius, MinHitDistance, out var dist)
                         && dist < bestDist)
                     {
                         bestDist = dist;
@@ -147,7 +147,7 @@ public class BeamTracer2D
                     while (ancestorIdx >= 0)
                     {
                         var anc = tracedSegments[ancestorIdx];
-                        if (TryIntersectRaySegment(ray.Origin, dir, anc.Start, anc.End, MinHitDistance, out var dist, out var point)
+                        if (OpticsMath2D.TryIntersectRaySegment(ray.Origin, dir, anc.Start, anc.End, MinHitDistance, SegmentInteriorEpsilon, out var dist, out var point)
                             && dist < bestDist)
                         {
                             bestDist = dist;
@@ -184,7 +184,7 @@ public class BeamTracer2D
                 for (var i = 0; i < targets.Count; i++)
                 {
                     var target = targets[i];
-                    if (TryIntersectRayCircle(ray.Origin, dir, target.Center, target.Radius, MinHitDistance, out var dist)
+                    if (OpticsMath2D.TryIntersectRayCircle(ray.Origin, dir, target.Center, target.Radius, MinHitDistance, out var dist)
                         && dist < bestDist)
                     {
                         bestDist = dist;
@@ -232,8 +232,11 @@ public class BeamTracer2D
                 if (IsAncestor(i, j) || IsAncestor(j, i)) continue;
                 if (ShareEndpoint(segA, segB)) continue;
 
-                if (TryIntersectSegmentsInterior(segA.Start, segA.End, segB.Start, segB.End, out crossingPoint))
+                if (OpticsMath2D.TryIntersectSegmentsInterior(
+                        segA.Start, segA.End, segB.Start, segB.End, SegmentInteriorEpsilon, out crossingPoint))
+                {
                     return true;
+                }
             }
         }
 
@@ -260,110 +263,4 @@ public class BeamTracer2D
             || (a.End - b.Start).sqrMagnitude <= SharedEndpointSqrEpsilon
             || (a.End - b.End).sqrMagnitude <= SharedEndpointSqrEpsilon;
     }
-
-    private static bool TryIntersectRayCircle(
-        Vector2 rayOrigin,
-        Vector2 rayDir,
-        Vector2 center,
-        float radius,
-        float minDistance,
-        out float distance)
-    {
-        var toOrigin = rayOrigin - center;
-        var b = Vector2.Dot(toOrigin, rayDir);
-        var c = Vector2.Dot(toOrigin, toOrigin) - radius * radius;
-        var discriminant = b * b - c;
-
-        if (discriminant < 0f)
-        {
-            distance = 0f;
-            return false;
-        }
-
-        var sqrtD = Mathf.Sqrt(discriminant);
-        var t1 = -b - sqrtD;
-        if (t1 > minDistance)
-        {
-            distance = t1;
-            return true;
-        }
-
-        var t2 = -b + sqrtD;
-        if (t2 > minDistance)
-        {
-            distance = t2;
-            return true;
-        }
-
-        distance = 0f;
-        return false;
-    }
-
-    private static bool TryIntersectRaySegment(
-        Vector2 rayOrigin,
-        Vector2 rayDir,
-        Vector2 segStart,
-        Vector2 segEnd,
-        float minDistance,
-        out float distance,
-        out Vector2 hitPoint)
-    {
-        var segDir = segEnd - segStart;
-        var cross = Cross(rayDir, segDir);
-        if (Mathf.Abs(cross) < 0.0001f)
-        {
-            distance = 0f;
-            hitPoint = Vector2.zero;
-            return false;
-        }
-
-        var diff = segStart - rayOrigin;
-        var t = Cross(diff, segDir) / cross;
-        var u = Cross(diff, rayDir) / cross;
-
-        if (t > minDistance && u >= SegmentInteriorEpsilon && u <= 1f - SegmentInteriorEpsilon)
-        {
-            distance = t;
-            hitPoint = rayOrigin + rayDir * t;
-            return true;
-        }
-
-        distance = 0f;
-        hitPoint = Vector2.zero;
-        return false;
-    }
-
-    private static bool TryIntersectSegmentsInterior(
-        Vector2 a1,
-        Vector2 a2,
-        Vector2 b1,
-        Vector2 b2,
-        out Vector2 point)
-    {
-        var dA = a2 - a1;
-        var dB = b2 - b1;
-        var cross = Cross(dA, dB);
-
-        if (Mathf.Abs(cross) < 0.0001f)
-        {
-            point = Vector2.zero;
-            return false;
-        }
-
-        var diff = b1 - a1;
-        var t = Cross(diff, dB) / cross;
-        var u = Cross(diff, dA) / cross;
-
-        if (t > SegmentInteriorEpsilon && t < 1f - SegmentInteriorEpsilon
-            && u > SegmentInteriorEpsilon && u < 1f - SegmentInteriorEpsilon)
-        {
-            point = a1 + dA * t;
-            return true;
-        }
-
-        point = Vector2.zero;
-        return false;
-    }
-
-    private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 }
