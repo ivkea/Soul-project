@@ -232,6 +232,7 @@ public class OpticalBoardManager : MonoBehaviour
             boardConfig.CoreBasePower,
             boardView.OuterRingRadius,
             moduleStateBuffer,
+            boardView.WallObstacles,
             cachedTargetZones,
             draftResult,
             boardConfig.MaxBounces);
