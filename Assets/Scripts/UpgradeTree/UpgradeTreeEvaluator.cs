@@ -7,29 +7,15 @@ public static class UpgradeTreeEvaluator
         IReadOnlyDictionary<string, int> playerProgress,
         bool useFogOfWar = false)
     {
-        int currentLevel = GetCurrentLevel(node.Id, playerProgress);
-
+        var currentLevel = GetCurrentLevel(node.Id, playerProgress);
         if (currentLevel >= node.MaxLevel)
-        {
             return NodeState.Maxed;
-        }
 
-        if (node.Requirements.Count == 0)
-        {
+        if (node.Requirements.Count == 0 || CheckRequirements(node, playerProgress))
             return NodeState.Available;
-        }
-
-        bool areRequirementsMet = CheckRequirements(node, playerProgress);
-
-        if (areRequirementsMet)
-        {
-            return NodeState.Available;
-        }
 
         if (useFogOfWar && !IsAnyParentUnlocked(node, playerProgress))
-        {
             return NodeState.Hidden;
-        }
 
         return NodeState.Locked;
     }
@@ -44,24 +30,20 @@ public static class UpgradeTreeEvaluator
             {
                 if (req.requiredNode == null) continue;
                 if (GetCurrentLevel(req.requiredNode.Id, progress) < req.requiredLevel)
-                {
                     return false;
-                }
             }
+
             return true;
         }
-        else
+
+        foreach (var req in node.Requirements)
         {
-            foreach (var req in node.Requirements)
-            {
-                if (req.requiredNode == null) continue;
-                if (GetCurrentLevel(req.requiredNode.Id, progress) >= req.requiredLevel)
-                {
-                    return true;
-                }
-            }
-            return false;
+            if (req.requiredNode == null) continue;
+            if (GetCurrentLevel(req.requiredNode.Id, progress) >= req.requiredLevel)
+                return true;
         }
+
+        return false;
     }
 
     private static bool IsAnyParentUnlocked(UpgradeNodeSO node, IReadOnlyDictionary<string, int> progress)
@@ -69,15 +51,12 @@ public static class UpgradeTreeEvaluator
         foreach (var req in node.Requirements)
         {
             if (req.requiredNode != null && GetCurrentLevel(req.requiredNode.Id, progress) > 0)
-            {
                 return true;
-            }
         }
+
         return false;
     }
 
-    private static int GetCurrentLevel(string nodeId, IReadOnlyDictionary<string, int> progress)
-    {
-        return progress.TryGetValue(nodeId, out int level) ? level : 0;
-    }
+    private static int GetCurrentLevel(string nodeId, IReadOnlyDictionary<string, int> progress) =>
+        progress.TryGetValue(nodeId, out var level) ? level : 0;
 }

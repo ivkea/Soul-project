@@ -4,6 +4,13 @@ using UnityEngine.UI;
 
 public class UpgradeTreeView : MonoBehaviour
 {
+    private class ConnectionLine
+    {
+        public string parentId;
+        public string childId;
+        public Image lineImage;
+    }
+
     [Header("Ссылки на систему")]
     [SerializeField] private UpgradeTreeManager treeManager;
 
@@ -19,22 +26,15 @@ public class UpgradeTreeView : MonoBehaviour
     [SerializeField] private Color lineLockedColor = new(0.25f, 0.25f, 0.25f, 1f);
     [SerializeField] private Color lineActiveColor = new(0.9f, 0.8f, 0.2f, 1f);
 
-    private class ConnectionLine
-    {
-        public string parentId;
-        public string childId;
-        public Image lineImage;
-    }
-
-    private readonly Dictionary<string, UpgradeNodeUI> _spawnedNodes = new();
-    private readonly List<ConnectionLine> _spawnedLines = new();
+    private readonly Dictionary<string, UpgradeNodeUI> spawnedNodes = new();
+    private readonly List<ConnectionLine> spawnedLines = new();
 
     private void OnEnable()
     {
         if (treeManager != null)
             treeManager.OnTreeRefreshed += RefreshAllVisuals;
 
-        if (_spawnedNodes.Count > 0)
+        if (spawnedNodes.Count > 0)
             RefreshAllVisuals();
     }
 
@@ -62,28 +62,28 @@ public class UpgradeTreeView : MonoBehaviour
         {
             if (node == null) continue;
 
-            UpgradeNodeUI nodeUI = Instantiate(nodePrefab, nodesContainer);
+            var nodeUI = Instantiate(nodePrefab, nodesContainer);
             nodeUI.name = $"NodeUI_{node.Id}";
 
             if (nodeUI.transform is RectTransform rt)
                 rt.anchoredPosition = node.Coordinates.ToCartesian();
 
             nodeUI.Setup(node, treeManager);
-            _spawnedNodes[node.Id] = nodeUI;
+            spawnedNodes[node.Id] = nodeUI;
         }
 
         foreach (var node in allNodes)
         {
             if (node == null) continue;
-            Vector2 childPos = node.Coordinates.ToCartesian();
+            var childPos = node.Coordinates.ToCartesian();
 
             foreach (var req in node.Requirements)
             {
                 if (req.requiredNode == null) continue;
-                Vector2 parentPos = req.requiredNode.Coordinates.ToCartesian();
+                var parentPos = req.requiredNode.Coordinates.ToCartesian();
 
-                Image lineImg = CreateLine(parentPos, childPos, $"Line_{req.requiredNode.Id}_to_{node.Id}");
-                _spawnedLines.Add(new ConnectionLine
+                var lineImg = CreateLine(parentPos, childPos, $"Line_{req.requiredNode.Id}_to_{node.Id}");
+                spawnedLines.Add(new ConnectionLine
                 {
                     parentId = req.requiredNode.Id,
                     childId = node.Id,
@@ -97,20 +97,20 @@ public class UpgradeTreeView : MonoBehaviour
 
     private Image CreateLine(Vector2 startPos, Vector2 endPos, string lineName)
     {
-        GameObject lineObj = new GameObject(lineName, typeof(RectTransform), typeof(Image));
+        var lineObj = new GameObject(lineName, typeof(RectTransform), typeof(Image));
         lineObj.transform.SetParent(linesContainer, false);
 
-        Image img = lineObj.GetComponent<Image>();
+        var img = lineObj.GetComponent<Image>();
         img.raycastTarget = false;
 
-        RectTransform rt = img.rectTransform;
-        Vector2 dir = endPos - startPos;
-        float distance = dir.magnitude;
+        var rt = img.rectTransform;
+        var dir = endPos - startPos;
+        var distance = dir.magnitude;
 
         rt.sizeDelta = new Vector2(distance, lineThickness);
         rt.anchoredPosition = startPos + dir * 0.5f;
 
-        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        var angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         rt.localRotation = Quaternion.Euler(0f, 0f, angle);
 
         return img;
@@ -120,7 +120,7 @@ public class UpgradeTreeView : MonoBehaviour
     {
         if (treeManager == null) return;
 
-        foreach (var pair in _spawnedNodes)
+        foreach (var pair in spawnedNodes)
         {
             if (pair.Value == null) continue;
 
@@ -135,14 +135,14 @@ public class UpgradeTreeView : MonoBehaviour
     {
         if (treeManager == null) return;
 
-        foreach (var line in _spawnedLines)
+        foreach (var line in spawnedLines)
         {
             if (line.lineImage == null) continue;
 
-            NodeState childState = treeManager.GetNodeState(line.childId);
+            var childState = treeManager.GetNodeState(line.childId);
             line.lineImage.gameObject.SetActive(childState != NodeState.Hidden);
 
-            int parentLevel = treeManager.GetNodeLevel(line.parentId);
+            var parentLevel = treeManager.GetNodeLevel(line.parentId);
             line.lineImage.color = parentLevel > 0 ? lineActiveColor : lineLockedColor;
         }
     }
@@ -161,7 +161,7 @@ public class UpgradeTreeView : MonoBehaviour
                 Destroy(child.gameObject);
         }
 
-        _spawnedNodes.Clear();
-        _spawnedLines.Clear();
+        spawnedNodes.Clear();
+        spawnedLines.Clear();
     }
 }

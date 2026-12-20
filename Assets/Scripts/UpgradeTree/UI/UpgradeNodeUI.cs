@@ -16,49 +16,49 @@ public class UpgradeNodeUI : MonoBehaviour
     [SerializeField] private Color availableColor = new(0.2f, 0.6f, 1f, 1f);
     [SerializeField] private Color maxedColor = new(0.2f, 0.8f, 0.3f, 1f);
 
-    private UpgradeNodeSO _nodeData;
-    private UpgradeTreeManager _treeManager;
+    private UpgradeNodeSO nodeData;
+    private UpgradeTreeManager treeManager;
 
     private void OnDestroy()
     {
         if (button != null)
-            button.onClick.RemoveListener(OnNodeClicked);
+            button.onClick.RemoveListener(HandleNodeClicked);
     }
 
     public void Setup(UpgradeNodeSO nodeData, UpgradeTreeManager treeManager)
     {
-        _nodeData = nodeData;
-        _treeManager = treeManager;
+        this.nodeData = nodeData;
+        this.treeManager = treeManager;
 
-        if (_nodeData == null || _treeManager == null) return;
+        if (this.nodeData == null || this.treeManager == null) return;
 
         if (titleText != null)
-            titleText.text = _nodeData.Title;
+            titleText.text = this.nodeData.Title;
 
         if (button != null)
         {
-            button.onClick.RemoveListener(OnNodeClicked);
-            button.onClick.AddListener(OnNodeClicked);
+            button.onClick.RemoveListener(HandleNodeClicked);
+            button.onClick.AddListener(HandleNodeClicked);
         }
 
-        Refresh(_treeManager.GetNodeState(_nodeData.Id), _treeManager.GetNodeLevel(_nodeData.Id));
+        Refresh(this.treeManager.GetNodeState(this.nodeData.Id), this.treeManager.GetNodeLevel(this.nodeData.Id));
     }
 
     public void Refresh(NodeState state, int currentLevel)
     {
-        if (_nodeData == null) return;
+        if (nodeData == null) return;
 
         gameObject.SetActive(state != NodeState.Hidden);
         if (state == NodeState.Hidden) return;
 
         if (levelText != null)
-            levelText.text = $"{currentLevel}/{_nodeData.MaxLevel}";
+            levelText.text = $"{currentLevel}/{nodeData.MaxLevel}";
 
         if (costText != null)
         {
             costText.text = state == NodeState.Maxed
                 ? "MAX"
-                : $"{_nodeData.GetCostForLevel(currentLevel)}";
+                : $"{nodeData.GetCostForLevel(currentLevel)}";
         }
 
         if (button != null)
@@ -76,9 +76,9 @@ public class UpgradeNodeUI : MonoBehaviour
         }
     }
 
-    private void OnNodeClicked()
+    private void HandleNodeClicked()
     {
-        if (_treeManager != null && _nodeData != null)
-            _treeManager.TryUpgradeNode(_nodeData.Id);
+        if (treeManager != null && nodeData != null)
+            treeManager.TryUpgradeNode(nodeData.Id);
     }
 }

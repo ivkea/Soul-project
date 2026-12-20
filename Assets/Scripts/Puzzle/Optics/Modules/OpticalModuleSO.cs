@@ -8,13 +8,12 @@ public abstract class OpticalModuleSO : ScriptableObject
     [SerializeField] private Sprite icon;
     [SerializeField] private float iconRotationOffset = 0f;
     [SerializeField] private Vector2 iconPivot = new(0.5f, 0.5f);
-    public Vector2 IconPivot => iconPivot;
-
-    public float IconRotationOffset => iconRotationOffset;
 
     public abstract OpticalModuleType ModuleType { get; }
     public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
     public Sprite Icon => icon;
+    public float IconRotationOffset => iconRotationOffset;
+    public Vector2 IconPivot => iconPivot;
 
     public abstract bool TryIntersect(
         in PlacedModuleState module,
