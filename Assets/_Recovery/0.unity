@@ -8230,18 +8230,12 @@ MonoBehaviour:
   playerOil: {fileID: 768632424}
   runInventory: {fileID: 768632423}
   currencyManager: {fileID: 1225127648}
-  lightGenerator: {fileID: 1225127650}
   treeManager: {fileID: 1974700194}
   cameraManager: {fileID: 1816708607}
   lobbySpawnPoint: {fileID: 17200491}
   nightmareSpawnPoint: {fileID: 614462429}
   nightmareAreaRoot: {fileID: 234743057}
   emergencyKeepRatio: 0.5
-  oilSlider: {fileID: 160554776}
-  bagAmberText: {fileID: 649202787}
-  bankAmberText: {fileID: 1088924080}
-  pureLightText: {fileID: 889264231}
-  statusMessageText: {fileID: 1216233140}
 --- !u!4 &1415852600
 Transform:
   m_ObjectHideFlags: 0
@@ -9159,7 +9153,6 @@ MonoBehaviour:
     r: 0
   useBoardDefaultPower: 1
   customRequiredPower: 50
-  portalTrigger: {fileID: 0}
   activeVisual: {fileID: 0}
   lockedVisual: {fileID: 0}
   portalSprite: {fileID: 703186087}
@@ -9371,6 +9364,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1787541812}
   - component: {fileID: 1787541813}
+  - component: {fileID: 1787541814}
   m_Layer: 5
   m_Name: HudLayer
   m_TagString: Untagged
@@ -9411,6 +9405,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1787541811}
   m_CullTransparentMesh: 1
+--- !u!114 &1787541814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1787541811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bcecb5b3ae3fd48a2a91ee302615c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameHudView
+  loopManager: {fileID: 1415852599}
+  playerOil: {fileID: 768632424}
+  runInventory: {fileID: 768632423}
+  currencyManager: {fileID: 1225127648}
+  lightGenerator: {fileID: 1225127650}
+  oilSlider: {fileID: 160554776}
+  bagAmberText: {fileID: 649202787}
+  bankAmberText: {fileID: 1088924080}
+  pureLightText: {fileID: 889264231}
+  statusMessageText: {fileID: 1216233140}
+  nightmareOnlyRoot: {fileID: 0}
 --- !u!1 &1816708606
 GameObject:
   m_ObjectHideFlags: 0
@@ -9478,6 +9495,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow2D
   mainCamera: {fileID: 519420031}
   target: {fileID: 768632421}
+  playerController: {fileID: 768632418}
   smoothTime: 0.18
   mouseLookAhead: 0.4
 --- !u!1 &1830865761

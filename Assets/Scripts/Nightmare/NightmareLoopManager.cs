@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
-using TMPro;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class NightmareLoopManager : MonoBehaviour
 {
@@ -10,7 +9,6 @@ public class NightmareLoopManager : MonoBehaviour
     [SerializeField] private PlayerOilSystem playerOil;
     [SerializeField] private RunInventory runInventory;
     [SerializeField] private CurrencyManager currencyManager;
-    [SerializeField] private PureLightGenerator lightGenerator;
     [SerializeField] private UpgradeTreeManager treeManager;
     [SerializeField] private CameraManager cameraManager;
 
@@ -23,17 +21,15 @@ public class NightmareLoopManager : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float emergencyKeepRatio = 0.5f;
 
-    [Header("HUD (опционально)")]
-    [SerializeField] private Slider oilSlider;
-    [SerializeField] private TMP_Text bagAmberText;
-    [SerializeField] private TMP_Text bankAmberText;
-    [SerializeField] private TMP_Text pureLightText;
-    [SerializeField] private TMP_Text statusMessageText;
-
     private readonly List<AmberPickup> pickups = new();
     private readonly List<SimpleChaserMonster> monsters = new();
 
     public bool IsInNightmare { get; private set; }
+    public string CurrentStatusMessage { get; private set; } = string.Empty;
+
+    public event Action<bool> OnNightmareStateChanged;
+    public event Action<string> OnStatusChanged;
+    public event Action<RunResultData> OnRunFinished;
 
     private void Awake()
     {
@@ -55,43 +51,18 @@ public class NightmareLoopManager : MonoBehaviour
     private void OnEnable()
     {
         if (playerOil != null)
-        {
             playerOil.OnOilDepleted += HandleDefeat;
-            playerOil.OnOilChanged += UpdateOilUI;
-        }
-
-        if (runInventory != null)
-            runInventory.OnInventoryChanged += UpdateBagUI;
-
-        if (currencyManager != null)
-            currencyManager.OnBalanceChanged += HandleBalanceChanged;
-
-        if (lightGenerator != null)
-            lightGenerator.OnGenerationRateChanged += HandleLightRateChanged;
     }
 
     private void OnDisable()
     {
         if (playerOil != null)
-        {
             playerOil.OnOilDepleted -= HandleDefeat;
-            playerOil.OnOilChanged -= UpdateOilUI;
-        }
-
-        if (runInventory != null)
-            runInventory.OnInventoryChanged -= UpdateBagUI;
-
-        if (currencyManager != null)
-            currencyManager.OnBalanceChanged -= HandleBalanceChanged;
-
-        if (lightGenerator != null)
-            lightGenerator.OnGenerationRateChanged -= HandleLightRateChanged;
     }
 
     private void Start()
     {
         ReturnToLobby("Островок (Лобби). Настройте луч Маяка, чтобы открыть портал.");
-        UpdateAllUI();
     }
 
     public void StartNightmareRun()
@@ -119,6 +90,7 @@ public class NightmareLoopManager : MonoBehaviour
         }
 
         TeleportPlayer(nightmareSpawnPoint);
+        OnNightmareStateChanged?.Invoke(true);
         SetStatus("Вылазка началась! Соберите янтарь и дойдите до выхода.");
     }
 
@@ -132,7 +104,14 @@ public class NightmareLoopManager : MonoBehaviour
         if (currencyManager != null)
             currencyManager.AddCurrency(CurrencyType.SleepAmber, finalReward);
 
-        ReturnToLobby($"Основной выход! Вынесено Янтаря: +{finalReward}");
+        var message = $"Основной выход! Вынесено Янтаря: +{finalReward}";
+        CompleteRun(new RunResultData
+        {
+            endType = RunEndType.MainExit,
+            reasonText = message,
+            savedAmber = finalReward,
+            lostAmber = 0
+        }, message);
     }
 
     public void FinishRunEmergencyExit()
@@ -141,12 +120,20 @@ public class NightmareLoopManager : MonoBehaviour
 
         var carried = runInventory != null ? runInventory.ClearAndExtractAll() : 0;
         var kept = Mathf.RoundToInt(carried * emergencyKeepRatio);
+        var lost = carried - kept;
         var finalReward = ApplyResourceMultiplier(kept);
 
         if (currencyManager != null)
             currencyManager.AddCurrency(CurrencyType.SleepAmber, finalReward);
 
-        ReturnToLobby($"Аварийный выход! Сохранено: +{finalReward} (потеряно {carried - kept})");
+        var message = $"Аварийный выход! Сохранено: +{finalReward} (потеряно {lost})";
+        CompleteRun(new RunResultData
+        {
+            endType = RunEndType.EmergencyExit,
+            reasonText = message,
+            savedAmber = finalReward,
+            lostAmber = lost
+        }, message);
     }
 
     private void HandleDefeat()
@@ -154,7 +141,21 @@ public class NightmareLoopManager : MonoBehaviour
         if (!IsInNightmare) return;
 
         var lost = runInventory != null ? runInventory.ClearAndExtractAll() : 0;
-        ReturnToLobby($"Поражение: погас фонарь! Потеряно Янтаря: {lost}");
+        var message = $"Поражение: погас фонарь! Потеряно Янтаря: {lost}";
+
+        CompleteRun(new RunResultData
+        {
+            endType = RunEndType.Defeat,
+            reasonText = message,
+            savedAmber = 0,
+            lostAmber = lost
+        }, message);
+    }
+
+    private void CompleteRun(RunResultData result, string statusMessage)
+    {
+        ReturnToLobby(statusMessage);
+        OnRunFinished?.Invoke(result);
     }
 
     private void ReturnToLobby(string message)
@@ -171,6 +172,7 @@ public class NightmareLoopManager : MonoBehaviour
             monster.ResetMonster();
 
         TeleportPlayer(lobbySpawnPoint);
+        OnNightmareStateChanged?.Invoke(false);
         SetStatus(message);
     }
 
@@ -192,65 +194,10 @@ public class NightmareLoopManager : MonoBehaviour
             cameraManager.SnapToTarget();
     }
 
-    private void UpdateAllUI()
-    {
-        if (playerOil != null) UpdateOilUI(playerOil.CurrentOil, playerOil.MaxOil);
-        if (runInventory != null) UpdateBagUI(runInventory.CurrentAmber, runInventory.MaxCapacity);
-
-        if (currencyManager != null)
-        {
-            UpdateBankUI(currencyManager.GetBalance(CurrencyType.SleepAmber));
-            UpdatePureLightUI();
-        }
-    }
-
-    private void HandleBalanceChanged(CurrencyType type, int balance)
-    {
-        if (type == CurrencyType.SleepAmber)
-            UpdateBankUI(balance);
-        else if (type == CurrencyType.PureLight)
-            UpdatePureLightUI();
-    }
-
-    private void HandleLightRateChanged(float _)
-    {
-        UpdatePureLightUI();
-    }
-
-    private void UpdateOilUI(float current, float max)
-    {
-        if (oilSlider != null)
-            oilSlider.value = max > 0f ? current / max : 0f;
-    }
-
-    private void UpdateBagUI(int current, int max)
-    {
-        if (bagAmberText != null)
-            bagAmberText.text = $"Сумка: {current}/{max}";
-    }
-
-    private void UpdateBankUI(int balance)
-    {
-        if (bankAmberText != null)
-            bankAmberText.text = $"Янтарь: {balance}";
-    }
-
-    private void UpdatePureLightUI()
-    {
-        if (pureLightText == null || currencyManager == null) return;
-
-        var balance = currencyManager.GetBalance(CurrencyType.PureLight);
-        var rate = lightGenerator != null ? lightGenerator.CurrentLightPerSecond : 0f;
-
-        pureLightText.text = rate > 0f
-            ? $"Свет: {balance} (+{rate:0.#}/с)"
-            : $"Свет: {balance}";
-    }
-
     private void SetStatus(string text)
     {
+        CurrentStatusMessage = text;
         Debug.Log($"[Цикл] {text}");
-        if (statusMessageText != null)
-            statusMessageText.text = text;
+        OnStatusChanged?.Invoke(text);
     }
 }
