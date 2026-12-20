@@ -2,12 +2,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public enum WindowMode
-{
-    Exclusive,
-    Overlay
-}
-
 public class UIWindow : MonoBehaviour
 {
     [Header("Идентификация")]
