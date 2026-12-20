@@ -3839,7 +3839,9 @@ MonoBehaviour:
   knobVisual: {fileID: 1435177567}
   canvasGroup: {fileID: 666705513}
   visualAngleOffset: -90
-  minPointerRadius: 8
+  degreesPerPixel: 0.5
+  centerSoftRadius: 35
+  maxDegreesPerDragEvent: 25
   enableScrollStep: 1
   scrollStepDegrees: 1
   disabledAlpha: 0.45
@@ -6361,6 +6363,81 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!1 &1108208315
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1108208316}
+  - component: {fileID: 1108208318}
+  - component: {fileID: 1108208317}
+  m_Layer: 5
+  m_Name: RingTrack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1108208316
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108208315}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2102731669}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1108208317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108208315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.8679245, g: 0.83000296, b: 0.35617658, a: 0.27058825}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1108208318
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108208315}
+  m_CullTransparentMesh: 1
 --- !u!1 &1110597406
 GameObject:
   m_ObjectHideFlags: 0
@@ -8458,10 +8535,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NightmarePortalLink
   boardManager: {fileID: 2002543589}
-  targetCoords:
-    q: 3
-    r: 0
-  useBoardDefaultPower: 1
+  targetId: nightmare_1
+  useConfigRequiredPower: 1
   customRequiredPower: 50
   activeVisual: {fileID: 0}
   lockedVisual: {fileID: 0}
@@ -8486,6 +8561,41 @@ MonoBehaviour:
   activePrompt: "[E] \u0412\u043E\u0439\u0442\u0438 \u0432 \u041A\u043E\u0448\u043C\u0430\u0440"
   lockedPrompt: "\u041F\u043E\u0440\u0442\u0430\u043B \u0437\u0430\u043A\u0440\u044B\u0442
     (\u043D\u0430\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u043B\u0443\u0447 \u041C\u0430\u044F\u043A\u0430)"
+--- !u!1 &1702823972
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1702823973}
+  m_Layer: 5
+  m_Name: OuterTargets
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1702823973
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1702823972}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2102731669}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1714924808
 GameObject:
   m_ObjectHideFlags: 0
@@ -8729,7 +8839,6 @@ MonoBehaviour:
   playerOil: {fileID: 768632424}
   runInventory: {fileID: 768632423}
   currencyManager: {fileID: 1788267645}
-  lightGenerator: {fileID: 1788267644}
   oilSlider: {fileID: 160554776}
   bagAmberText: {fileID: 649202787}
   bankAmberText: {fileID: 1088924080}
@@ -8746,7 +8855,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1788267646}
   - component: {fileID: 1788267645}
-  - component: {fileID: 1788267644}
   - component: {fileID: 1788267643}
   - component: {fileID: 1788267642}
   m_Layer: 0
@@ -8794,27 +8902,6 @@ MonoBehaviour:
   nightmareSpawnPoint: {fileID: 614462429}
   nightmareAreaRoot: {fileID: 234743057}
   emergencyKeepRatio: 0.5
---- !u!114 &1788267644
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1788267641}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cb017de041052f348ad859a69e9563ef, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PureLightGenerator
-  boardManager: {fileID: 2002543589}
-  currencyManager: {fileID: 1788267645}
-  sources:
-  - targetCoords:
-      q: -3
-      r: 2
-    useBoardDefaultPower: 1
-    customRequiredPower: 0
-    lightPerSecond: 2
 --- !u!114 &1788267645
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9667,6 +9754,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 539515146}
+  - {fileID: 2102731669}
   - {fileID: 1121030658}
   - {fileID: 37839955}
   - {fileID: 1110597407}
@@ -9691,16 +9779,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardView
   cellPrefab: {fileID: 1430214744280736594, guid: 9f6eb44430d43294992ea73fd33b6533, type: 3}
   cellsContainer: {fileID: 539515146}
-  gridRadius: 4
-  hexRadius: 60
-  cellFillRatio: 0.94
-  blockInnerRing: 1
-  nightmareTargetCoords:
-  - q: 3
-    r: 0
-  lightSourceTargetCoords:
-  - q: -3
-    r: 2
+  outerRingView: {fileID: 2102731670}
 --- !u!114 &2002543588
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9729,17 +9808,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ff3c77490d1aec49911ef998160d2af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OpticalBoardManager
+  boardConfig: {fileID: 11400000, guid: 1483927282758ce4f951309be291d966, type: 2}
   boardView: {fileID: 2002543587}
   beamRenderer: {fileID: 37839956}
   inventory: {fileID: 558319172}
   modulesContainer: {fileID: 1121030658}
   modulesOpticsContainer: {fileID: 1110597407}
   modulePrefab: {fileID: 8450677912446829296, guid: 079538d7c91a0a540a1f23fdfd0da4cf, type: 3}
-  coreAngleDegrees: 60
-  coreBasePower: 100
-  maxBounces: 24
-  targetHitRadiusRatio: 0.5
-  defaultTargetRequiredPower: 50
 --- !u!1 &2015382529
 GameObject:
   m_ObjectHideFlags: 0
@@ -10041,6 +10116,59 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2072240239}
   m_CullTransparentMesh: 1
+--- !u!1 &2102731668
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2102731669}
+  - component: {fileID: 2102731670}
+  m_Layer: 5
+  m_Name: OuterRingContainer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2102731669
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2102731668}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1108208316}
+  - {fileID: 1702823973}
+  m_Father: {fileID: 2002543586}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2102731670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2102731668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e36b9477708f98c4ba4b02b570454338, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OuterRingView
+  ringTrackVisual: {fileID: 1108208316}
+  targetsContainer: {fileID: 1702823973}
+  targetNodePrefab: {fileID: 5463136231428354357, guid: 2d48f48da58ff8e409f1fffeab68a31a, type: 3}
 --- !u!1 &2114661324
 GameObject:
   m_ObjectHideFlags: 0
