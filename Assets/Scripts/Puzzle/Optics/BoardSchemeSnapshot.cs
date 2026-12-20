@@ -1,20 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-public readonly struct PlacedModuleRecord
-{
-    public HexCoords Coords { get; }
-    public OpticalModuleSO ModuleData { get; }
-    public int RotationStep { get; }
-
-    public PlacedModuleRecord(HexCoords coords, OpticalModuleSO moduleData, int rotationStep)
-    {
-        Coords = coords;
-        ModuleData = moduleData;
-        RotationStep = rotationStep;
-    }
-}
-
 public class BoardSchemeSnapshot
 {
     private readonly List<PlacedModuleRecord> modules = new();
@@ -56,7 +42,6 @@ public class BoardSchemeSnapshot
             var module = placedModules[i];
             if (module == null) continue;
 
-            // Поднятый в воздух модуль сразу переводит схему в режим черновика
             if (module.IsDragging) return false;
             if (module.CurrentCell == null || module.ModuleData == null) continue;
 
