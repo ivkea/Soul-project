@@ -2,16 +2,15 @@
 
 public enum PortalType
 {
-    EnterNightmare,
-    MainExit,
-    EmergencyExit
+    MainExit = 1,
+    EmergencyExit = 2
 }
 
 [RequireComponent(typeof(Collider2D))]
 public class PortalTrigger : MonoBehaviour
 {
     [SerializeField] private Collider2D portalCollider;
-    [SerializeField] private PortalType portalType;
+    [SerializeField] private PortalType portalType = PortalType.MainExit;
     [SerializeField] private NightmareLoopManager loopManager;
 
     private void Reset()
@@ -34,9 +33,6 @@ public class PortalTrigger : MonoBehaviour
 
         switch (portalType)
         {
-            case PortalType.EnterNightmare:
-                loopManager.StartNightmareRun();
-                break;
             case PortalType.MainExit:
                 loopManager.FinishRunMainExit();
                 break;
