@@ -57,7 +57,7 @@ public class BeamTracer2D
         Vector2 corePosition,
         float coreAngleDegrees,
         float corePower,
-        float maxRayDistance,
+        float outerBoundaryRadius,
         IReadOnlyList<PlacedModuleState> modules,
         IReadOnlyList<TargetZone> targets,
         BeamTraceResult result,
@@ -76,7 +76,7 @@ public class BeamTracer2D
                 corePosition,
                 coreAngleDegrees,
                 corePower,
-                maxRayDistance,
+                outerBoundaryRadius,
                 modules,
                 targets,
                 result,
@@ -94,7 +94,7 @@ public class BeamTracer2D
         Vector2 corePosition,
         float coreAngleDegrees,
         float corePower,
-        float maxRayDistance,
+        float outerBoundaryRadius,
         IReadOnlyList<PlacedModuleState> modules,
         IReadOnlyList<TargetZone> targets,
         BeamTraceResult result,
@@ -112,6 +112,7 @@ public class BeamTracer2D
 
         var cursor = 0;
         var totalSegmentsLimit = Mathf.Max(1, maxBounces + 1);
+        var maxSearchDistance = Mathf.Max(1f, outerBoundaryRadius * 2.5f);
 
         while (cursor < rayQueue.Count && tracedSegments.Count < totalSegmentsLimit)
         {
@@ -120,8 +121,8 @@ public class BeamTracer2D
                 continue;
 
             var dir = ray.Direction.normalized;
-            var bestDist = maxRayDistance;
-            var bestPoint = ray.Origin + dir * maxRayDistance;
+            var bestDist = maxSearchDistance;
+            var bestPoint = ray.Origin + dir * maxSearchDistance;
             var hitKind = HitKind.None;
 
             PlacedModuleState hitModule = default;
@@ -195,13 +196,26 @@ public class BeamTracer2D
                 }
             }
 
+            if (hitKind == HitKind.None)
+            {
+                if (OpticsMath2D.TryIntersectRayCircle(
+                        ray.Origin, dir, corePosition, outerBoundaryRadius, MinHitDistance, out var boundaryDist))
+                {
+                    bestPoint = ray.Origin + dir * boundaryDist;
+                }
+                else
+                {
+                    bestPoint = ray.Origin + dir * outerBoundaryRadius;
+                }
+            }
+
             var currentSegmentIndex = tracedSegments.Count;
             tracedSegments.Add(new TracedSegment(ray.Origin, bestPoint, ray.ParentSegmentIndex));
             result.Segments.Add(new BeamSegment(ray.Origin, bestPoint, ray.Power));
 
-            if (hitKind == HitKind.Target)
+            if (hitKind == HitKind.Target && !string.IsNullOrEmpty(hitTarget.TargetId))
             {
-                result.TargetPowers[hitTarget.Coords] = result.GetTargetPower(hitTarget.Coords) + ray.Power;
+                result.TargetPowers[hitTarget.TargetId] = result.GetTargetPower(hitTarget.TargetId) + ray.Power;
             }
             else if (hitKind == HitKind.Module)
             {

@@ -9,7 +9,6 @@ public class GameHudView : MonoBehaviour
     [SerializeField] private PlayerOilSystem playerOil;
     [SerializeField] private RunInventory runInventory;
     [SerializeField] private CurrencyManager currencyManager;
-    [SerializeField] private PureLightGenerator lightGenerator;
 
     [Header("Элементы HUD")]
     [SerializeField] private Slider oilSlider;
@@ -32,9 +31,6 @@ public class GameHudView : MonoBehaviour
         if (currencyManager != null)
             currencyManager.OnBalanceChanged += HandleBalanceChanged;
 
-        if (lightGenerator != null)
-            lightGenerator.OnGenerationRateChanged += HandleLightRateChanged;
-
         if (loopManager != null)
         {
             loopManager.OnStatusChanged += UpdateStatusUI;
@@ -55,9 +51,6 @@ public class GameHudView : MonoBehaviour
         if (currencyManager != null)
             currencyManager.OnBalanceChanged -= HandleBalanceChanged;
 
-        if (lightGenerator != null)
-            lightGenerator.OnGenerationRateChanged -= HandleLightRateChanged;
-
         if (loopManager != null)
         {
             loopManager.OnStatusChanged -= UpdateStatusUI;
@@ -76,7 +69,7 @@ public class GameHudView : MonoBehaviour
         if (currencyManager != null)
         {
             UpdateBankUI(currencyManager.GetBalance(CurrencyType.SleepAmber));
-            UpdatePureLightUI();
+            UpdatePureLightUI(currencyManager.GetBalance(CurrencyType.PureLight));
         }
 
         if (loopManager != null)
@@ -91,12 +84,7 @@ public class GameHudView : MonoBehaviour
         if (type == CurrencyType.SleepAmber)
             UpdateBankUI(balance);
         else if (type == CurrencyType.PureLight)
-            UpdatePureLightUI();
-    }
-
-    private void HandleLightRateChanged(float _)
-    {
-        UpdatePureLightUI();
+            UpdatePureLightUI(balance);
     }
 
     private void UpdateOilUI(float current, float max)
@@ -117,16 +105,10 @@ public class GameHudView : MonoBehaviour
             bankAmberText.text = $"Янтарь: {balance}";
     }
 
-    private void UpdatePureLightUI()
+    private void UpdatePureLightUI(int balance)
     {
-        if (pureLightText == null || currencyManager == null) return;
-
-        var balance = currencyManager.GetBalance(CurrencyType.PureLight);
-        var rate = lightGenerator != null ? lightGenerator.CurrentLightPerSecond : 0f;
-
-        pureLightText.text = rate > 0f
-            ? $"Свет: {balance} (+{rate:0.#}/с)"
-            : $"Свет: {balance}";
+        if (pureLightText != null)
+            pureLightText.text = $"Свет: {balance}";
     }
 
     private void UpdateStatusUI(string message)

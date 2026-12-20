@@ -4,6 +4,9 @@ using UnityEngine;
 
 public class OpticalBoardManager : MonoBehaviour
 {
+    [Header("Конфиг уровня доски")]
+    [SerializeField] private BoardConfigSO boardConfig;
+
     [Header("Ссылки доски")]
     [SerializeField] private BoardView boardView;
     [SerializeField] private BeamRendererUI beamRenderer;
@@ -12,42 +15,30 @@ public class OpticalBoardManager : MonoBehaviour
     [SerializeField] private RectTransform modulesOpticsContainer;
     [SerializeField] private HexModuleUI modulePrefab;
 
-    [Header("Параметры Ядра")]
-    [Range(0f, 359f)]
-    [SerializeField] private float coreAngleDegrees = 0f;
-    [Min(1f)]
-    [SerializeField] private float coreBasePower = 100f;
-    [Min(1)]
-    [SerializeField] private int maxBounces = 24;
-
-    [Header("Зона приёма целей")]
-    [Range(0.2f, 0.85f)]
-    [SerializeField] private float targetHitRadiusRatio = 0.5f;
-    [Min(0f)]
-    [SerializeField] private float defaultTargetRequiredPower = 50f;
-
     private readonly BeamTracer2D tracer = new();
     private readonly BeamTraceResult draftResult = new();
     private readonly BeamTraceResult activeResult = new();
     private readonly BoardSchemeSnapshot activeScheme = new();
     private readonly List<HexModuleUI> placedModules = new();
     private readonly List<PlacedModuleState> moduleStateBuffer = new();
-    private readonly List<HexCellUI> cachedTargetCells = new();
     private readonly List<TargetZone> cachedTargetZones = new();
 
+    private float coreAngleDegrees;
     private bool hasUnappliedChanges;
     private bool isActiveSchemeInitialized;
     private bool isInitialized;
 
+    public BoardConfigSO BoardConfig => boardConfig;
     public RectTransform ModulesContainer => modulesContainer;
     public float CoreAngleDegrees => coreAngleDegrees;
-    public float DefaultTargetRequiredPower => defaultTargetRequiredPower;
+    public float DefaultTargetRequiredPower => boardConfig != null ? boardConfig.DefaultTargetRequiredPower : 50f;
     public bool HasUnappliedChanges => hasUnappliedChanges;
     public BeamTraceResult DraftResult => draftResult;
     public BeamTraceResult ActiveResult => activeResult;
     public BoardSchemeSnapshot ActiveScheme => activeScheme;
     public IReadOnlyList<HexModuleUI> PlacedModules => placedModules;
-    public IReadOnlyList<HexCellUI> TargetCells => cachedTargetCells;
+    public IReadOnlyList<OuterTargetNodeUI> OuterTargets =>
+        boardView != null ? boardView.OuterTargets : Array.Empty<OuterTargetNodeUI>();
 
     public event Action OnBeforeSchemeMutation;
     public event Action<HexModuleUI> OnModuleAdded;
@@ -60,28 +51,48 @@ public class OpticalBoardManager : MonoBehaviour
         EnsureInitialized();
     }
 
-    private void OnValidate()
-    {
-        coreAngleDegrees = Mathf.Repeat(Mathf.Round(coreAngleDegrees), 360f);
-    }
-
     public void EnsureInitialized()
     {
         if (isInitialized) return;
         if (boardView == null) return;
 
-        boardView.EnsureGenerated();
-        if (boardView.CoreCell == null) return;
+        if (boardConfig == null)
+        {
+            Debug.LogWarning("[OpticalBoardManager] Не назначен BoardConfigSO.", this);
+            return;
+        }
 
-        isInitialized = true;
-        CacheTargetCells();
-        RecalculateDraft();
-        CommitDraftInternal(force: true);
+        BuildFromCurrentConfig();
+    }
+
+    public void LoadConfig(BoardConfigSO newConfig)
+    {
+        if (newConfig == null || boardView == null) return;
+
+        OnBeforeSchemeMutation?.Invoke();
+        ClearPlacedModulesInternal(returnToInventory: true);
+
+        boardConfig = newConfig;
+        isInitialized = false;
+        isActiveSchemeInitialized = false;
+
+        BuildFromCurrentConfig();
+    }
+
+    public float GetTargetRequiredPower(string targetId)
+    {
+        EnsureInitialized();
+
+        if (boardView != null && boardView.TryGetOuterTarget(targetId, out var node))
+            return node.RequiredPower;
+
+        return DefaultTargetRequiredPower;
     }
 
     public void SetCoreAngle(float angleDegrees)
     {
         EnsureInitialized();
+        if (!isInitialized) return;
 
         var snapped = Mathf.Repeat(Mathf.Round(angleDegrees), 360f);
         if (Mathf.Approximately(coreAngleDegrees, snapped)) return;
@@ -93,6 +104,8 @@ public class OpticalBoardManager : MonoBehaviour
     public void CommitDraft()
     {
         EnsureInitialized();
+        if (!isInitialized) return;
+
         CommitDraftInternal(force: false);
     }
 
@@ -209,26 +222,26 @@ public class OpticalBoardManager : MonoBehaviour
 
     public void RecalculateDraft()
     {
-        if (boardView == null || boardView.CoreCell == null) return;
+        if (boardConfig == null || boardView == null || boardView.CoreCell == null) return;
 
         BuildPlacedModules();
 
         tracer.Trace(
             boardView.CoreCell.BoardLocalPosition,
             coreAngleDegrees,
-            coreBasePower,
-            boardView.BoardOuterRadius,
+            boardConfig.CoreBasePower,
+            boardView.OuterRingRadius,
             moduleStateBuffer,
             cachedTargetZones,
             draftResult,
-            maxBounces);
+            boardConfig.MaxBounces);
 
         hasUnappliedChanges = !isActiveSchemeInitialized || !activeScheme.Matches(coreAngleDegrees, placedModules);
 
         if (beamRenderer != null)
             beamRenderer.Render(draftResult.Segments, isActiveScheme: !hasUnappliedChanges);
 
-        UpdateTargetCellVisuals();
+        UpdateTargetVisuals();
         OnDraftRecalculated?.Invoke(draftResult);
     }
 
@@ -244,6 +257,19 @@ public class OpticalBoardManager : MonoBehaviour
             Mathf.Approximately(layerScale.x, 0f) ? 1f : containerScale.x / layerScale.x,
             Mathf.Approximately(layerScale.y, 0f) ? 1f : containerScale.y / layerScale.y,
             1f);
+    }
+
+    private void BuildFromCurrentConfig()
+    {
+        boardView.Build(boardConfig);
+        if (!boardView.IsBuilt) return;
+
+        coreAngleDegrees = Mathf.Repeat(Mathf.Round(boardConfig.InitialCoreAngle), 360f);
+        isInitialized = true;
+
+        RebuildTargetZones();
+        RecalculateDraft();
+        CommitDraftInternal(force: true);
     }
 
     private void CommitDraftInternal(bool force)
@@ -263,7 +289,7 @@ public class OpticalBoardManager : MonoBehaviour
         if (beamRenderer != null)
             beamRenderer.Render(draftResult.Segments, isActiveScheme: true);
 
-        UpdateTargetCellVisuals();
+        UpdateTargetVisuals();
         OnActiveSchemeChanged?.Invoke(activeResult);
         OnDraftRecalculated?.Invoke(draftResult);
     }
@@ -311,40 +337,22 @@ public class OpticalBoardManager : MonoBehaviour
         module.SetLocalScale(Vector3.one);
     }
 
-    private void CacheTargetCells()
-    {
-        cachedTargetCells.Clear();
-        if (boardView == null) return;
-
-        foreach (var pair in boardView.Cells)
-        {
-            var cell = pair.Value;
-            if (cell == null) continue;
-
-            if (cell.CellType == HexCellType.NightmareTarget || cell.CellType == HexCellType.LightSourceTarget)
-                cachedTargetCells.Add(cell);
-        }
-
-        RebuildTargetZones();
-    }
-
     private void RebuildTargetZones()
     {
         cachedTargetZones.Clear();
         if (boardView == null) return;
 
-        var hitRadius = boardView.HexRadius * targetHitRadiusRatio;
-
-        for (var i = 0; i < cachedTargetCells.Count; i++)
+        var targets = boardView.OuterTargets;
+        for (var i = 0; i < targets.Count; i++)
         {
-            var cell = cachedTargetCells[i];
-            if (cell == null) continue;
+            var node = targets[i];
+            if (node == null) continue;
 
             cachedTargetZones.Add(new TargetZone(
-                cell.Coords,
-                cell.CellType,
-                cell.BoardLocalPosition,
-                hitRadius));
+                node.TargetId,
+                node.TargetType,
+                node.BoardLocalPosition,
+                node.HitRadius));
         }
     }
 
@@ -368,15 +376,18 @@ public class OpticalBoardManager : MonoBehaviour
         }
     }
 
-    private void UpdateTargetCellVisuals()
+    private void UpdateTargetVisuals()
     {
-        for (var i = 0; i < cachedTargetCells.Count; i++)
-        {
-            var cell = cachedTargetCells[i];
-            if (cell == null) continue;
+        if (boardView == null) return;
 
-            var receivedPower = draftResult.GetTargetPower(cell.Coords);
-            cell.SetTargetPowered(receivedPower >= defaultTargetRequiredPower);
+        var targets = boardView.OuterTargets;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var node = targets[i];
+            if (node == null) continue;
+
+            var receivedPower = draftResult.GetTargetPower(node.TargetId);
+            node.SetPowerState(receivedPower);
         }
     }
 }

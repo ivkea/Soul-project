@@ -154,27 +154,27 @@ public class OpticalControlPanelView : MonoBehaviour
             ? "Статус: Черновик"
             : "Статус: Активная схема");
 
-        var targets = boardManager.TargetCells;
-        var required = boardManager.DefaultTargetRequiredPower;
+        var targets = boardManager.OuterTargets;
         var activeResult = boardManager.ActiveResult;
         var draftResult = boardManager.DraftResult;
 
         for (var i = 0; i < targets.Count; i++)
         {
-            var cell = targets[i];
-            if (cell == null) continue;
+            var target = targets[i];
+            if (target == null) continue;
 
-            var label = cell.CellType == HexCellType.NightmareTarget ? "Кошмар" : "Свет";
-            var activePower = activeResult.GetTargetPower(cell.Coords);
-            var draftPower = draftResult.GetTargetPower(cell.Coords);
+            var required = target.RequiredPower;
+            var activePower = activeResult.GetTargetPower(target.TargetId);
+            var draftPower = draftResult.GetTargetPower(target.TargetId);
             var activeOk = activePower >= required;
             var draftOk = draftPower >= required;
 
-            debugBuilder.Append(label)
-                .Append(" (").Append(cell.Coords.Q).Append(',').Append(cell.Coords.R).Append("): ")
+            debugBuilder.Append(target.DisplayName)
+                .Append(" [").Append(target.TargetId).Append("]: ")
                 .Append(Mathf.RoundToInt(activePower))
                 .Append(" -> ")
-                .Append(Mathf.RoundToInt(draftPower));
+                .Append(Mathf.RoundToInt(draftPower))
+                .Append('/').Append(Mathf.RoundToInt(required));
 
             if (draftOk != activeOk)
                 debugBuilder.Append(draftOk ? " [ВКЛ]" : " [ВЫКЛ]");
