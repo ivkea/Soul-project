@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b48c65bb74fdaa48a44d4bffd7640df, type: 3}
   m_Name: BoardConfig_Default
   m_EditorClassIdentifier: Assembly-CSharp::BoardConfigSO
-  gridRadius: 3
+  gridRadius: 4
   hexRadius: 60
   cellFillRatio: 0.94
   blockInnerRing: 1
@@ -30,3 +30,17 @@ MonoBehaviour:
     useDefaultRequiredPower: 1
     customRequiredPower: 0
     customHitRadius: 0
+  wallThickness: 10
+  wallLengthScale: 1.06
+  slitGapRatio: 0.5
+  walls:
+  - cellCoords:
+      q: 1
+      r: 0
+    side: 0
+    wallType: 0
+  - cellCoords:
+      q: 1
+      r: 0
+    side: 1
+    wallType: 1
