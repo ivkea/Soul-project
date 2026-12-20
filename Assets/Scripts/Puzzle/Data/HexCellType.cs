@@ -2,7 +2,5 @@
 {
     Buildable,
     Core,
-    Blocked,
-    NightmareTarget,
-    LightSourceTarget
+    Blocked
 }

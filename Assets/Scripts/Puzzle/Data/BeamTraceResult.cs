@@ -3,7 +3,7 @@ using System.Collections.Generic;
 public class BeamTraceResult
 {
     public List<BeamSegment> Segments { get; } = new();
-    public Dictionary<HexCoords, float> TargetPowers { get; } = new();
+    public Dictionary<string, float> TargetPowers { get; } = new();
 
     public void Clear()
     {
@@ -23,6 +23,9 @@ public class BeamTraceResult
             TargetPowers[pair.Key] = pair.Value;
     }
 
-    public float GetTargetPower(HexCoords coords) =>
-        TargetPowers.TryGetValue(coords, out var power) ? power : 0f;
+    public float GetTargetPower(string targetId)
+    {
+        if (string.IsNullOrEmpty(targetId)) return 0f;
+        return TargetPowers.TryGetValue(targetId, out var power) ? power : 0f;
+    }
 }

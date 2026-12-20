@@ -2,15 +2,15 @@ using UnityEngine;
 
 public readonly struct TargetZone
 {
-    public HexCoords Coords { get; }
-    public HexCellType CellType { get; }
+    public string TargetId { get; }
+    public OuterTargetType TargetType { get; }
     public Vector2 Center { get; }
     public float Radius { get; }
 
-    public TargetZone(HexCoords coords, HexCellType cellType, Vector2 center, float radius)
+    public TargetZone(string targetId, OuterTargetType targetType, Vector2 center, float radius)
     {
-        Coords = coords;
-        CellType = cellType;
+        TargetId = targetId;
+        TargetType = targetType;
         Center = center;
         Radius = radius;
     }
