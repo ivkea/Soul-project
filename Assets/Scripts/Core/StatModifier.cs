@@ -1,13 +1,5 @@
 using System;
 
-public enum StatType
-{
-    MoveSpeed,
-    StealthNoiseReduction,
-    ResourceMultiplier,
-    CollectRadius
-}
-
 [Serializable]
 public struct StatModifier
 {
