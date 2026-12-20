@@ -6,7 +6,7 @@ public class BoardConfigSO : ScriptableObject
 {
     [Header("Геометрия гекс-сетки")]
     [Min(1)]
-    [SerializeField] private int gridRadius = 3;
+    [SerializeField] private int gridRadius = 4;
     [Min(1f)]
     [SerializeField] private float hexRadius = 60f;
     [Range(0.75f, 1f)]
@@ -30,6 +30,17 @@ public class BoardConfigSO : ScriptableObject
     [SerializeField] private float defaultTargetRequiredPower = 50f;
     [SerializeField] private List<OuterTargetConfig> outerTargets = new();
 
+    [Header("Стенки на гранях сетки")]
+    [Min(2f)]
+    [SerializeField] private float wallThickness = 10f;
+    [Range(1f, 1.15f)]
+    [Tooltip("Небольшой нахлёст (>1) закрывает микрощели в стыках двух соседних стен.")]
+    [SerializeField] private float wallLengthScale = 1.06f;
+    [Range(0.15f, 0.8f)]
+    [Tooltip("Доля длины грани под центральную прорезь (0.5 = ровно половина стены).")]
+    [SerializeField] private float slitGapRatio = 0.5f;
+    [SerializeField] private List<BoardWallConfig> walls = new();
+
     public int GridRadius => gridRadius;
     public float HexRadius => hexRadius;
     public float CellFillRatio => cellFillRatio;
@@ -43,6 +54,11 @@ public class BoardConfigSO : ScriptableObject
     public float DefaultTargetHitRadius => defaultTargetHitRadius;
     public float DefaultTargetRequiredPower => defaultTargetRequiredPower;
     public IReadOnlyList<OuterTargetConfig> OuterTargets => outerTargets;
+
+    public float WallThickness => wallThickness;
+    public float WallLengthScale => wallLengthScale;
+    public float SlitGapRatio => slitGapRatio;
+    public IReadOnlyList<BoardWallConfig> Walls => walls;
 
     public float GridOuterRadius => (gridRadius + 0.5f) * hexRadius * HexCoords.Sqrt3;
     public float OuterRingRadius => GridOuterRadius + outerRingPadding;

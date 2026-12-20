@@ -7,6 +7,7 @@ public class BeamTracer2D
     {
         None,
         Module,
+        Wall,
         Target,
         Crossing
     }
@@ -59,6 +60,7 @@ public class BeamTracer2D
         float corePower,
         float outerBoundaryRadius,
         IReadOnlyList<PlacedModuleState> modules,
+        IReadOnlyList<WallSegmentObstacle> walls,
         IReadOnlyList<TargetZone> targets,
         BeamTraceResult result,
         int maxBounces = 24,
@@ -78,6 +80,7 @@ public class BeamTracer2D
                 corePower,
                 outerBoundaryRadius,
                 modules,
+                walls,
                 targets,
                 result,
                 maxBounces,
@@ -96,6 +99,7 @@ public class BeamTracer2D
         float corePower,
         float outerBoundaryRadius,
         IReadOnlyList<PlacedModuleState> modules,
+        IReadOnlyList<WallSegmentObstacle> walls,
         IReadOnlyList<TargetZone> targets,
         BeamTraceResult result,
         int maxBounces,
@@ -176,6 +180,24 @@ public class BeamTracer2D
                         hitModule = mod;
                         moduleHit = candidateHit;
                         hitKind = HitKind.Module;
+                    }
+                }
+            }
+
+            if (walls != null)
+            {
+                for (var i = 0; i < walls.Count; i++)
+                {
+                    var wall = walls[i];
+                    if (OpticsMath2D.TryIntersectRayOrientedBox(
+                            ray.Origin, dir, wall.Center, wall.Tangent, wall.Normal,
+                            wall.HalfLength, wall.HalfThickness, MinHitDistance,
+                            out var dist, out var point, out _)
+                        && dist < bestDist)
+                    {
+                        bestDist = dist;
+                        bestPoint = point;
+                        hitKind = HitKind.Wall;
                     }
                 }
             }
