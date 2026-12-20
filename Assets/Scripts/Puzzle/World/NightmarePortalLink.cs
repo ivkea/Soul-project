@@ -6,9 +6,6 @@ public class NightmarePortalLink : MonoBehaviour
     [Header("Связь с оптическим пультом")]
     [SerializeField] private OpticalBoardManager boardManager;
     [SerializeField] private string targetId = "nightmare_1";
-    [SerializeField] private bool useConfigRequiredPower = true;
-    [Min(1f)]
-    [SerializeField] private float customRequiredPower = 50f;
 
     [Header("Визуал портала")]
     [SerializeField] private GameObject activeVisual;
@@ -62,11 +59,10 @@ public class NightmarePortalLink : MonoBehaviour
 
     private void ApplyTraceResult(BeamTraceResult activeResult, bool forceNotify)
     {
-        var required = useConfigRequiredPower && boardManager != null
-            ? boardManager.GetTargetRequiredPower(targetId)
-            : customRequiredPower;
+        var hasData = boardManager != null && activeResult != null;
+        var required = hasData ? boardManager.GetTargetRequiredPower(targetId) : float.PositiveInfinity;
 
-        CurrentPower = activeResult != null ? activeResult.GetTargetPower(targetId) : 0f;
+        CurrentPower = hasData ? activeResult.GetTargetPower(targetId) : 0f;
         var nextPowered = CurrentPower >= required;
 
         if (!forceNotify && IsPowered == nextPowered) return;
