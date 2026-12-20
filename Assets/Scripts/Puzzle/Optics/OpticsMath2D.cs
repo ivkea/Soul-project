@@ -4,30 +4,69 @@ public static class OpticsMath2D
 {
     private const float ParallelEpsilon = 0.0001f;
 
+    public static bool TryIntersectRayCircle(
+        Vector2 rayOrigin,
+        Vector2 rayDir,
+        Vector2 center,
+        float radius,
+        float minDistance,
+        out float distance)
+    {
+        var toOrigin = rayOrigin - center;
+        var b = Vector2.Dot(toOrigin, rayDir);
+        var c = Vector2.Dot(toOrigin, toOrigin) - radius * radius;
+        var discriminant = b * b - c;
+
+        if (discriminant < 0f)
+        {
+            distance = 0f;
+            return false;
+        }
+
+        var sqrtD = Mathf.Sqrt(discriminant);
+        var t1 = -b - sqrtD;
+        if (t1 > minDistance)
+        {
+            distance = t1;
+            return true;
+        }
+
+        var t2 = -b + sqrtD;
+        if (t2 > minDistance)
+        {
+            distance = t2;
+            return true;
+        }
+
+        distance = 0f;
+        return false;
+    }
+
     public static bool TryIntersectRaySegment(
         Vector2 rayOrigin,
         Vector2 rayDir,
-        Vector2 segA,
-        Vector2 segB,
+        Vector2 segStart,
+        Vector2 segEnd,
         float minDistance,
+        float segmentEpsilon,
         out float distance,
         out Vector2 hitPoint)
     {
-        var segDir = segB - segA;
-        var denom = Cross(rayDir, segDir);
+        var segDir = segEnd - segStart;
+        var cross = Cross(rayDir, segDir);
 
-        if (Mathf.Abs(denom) < ParallelEpsilon)
+        if (Mathf.Abs(cross) < ParallelEpsilon)
         {
             distance = 0f;
             hitPoint = Vector2.zero;
             return false;
         }
 
-        var diff = segA - rayOrigin;
-        var t = Cross(diff, segDir) / denom;
-        var u = Cross(diff, rayDir) / denom;
+        var diff = segStart - rayOrigin;
+        var t = Cross(diff, segDir) / cross;
+        var u = Cross(diff, rayDir) / cross;
 
-        if (t > minDistance && u >= 0f && u <= 1f)
+        if (t > minDistance && u >= segmentEpsilon && u <= 1f - segmentEpsilon)
         {
             distance = t;
             hitPoint = rayOrigin + rayDir * t;
@@ -39,69 +78,36 @@ public static class OpticsMath2D
         return false;
     }
 
-    public static bool TryIntersectRayCircleEntry(
-        Vector2 rayOrigin,
-        Vector2 rayDir,
-        Vector2 center,
-        float radius,
-        float minDistance,
-        out float distance)
+    public static bool TryIntersectSegmentsInterior(
+        Vector2 a1,
+        Vector2 a2,
+        Vector2 b1,
+        Vector2 b2,
+        float segmentEpsilon,
+        out Vector2 point)
     {
-        var offset = rayOrigin - center;
-        var b = Vector2.Dot(offset, rayDir);
-        var c = Vector2.Dot(offset, offset) - radius * radius;
+        var dA = a2 - a1;
+        var dB = b2 - b1;
+        var cross = Cross(dA, dB);
 
-        if (c > 0f && b > 0f)
+        if (Mathf.Abs(cross) < ParallelEpsilon)
         {
-            distance = 0f;
+            point = Vector2.zero;
             return false;
         }
 
-        var disc = b * b - c;
-        if (disc < 0f)
-        {
-            distance = 0f;
-            return false;
-        }
+        var diff = b1 - a1;
+        var t = Cross(diff, dB) / cross;
+        var u = Cross(diff, dA) / cross;
 
-        var t = -b - Mathf.Sqrt(disc);
-        if (t > minDistance)
+        if (t > segmentEpsilon && t < 1f - segmentEpsilon
+            && u > segmentEpsilon && u < 1f - segmentEpsilon)
         {
-            distance = t;
+            point = a1 + dA * t;
             return true;
         }
 
-        distance = 0f;
-        return false;
-    }
-
-    public static bool TryIntersectRayCircleExit(
-        Vector2 rayOrigin,
-        Vector2 rayDir,
-        Vector2 center,
-        float radius,
-        float minDistance,
-        out float distance)
-    {
-        var offset = rayOrigin - center;
-        var b = Vector2.Dot(offset, rayDir);
-        var c = Vector2.Dot(offset, offset) - radius * radius;
-        var disc = b * b - c;
-
-        if (disc < 0f)
-        {
-            distance = 0f;
-            return false;
-        }
-
-        var t = -b + Mathf.Sqrt(disc);
-        if (t > minDistance)
-        {
-            distance = t;
-            return true;
-        }
-
-        distance = 0f;
+        point = Vector2.zero;
         return false;
     }
 
@@ -227,18 +233,16 @@ public static class OpticsMath2D
         return false;
     }
 
-    private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
-
     public static bool TryIntersectRayEquilateralTriangle(
-    Vector2 rayOrigin,
-    Vector2 rayDir,
-    Vector2 centroid,
-    float circumradius,
-    float apexAngleRad,
-    float minDistance,
-    out float hitDistance,
-    out Vector2 hitPoint,
-    out Vector2 hitNormal)
+        Vector2 rayOrigin,
+        Vector2 rayDir,
+        Vector2 centroid,
+        float circumradius,
+        float apexAngleRad,
+        float minDistance,
+        out float hitDistance,
+        out Vector2 hitPoint,
+        out Vector2 hitNormal)
     {
         var inradius = circumradius * 0.5f;
         var delta = rayOrigin - centroid;
@@ -319,4 +323,6 @@ public static class OpticsMath2D
 
         return true;
     }
+
+    private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 }
