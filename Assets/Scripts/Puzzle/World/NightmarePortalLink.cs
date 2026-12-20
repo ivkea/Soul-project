@@ -10,8 +10,7 @@ public class NightmarePortalLink : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float customRequiredPower = 50f;
 
-    [Header("Компоненты портала")]
-    [SerializeField] private Collider2D portalTrigger;
+    [Header("Визуал портала")]
     [SerializeField] private GameObject activeVisual;
     [SerializeField] private GameObject lockedVisual;
 
@@ -27,7 +26,6 @@ public class NightmarePortalLink : MonoBehaviour
 
     private void Reset()
     {
-        portalTrigger = GetComponent<Collider2D>();
         portalSprite = GetComponent<SpriteRenderer>();
     }
 
@@ -55,6 +53,9 @@ public class NightmarePortalLink : MonoBehaviour
 
     private void RefreshFromBoard(bool forceNotify)
     {
+        if (boardManager != null)
+            boardManager.EnsureInitialized();
+
         var activeResult = boardManager != null ? boardManager.ActiveResult : null;
         ApplyTraceResult(activeResult, forceNotify);
     }
@@ -71,15 +72,12 @@ public class NightmarePortalLink : MonoBehaviour
         if (!forceNotify && IsPowered == nextPowered) return;
 
         IsPowered = nextPowered;
-        ApplyVisualAndCollider(IsPowered);
+        ApplyVisual(IsPowered);
         OnPortalPowerChanged?.Invoke(IsPowered);
     }
 
-    private void ApplyVisualAndCollider(bool powered)
+    private void ApplyVisual(bool powered)
     {
-        if (portalTrigger != null)
-            portalTrigger.enabled = powered;
-
         if (activeVisual != null)
             activeVisual.SetActive(powered);
 
