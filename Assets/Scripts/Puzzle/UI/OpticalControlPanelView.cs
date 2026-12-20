@@ -9,7 +9,7 @@ public class OpticalControlPanelView : MonoBehaviour
     [SerializeField] private OpticalBoardManager boardManager;
 
     [Header("Управление углом Ядра (0–359°)")]
-    [SerializeField] private Slider coreAngleSlider;
+    [SerializeField] private CoreDialUI coreAngleDial;
     [SerializeField] private Button angleMinusButton;
     [SerializeField] private Button anglePlusButton;
     [SerializeField] private TMP_Text coreAngleText;
@@ -24,20 +24,10 @@ public class OpticalControlPanelView : MonoBehaviour
 
     private readonly StringBuilder debugBuilder = new(256);
 
-    private void Awake()
-    {
-        if (coreAngleSlider != null)
-        {
-            coreAngleSlider.minValue = 0f;
-            coreAngleSlider.maxValue = 359f;
-            coreAngleSlider.wholeNumbers = true;
-        }
-    }
-
     private void OnEnable()
     {
-        if (coreAngleSlider != null)
-            coreAngleSlider.onValueChanged.AddListener(HandleAngleSliderChanged);
+        if (coreAngleDial != null)
+            coreAngleDial.OnAngleChanged += HandleAngleDialChanged;
 
         if (angleMinusButton != null)
             angleMinusButton.onClick.AddListener(HandleAngleMinusClicked);
@@ -65,8 +55,8 @@ public class OpticalControlPanelView : MonoBehaviour
 
     private void OnDisable()
     {
-        if (coreAngleSlider != null)
-            coreAngleSlider.onValueChanged.RemoveListener(HandleAngleSliderChanged);
+        if (coreAngleDial != null)
+            coreAngleDial.OnAngleChanged -= HandleAngleDialChanged;
 
         if (angleMinusButton != null)
             angleMinusButton.onClick.RemoveListener(HandleAngleMinusClicked);
@@ -90,7 +80,7 @@ public class OpticalControlPanelView : MonoBehaviour
         }
     }
 
-    private void HandleAngleSliderChanged(float value)
+    private void HandleAngleDialChanged(float value)
     {
         if (boardManager != null)
             boardManager.SetCoreAngle(value);
@@ -137,8 +127,8 @@ public class OpticalControlPanelView : MonoBehaviour
 
         var angle = Mathf.RoundToInt(boardManager.CoreAngleDegrees);
 
-        if (coreAngleSlider != null)
-            coreAngleSlider.SetValueWithoutNotify(angle);
+        if (coreAngleDial != null)
+            coreAngleDial.SetAngleWithoutNotify(angle);
 
         if (coreAngleText != null)
             coreAngleText.text = $"{angle}°";
