@@ -59,8 +59,6 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         IsOccupied = occupied;
         if (occupied)
             SetHighlighted(false);
-
-        ApplyVisuals();
     }
 
     public void SetHighlighted(bool active)
