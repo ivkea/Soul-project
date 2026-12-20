@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Mirror", menuName = "Mayak/Puzzle/Modules/Mirror")]
+[CreateAssetMenu(fileName = "Mirror", menuName = "Puzzle/Modules/Mirror")]
 public class MirrorModuleSO : OpticalModuleSO
 {
     [Header("Параметры зеркала")]

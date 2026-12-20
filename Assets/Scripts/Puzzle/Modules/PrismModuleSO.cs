@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Prism", menuName = "Mayak/Puzzle/Modules/Prism")]
+[CreateAssetMenu(fileName = "Prism", menuName = "Puzzle/Modules/Prism")]
 public class PrismModuleSO : OpticalModuleSO
 {
     [Header("Параметры призмы")]
