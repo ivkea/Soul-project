@@ -1,11 +1,4 @@
-﻿public enum RunEndType
-{
-    MainExit,
-    EmergencyExit,
-    Defeat
-}
-
-public struct RunResultData
+﻿public struct RunResultData
 {
     public RunEndType endType;
     public string reasonText;
