@@ -1,32 +1,5 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
-
-[Serializable]
-public struct PolarCoordinates
-{
-    public float radius;
-    public float angleDegrees;
-
-    public Vector2 ToCartesian()
-    {
-        float rad = angleDegrees * Mathf.Deg2Rad;
-        return new Vector2(radius * Mathf.Cos(rad), radius * Mathf.Sin(rad));
-    }
-}
-
-[Serializable]
-public struct UpgradeRequirement
-{
-    public UpgradeNodeSO requiredNode;
-    public int requiredLevel;
-}
-
-public enum RequirementLogicMode
-{
-    AND,
-    OR
-}
 
 [CreateAssetMenu(fileName = "NewUpgradeNode", menuName = "Incremental Tree/Node")]
 public class UpgradeNodeSO : ScriptableObject
@@ -58,16 +31,12 @@ public class UpgradeNodeSO : ScriptableObject
     public IReadOnlyList<UpgradeRequirement> Requirements => requirements;
     public IReadOnlyList<StatModifier> Modifiers => modifiers;
 
-    /// <summary>
-    /// Расчет стоимости следующего уровня: BaseCost * (Multiplier ^ currentLevel)
-    /// </summary>
-    public int GetCostForLevel(int currentLevel)
-    {
-        return Mathf.RoundToInt(baseCost * Mathf.Pow(costMultiplier, currentLevel));
-    }
+    public int GetCostForLevel(int currentLevel) =>
+        Mathf.RoundToInt(baseCost * Mathf.Pow(costMultiplier, currentLevel));
 
     private void OnValidate()
     {
-        if (string.IsNullOrEmpty(id)) id = name;
+        if (string.IsNullOrEmpty(id))
+            id = name;
     }
 }
