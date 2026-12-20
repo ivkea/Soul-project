@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class BoardView : MonoBehaviour
 {
-    private const float Sqrt3 = 1.7320508f;
-
     [Header("Ссылки")]
     [SerializeField] private HexCellUI cellPrefab;
     [SerializeField] private RectTransform cellsContainer;
@@ -29,14 +27,21 @@ public class BoardView : MonoBehaviour
     };
 
     private readonly Dictionary<HexCoords, HexCellUI> cells = new();
+    private bool isGenerated;
 
     public IReadOnlyDictionary<HexCoords, HexCellUI> Cells => cells;
     public HexCellUI CoreCell { get; private set; }
     public float HexRadius => hexRadius;
-    public float BoardOuterRadius => (gridRadius + 0.5f) * hexRadius * Sqrt3;
+    public float BoardOuterRadius => (gridRadius + 0.5f) * hexRadius * HexCoords.Sqrt3;
 
     private void Awake()
     {
+        EnsureGenerated();
+    }
+
+    public void EnsureGenerated()
+    {
+        if (isGenerated) return;
         GenerateGrid();
     }
 
@@ -47,7 +52,7 @@ public class BoardView : MonoBehaviour
         if (cellPrefab == null || cellsContainer == null) return;
 
         var cellSize = new Vector2(
-            hexRadius * Sqrt3 * cellFillRatio,
+            hexRadius * HexCoords.Sqrt3 * cellFillRatio,
             hexRadius * 2f * cellFillRatio
         );
 
@@ -72,6 +77,8 @@ public class BoardView : MonoBehaviour
                     CoreCell = cell;
             }
         }
+
+        isGenerated = true;
     }
 
     public bool TryGetCell(HexCoords coords, out HexCellUI cell) =>
@@ -106,5 +113,6 @@ public class BoardView : MonoBehaviour
 
         cells.Clear();
         CoreCell = null;
+        isGenerated = false;
     }
 }
