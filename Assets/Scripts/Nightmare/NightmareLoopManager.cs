@@ -46,7 +46,7 @@ public class NightmareLoopManager : MonoBehaviour
         if (playerController == null) return;
 
         foreach (var pickup in pickups)
-            pickup.Initialize(playerController.transform, treeManager);
+            pickup.Initialize(playerController.transform, runInventory, treeManager);
 
         foreach (var monster in monsters)
             monster.Initialize(playerController.transform, playerOil);
