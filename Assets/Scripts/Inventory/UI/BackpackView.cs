@@ -86,7 +86,7 @@ public class BackpackView : MonoBehaviour
         BindCompartment(sidePouchView, SidePouchId);
 
         if (capacityText != null)
-            capacityText.text = $"Рюкзак ({backpackContainer.GetTotalUnlockedCells()} кл.)";
+            capacityText.text = $"Рюкзак";
 
         var root = layoutRootToRebuild != null ? layoutRootToRebuild : transform as RectTransform;
         if (root != null)
