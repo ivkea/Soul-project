@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: 
   description: 
   category: 2
-  icon: {fileID: 0}
+  icon: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
   maxStack: 1
   canRotate: 1
   canAssignToHotbar: 1

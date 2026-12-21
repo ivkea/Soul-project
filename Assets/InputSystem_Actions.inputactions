@@ -589,18 +589,9 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "ToggleUpgradeTree",
+                    "name": "ToggleInventory",
                     "type": "Button",
-                    "id": "ecba4870-2358-4d7f-bb4e-9b542530ae76",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "ToggleOptical",
-                    "type": "Button",
-                    "id": "85346490-872a-42de-828e-3f5894ebbecf",
+                    "id": "f105e8a2-2d20-4052-879d-e9524ab2b77d",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -1050,23 +1041,12 @@
                 },
                 {
                     "name": "",
-                    "id": "54b8a7ce-0cda-43b1-b708-d66f4f3e1629",
+                    "id": "07d19edc-b2d6-44e5-8458-421674108ba1",
                     "path": "<Keyboard>/tab",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "ToggleUpgradeTree",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "2d1ac74a-986e-45d7-82ba-cd6d5b65951f",
-                    "path": "<Keyboard>/space",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ToggleOptical",
+                    "action": "ToggleInventory",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
