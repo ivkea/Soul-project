@@ -1,0 +1,219 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ee99a7c5c4a43b419ef34d0841920e2, type: 3}
+  m_Name: BackpackConfig
+  m_EditorClassIdentifier: Assembly-CSharp::BackpackConfigSO
+  ranks:
+  - rankName: "\u0421\u0442\u0430\u0440\u0442"
+    mainCompartment:
+      compartmentId: main
+      displayName: "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u043E\u0442\u0441\u0435\u043A"
+      isUnlocked: 1
+      width: 5
+      height: 6
+      cutBottomCorners: 1
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    leftPouch:
+      compartmentId: left_pouch
+      displayName: "\u041B\u0435\u0432\u044B\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 1
+      width: 3
+      height: 2
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    rightPouch:
+      compartmentId: right_pouch
+      displayName: "\u041F\u0440\u0430\u0432\u044B\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 0
+      width: 2
+      height: 2
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    sidePouch:
+      compartmentId: side_pouch
+      displayName: "\u0411\u043E\u043A\u043E\u0432\u043E\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 1
+      width: 2
+      height: 5
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+  - rankName: "\u0420\u0430\u043D\u0433 I"
+    mainCompartment:
+      compartmentId: main
+      displayName: "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u043E\u0442\u0441\u0435\u043A"
+      isUnlocked: 1
+      width: 5
+      height: 7
+      cutBottomCorners: 1
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    leftPouch:
+      compartmentId: left_pouch
+      displayName: "\u041B\u0435\u0432\u044B\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 1
+      width: 3
+      height: 2
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    rightPouch:
+      compartmentId: right_pouch
+      displayName: "\u041F\u0440\u0430\u0432\u044B\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 0
+      width: 2
+      height: 2
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    sidePouch:
+      compartmentId: side_pouch
+      displayName: "\u0411\u043E\u043A\u043E\u0432\u043E\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 1
+      width: 2
+      height: 5
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+  - rankName: "\u0420\u0430\u043D\u0433 II"
+    mainCompartment:
+      compartmentId: main
+      displayName: "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u043E\u0442\u0441\u0435\u043A"
+      isUnlocked: 1
+      width: 5
+      height: 8
+      cutBottomCorners: 1
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    leftPouch:
+      compartmentId: left_pouch
+      displayName: "\u041B\u0435\u0432\u044B\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 1
+      width: 3
+      height: 3
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    rightPouch:
+      compartmentId: right_pouch
+      displayName: "\u041F\u0440\u0430\u0432\u044B\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 0
+      width: 2
+      height: 2
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    sidePouch:
+      compartmentId: side_pouch
+      displayName: "\u0411\u043E\u043A\u043E\u0432\u043E\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 1
+      width: 2
+      height: 5
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+  - rankName: "\u0420\u0430\u043D\u0433 III"
+    mainCompartment:
+      compartmentId: main
+      displayName: "\u041E\u0441\u043D\u043E\u0432\u043D\u043E\u0439 \u043E\u0442\u0441\u0435\u043A"
+      isUnlocked: 1
+      width: 5
+      height: 9
+      cutBottomCorners: 1
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    leftPouch:
+      compartmentId: left_pouch
+      displayName: "\u041B\u0435\u0432\u044B\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 1
+      width: 3
+      height: 3
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    rightPouch:
+      compartmentId: right_pouch
+      displayName: "\u041F\u0440\u0430\u0432\u044B\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 0
+      width: 2
+      height: 2
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+    sidePouch:
+      compartmentId: side_pouch
+      displayName: "\u0411\u043E\u043A\u043E\u0432\u043E\u0439 \u043C\u0435\u0448\u043E\u0447\u0435\u043A"
+      isUnlocked: 1
+      width: 2
+      height: 5
+      cutBottomCorners: 0
+      extraDisabledCells: []
+      isProtectedOnDeath: 0
+      autoPickupPriority: 0
+      maxStackOverride: 0
+      allowedCategories: 
+  hotbarSlotCount: 3
+  startingItems:
+  - item: {fileID: 11400000, guid: 0fd9c95a119d84f48a18411be662298a, type: 2}
+    count: 3
+  - item: {fileID: 11400000, guid: 52869b385f5a35745ba4630f241f4058, type: 2}
+    count: 1
+  - item: {fileID: 11400000, guid: eb0023fa2eec3cd4fba02b062d41c6c6, type: 2}
+    count: 1
