@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: NightmareGenerationConfig_Default
   m_EditorClassIdentifier: Assembly-CSharp::NightmareGenerationConfigSO
   roomWorldSize: {x: 16, y: 12}
-  minRoomCount: 6
-  maxRoomCount: 9
+  minRoomCount: 11
+  maxRoomCount: 15
   maxPortalExits: 2
-  elongationBias: 0.45
+  elongationBias: 0.2
   extraLoopCount: 2
   allowLoopsIntoRoot: 0
   allowLoopsIntoPortal: 0

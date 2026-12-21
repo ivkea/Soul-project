@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BranchB2
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
   id: 4
-  title: 34
+  title: "\u0420\u044E\u043A\u0437\u0430\u043A"
   description: 
   maxLevel: 3
   baseCost: 10
@@ -21,7 +21,9 @@ MonoBehaviour:
   coordinates:
     radius: 360
     angleDegrees: 200
-  modifiers: []
+  modifiers:
+  - statType: 4
+    valuePerLevel: 1
   logicMode: 0
   requirements:
   - requiredNode: {fileID: 11400000, guid: 72abd97f0c84fbd4e90191883c9a3361, type: 2}
