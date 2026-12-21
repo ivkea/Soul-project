@@ -40,7 +40,7 @@ public class UIWindowManager : MonoBehaviour
     private readonly List<WindowBinding> bindings = new();
     private readonly Dictionary<WindowId, UIWindow> windowsById = new();
     private readonly List<UIWindow> openOrder = new();
-
+    private readonly List<ICancelHandler> cancelHandlers = new();
     public bool IsMovementLocked { get; private set; }
 
     private void Awake()
@@ -155,6 +155,17 @@ public class UIWindowManager : MonoBehaviour
             RefreshGlobalStates();
     }
 
+    public void RegisterCancelHandler(ICancelHandler handler)
+    {
+        if (handler != null && !cancelHandlers.Contains(handler))
+            cancelHandlers.Add(handler);
+    }
+
+    public void UnregisterCancelHandler(ICancelHandler handler)
+    {
+        if (handler != null)
+            cancelHandlers.Remove(handler);
+    }
     private void InitializeBindings()
     {
         bindings.Clear();
@@ -222,6 +233,12 @@ public class UIWindowManager : MonoBehaviour
 
     private void HandleCancelPerformed(InputAction.CallbackContext _)
     {
+        for (var i = cancelHandlers.Count - 1; i >= 0; i--)
+        {
+            if (cancelHandlers[i].TryConsumeCancel())
+                return;
+        }
+
         for (var i = openOrder.Count - 1; i >= 0; i--)
         {
             var window = openOrder[i];
