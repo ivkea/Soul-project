@@ -10,8 +10,9 @@ public class BackpackView : MonoBehaviour
     private const string RightPouchId = "right_pouch";
     private const string SidePouchId = "side_pouch";
 
-    [Header("Источник данных")]
+    [Header("Источники")]
     [SerializeField] private InventoryContainer backpackContainer;
+    [SerializeField] private InventoryDragController dragController;
 
     [Header("Отделения рюкзака")]
     [SerializeField] private InventoryGridView mainGridView;
@@ -39,8 +40,8 @@ public class BackpackView : MonoBehaviour
     {
         if (backpackContainer != null)
         {
-            backpackContainer.OnLayoutRebuilt += HandleContainerUpdated;
-            backpackContainer.OnContainerChanged += HandleContainerUpdated;
+            backpackContainer.OnLayoutRebuilt += HandleLayoutRebuilt;
+            backpackContainer.OnContainerChanged += HandleContainerChanged;
         }
 
         BindAll();
@@ -48,10 +49,12 @@ public class BackpackView : MonoBehaviour
 
     private void OnDisable()
     {
+        UnregisterAllFromDragController();
+
         if (backpackContainer != null)
         {
-            backpackContainer.OnLayoutRebuilt -= HandleContainerUpdated;
-            backpackContainer.OnContainerChanged -= HandleContainerUpdated;
+            backpackContainer.OnLayoutRebuilt -= HandleLayoutRebuilt;
+            backpackContainer.OnContainerChanged -= HandleContainerChanged;
         }
     }
 
@@ -59,23 +62,25 @@ public class BackpackView : MonoBehaviour
     {
         if (isActiveAndEnabled && backpackContainer != null)
         {
-            backpackContainer.OnLayoutRebuilt -= HandleContainerUpdated;
-            backpackContainer.OnContainerChanged -= HandleContainerUpdated;
+            backpackContainer.OnLayoutRebuilt -= HandleLayoutRebuilt;
+            backpackContainer.OnContainerChanged -= HandleContainerChanged;
         }
 
         backpackContainer = container;
 
         if (isActiveAndEnabled && backpackContainer != null)
         {
-            backpackContainer.OnLayoutRebuilt += HandleContainerUpdated;
-            backpackContainer.OnContainerChanged += HandleContainerUpdated;
+            backpackContainer.OnLayoutRebuilt += HandleLayoutRebuilt;
+            backpackContainer.OnContainerChanged += HandleContainerChanged;
             BindAll();
         }
     }
 
     public void BindAll()
     {
+        UnregisterAllFromDragController();
         activeGridViews.Clear();
+
         if (backpackContainer == null) return;
 
         backpackContainer.EnsureInitialized();
@@ -85,8 +90,7 @@ public class BackpackView : MonoBehaviour
         BindCompartment(rightPouchView, RightPouchId);
         BindCompartment(sidePouchView, SidePouchId);
 
-        if (capacityText != null)
-            capacityText.text = $"Рюкзак";
+        RefreshCapacityHeader();
 
         var root = layoutRootToRebuild != null ? layoutRootToRebuild : transform as RectTransform;
         if (root != null)
@@ -105,6 +109,9 @@ public class BackpackView : MonoBehaviour
             view.gameObject.SetActive(true);
             view.Bind(grid);
             activeGridViews.Add(view);
+
+            if (dragController != null)
+                dragController.RegisterGridView(view);
         }
         else
         {
@@ -113,8 +120,21 @@ public class BackpackView : MonoBehaviour
         }
     }
 
-    private void HandleContainerUpdated(InventoryContainer _)
+    private void UnregisterAllFromDragController()
     {
-        BindAll();
+        if (dragController == null) return;
+
+        for (var i = 0; i < activeGridViews.Count; i++)
+            dragController.UnregisterGridView(activeGridViews[i]);
     }
+
+    private void RefreshCapacityHeader()
+    {
+        if (capacityText != null && backpackContainer != null)
+            capacityText.text = $"Рюкзак ({backpackContainer.GetTotalUnlockedCells()} кл.)";
+    }
+
+    private void HandleLayoutRebuilt(InventoryContainer _) => BindAll();
+
+    private void HandleContainerChanged(InventoryContainer _) => RefreshCapacityHeader();
 }

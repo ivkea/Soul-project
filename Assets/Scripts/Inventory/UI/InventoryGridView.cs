@@ -1,10 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(RectTransform))]
-public class InventoryGridView : MonoBehaviour
+public class InventoryGridView : MonoBehaviour,
+    IPointerEnterHandler, IPointerExitHandler,
+    IPointerMoveHandler, IPointerDownHandler, IPointerUpHandler
 {
     [Header("Компоненты сетки")]
     [SerializeField] private RectTransform rectTransform;
@@ -37,6 +41,12 @@ public class InventoryGridView : MonoBehaviour
     public float CellSpacing => cellSpacing;
     public RectTransform GridAreaRect => gridAreaRect != null ? gridAreaRect : cellsContainer;
 
+    public event Action<InventoryGridView, PointerEventData> OnPointerEnteredGrid;
+    public event Action<InventoryGridView> OnPointerExitedGrid;
+    public event Action<InventoryGridView, PointerEventData> OnPointerMovedInGrid;
+    public event Action<InventoryGridView, PointerEventData> OnPointerDownInGrid;
+    public event Action<InventoryGridView, PointerEventData> OnPointerUpInGrid;
+
     private void Reset()
     {
         rectTransform = GetComponent<RectTransform>();
@@ -54,7 +64,18 @@ public class InventoryGridView : MonoBehaviour
     private void OnDisable()
     {
         UnsubscribeFromGrid();
+        ClearAllHighlights();
     }
+
+    public void OnPointerEnter(PointerEventData eventData) => OnPointerEnteredGrid?.Invoke(this, eventData);
+
+    public void OnPointerExit(PointerEventData eventData) => OnPointerExitedGrid?.Invoke(this);
+
+    public void OnPointerMove(PointerEventData eventData) => OnPointerMovedInGrid?.Invoke(this, eventData);
+
+    public void OnPointerDown(PointerEventData eventData) => OnPointerDownInGrid?.Invoke(this, eventData);
+
+    public void OnPointerUp(PointerEventData eventData) => OnPointerUpInGrid?.Invoke(this, eventData);
 
     public void ConfigureCellMetrics(float newCellSize, float newCellSpacing)
     {
