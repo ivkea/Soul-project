@@ -120,6 +120,43 @@ public class InventoryContainer : MonoBehaviour
         return anyAdded;
     }
 
+    public int CountItem(ItemSO itemData)
+    {
+        EnsureInitialized();
+        if (itemData == null) return 0;
+
+        var total = 0;
+        for (var i = 0; i < grids.Count; i++)
+        {
+            if (grids[i].IsUnlocked)
+                total += grids[i].CountItem(itemData);
+        }
+
+        return total;
+    }
+
+    public bool TryConsumeOne(ItemSO itemData)
+    {
+        EnsureInitialized();
+        if (itemData == null) return false;
+
+        for (var i = priorityOrder.Count - 1; i >= 0; i--)
+        {
+            var grid = priorityOrder[i];
+            if (grid.IsUnlocked && !grid.IsProtectedOnDeath && grid.TryConsumeOne(itemData))
+                return true;
+        }
+
+        for (var i = priorityOrder.Count - 1; i >= 0; i--)
+        {
+            var grid = priorityOrder[i];
+            if (grid.IsUnlocked && grid.IsProtectedOnDeath && grid.TryConsumeOne(itemData))
+                return true;
+        }
+
+        return false;
+    }
+
     public int GetTotalUnlockedCells()
     {
         EnsureInitialized();

@@ -313,6 +313,47 @@ public class InventoryGrid
         return changed;
     }
 
+    public int CountItem(ItemSO itemData)
+    {
+        if (itemData == null) return 0;
+
+        var total = 0;
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i].ItemData == itemData)
+                total += items[i].StackCount;
+        }
+
+        return total;
+    }
+
+    public bool TryConsumeOne(ItemSO itemData)
+    {
+        if (!IsUnlocked || itemData == null) return false;
+
+        for (var i = items.Count - 1; i >= 0; i--)
+        {
+            var item = items[i];
+            if (item.ItemData != itemData || item.StackCount <= 0)
+                continue;
+
+            if (item.StackCount > 1)
+            {
+                item.SetStackCount(item.StackCount - 1);
+            }
+            else
+            {
+                items.RemoveAt(i);
+                ClearItemCells(item);
+            }
+
+            OnGridChanged?.Invoke(this);
+            return true;
+        }
+
+        return false;
+    }
+
     private bool TryPlaceInternal(InventoryItemInstance item, Vector2Int origin, int rotationSteps)
     {
         var check = CheckPlacement(item.ItemData, origin, rotationSteps, ignoredItem: item);

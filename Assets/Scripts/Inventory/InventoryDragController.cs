@@ -49,6 +49,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     [SerializeField] private float dragThresholdPixels = 10f;
 
     private readonly List<InventoryGridView> registeredViews = new();
+    private readonly List<IInventoryDropTarget> externalDropTargets = new();
     private readonly Stack<SwapRecord> swapHistory = new();
     private readonly List<Vector2Int> shapeBuffer = new(16);
 
@@ -72,6 +73,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private bool hasLastPreview;
 
     public bool IsHoldingItem => heldItem != null;
+    public InventoryItemInstance HeldItem => heldItem;
 
     private void Awake()
     {
@@ -156,6 +158,18 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
         if (IsHoldingItem && (view.Grid == originGrid || registeredViews.Count == 0))
             CancelActiveDrag();
+    }
+
+    public void RegisterExternalDropTarget(IInventoryDropTarget target)
+    {
+        if (target != null && !externalDropTargets.Contains(target))
+            externalDropTargets.Add(target);
+    }
+
+    public void UnregisterExternalDropTarget(IInventoryDropTarget target)
+    {
+        if (target != null)
+            externalDropTargets.Remove(target);
     }
 
     public bool TryConsumeCancel()
@@ -250,6 +264,10 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         {
             if (TryDropAt(targetView, targetCell, eventData.position, eventCam))
                 return;
+        }
+        else
+        {
+            TryDropOnExternalTargets(eventData.position, eventCam);
         }
 
         CancelActiveDrag();
@@ -657,5 +675,16 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
             return null;
 
         return rootCanvas.worldCamera;
+    }
+
+    private bool TryDropOnExternalTargets(Vector2 screenPos, Camera eventCamera)
+    {
+        for (var i = externalDropTargets.Count - 1; i >= 0; i--)
+        {
+            if (externalDropTargets[i].TryHandleDrop(heldItem, screenPos, eventCamera))
+                return true;
+        }
+
+        return false;
     }
 }

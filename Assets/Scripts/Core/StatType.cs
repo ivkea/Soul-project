@@ -3,5 +3,7 @@ public enum StatType
     MoveSpeed,
     StealthNoiseReduction,
     ResourceMultiplier,
-    CollectRadius
+    CollectRadius,
+    BackpackRank,
+    RightPouchUnlock
 }
