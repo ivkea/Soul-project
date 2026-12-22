@@ -1,10 +1,16 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 [CreateAssetMenu(fileName = "NightmareGenerationConfig", menuName = "Nightmare/Generation Config")]
 public class NightmareGenerationConfigSO : ScriptableObject
 {
     [Header("Габариты комнаты на макро-сетке")]
     [SerializeField] private Vector2 roomWorldSize = new(16f, 12f);
+
+    [Header("Пулы префабов комнат")]
+    [SerializeField] private List<NightmareRoom> portalRoomPrefabs = new();
+    [SerializeField] private List<NightmareRoom> normalRoomPrefabs = new();
+    [SerializeField] private List<NightmareRoom> rootRoomPrefabs = new();
 
     [Header("Топология графа")]
     [Min(2)]
@@ -30,6 +36,10 @@ public class NightmareGenerationConfigSO : ScriptableObject
     [SerializeField] private int fixedSeed = 12345;
 
     public Vector2 RoomWorldSize => new(Mathf.Max(2f, roomWorldSize.x), Mathf.Max(2f, roomWorldSize.y));
+    public IReadOnlyList<NightmareRoom> PortalRoomPrefabs => portalRoomPrefabs;
+    public IReadOnlyList<NightmareRoom> NormalRoomPrefabs => normalRoomPrefabs;
+    public IReadOnlyList<NightmareRoom> RootRoomPrefabs => rootRoomPrefabs;
+
     public int MinRoomCount => Mathf.Max(2, minRoomCount);
     public int MaxRoomCount => Mathf.Max(MinRoomCount, maxRoomCount);
     public int MaxPortalExits => Mathf.Clamp(maxPortalExits, 1, 4);
@@ -39,6 +49,16 @@ public class NightmareGenerationConfigSO : ScriptableObject
     public bool AllowLoopsIntoPortal => allowLoopsIntoPortal;
     public bool UseFixedSeed => useFixedSeed;
     public int FixedSeed => fixedSeed;
+
+    public IReadOnlyList<NightmareRoom> GetPrefabsForRole(RoomRole role)
+    {
+        return role switch
+        {
+            RoomRole.Portal => portalRoomPrefabs,
+            RoomRole.Root => rootRoomPrefabs,
+            _ => normalRoomPrefabs
+        };
+    }
 
     private void OnValidate()
     {

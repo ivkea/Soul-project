@@ -12,7 +12,8 @@ public class NightmareLoopManager : MonoBehaviour
     [SerializeField] private UpgradeTreeManager treeManager;
     [SerializeField] private CameraManager cameraManager;
 
-    [Header("Зоны и точки спавна")]
+    [Header("Генерация и зоны")]
+    [SerializeField] private NightmareLevelGenerator levelGenerator;
     [SerializeField] private Transform lobbySpawnPoint;
     [SerializeField] private Transform nightmareSpawnPoint;
     [SerializeField] private GameObject nightmareAreaRoot;
@@ -33,19 +34,8 @@ public class NightmareLoopManager : MonoBehaviour
 
     private void Awake()
     {
-        if (nightmareAreaRoot != null)
-        {
-            pickups.AddRange(nightmareAreaRoot.GetComponentsInChildren<AmberPickup>(true));
-            monsters.AddRange(nightmareAreaRoot.GetComponentsInChildren<SimpleChaserMonster>(true));
-        }
-
-        if (playerController == null) return;
-
-        foreach (var pickup in pickups)
-            pickup.Initialize(playerController.transform, runInventory, treeManager);
-
-        foreach (var monster in monsters)
-            monster.Initialize(playerController.transform, playerOil);
+        if (levelGenerator == null && nightmareAreaRoot != null)
+            RefreshEntitiesFromRoot(nightmareAreaRoot.transform);
     }
 
     private void OnEnable()
@@ -69,6 +59,22 @@ public class NightmareLoopManager : MonoBehaviour
     {
         if (IsInNightmare) return;
 
+        var spawnPosition = nightmareSpawnPoint != null
+            ? nightmareSpawnPoint.position
+            : Vector3.zero;
+
+        if (levelGenerator != null)
+        {
+            if (!levelGenerator.GenerateLevel(this))
+            {
+                Debug.LogWarning("[NightmareLoopManager] Не удалось сгенерировать Кошмар — вход отменён.", this);
+                return;
+            }
+
+            RefreshEntitiesFromRoot(levelGenerator.RoomsRoot);
+            spawnPosition = levelGenerator.PlayerSpawnPosition;
+        }
+
         IsInNightmare = true;
 
         if (runInventory != null)
@@ -89,7 +95,7 @@ public class NightmareLoopManager : MonoBehaviour
             monster.SetActiveChase(true);
         }
 
-        TeleportPlayer(nightmareSpawnPoint);
+        TeleportPlayer(spawnPosition);
         OnNightmareStateChanged?.Invoke(true);
         SetStatus("Вылазка началась! Соберите янтарь и дойдите до выхода.");
     }
@@ -168,12 +174,42 @@ public class NightmareLoopManager : MonoBehaviour
             playerOil.RefillFull();
         }
 
-        foreach (var monster in monsters)
-            monster.ResetMonster();
+        if (levelGenerator != null)
+        {
+            pickups.Clear();
+            monsters.Clear();
+            levelGenerator.ClearLevel();
+        }
+        else
+        {
+            foreach (var monster in monsters)
+                monster.ResetMonster();
+        }
 
-        TeleportPlayer(lobbySpawnPoint);
+        if (lobbySpawnPoint != null)
+            TeleportPlayer(lobbySpawnPoint.position);
+
         OnNightmareStateChanged?.Invoke(false);
         SetStatus(message);
+    }
+
+    private void RefreshEntitiesFromRoot(Transform root)
+    {
+        pickups.Clear();
+        monsters.Clear();
+
+        if (root == null) return;
+
+        pickups.AddRange(root.GetComponentsInChildren<AmberPickup>(true));
+        monsters.AddRange(root.GetComponentsInChildren<SimpleChaserMonster>(true));
+
+        if (playerController == null) return;
+
+        for (var i = 0; i < pickups.Count; i++)
+            pickups[i].Initialize(playerController.transform, runInventory, treeManager);
+
+        for (var i = 0; i < monsters.Count; i++)
+            monsters[i].Initialize(playerController.transform, playerOil);
     }
 
     private int ApplyResourceMultiplier(int baseAmount)
@@ -184,11 +220,11 @@ public class NightmareLoopManager : MonoBehaviour
         return Mathf.RoundToInt(baseAmount * (1f + bonus));
     }
 
-    private void TeleportPlayer(Transform targetPoint)
+    private void TeleportPlayer(Vector3 targetPosition)
     {
-        if (targetPoint == null || playerController == null) return;
+        if (playerController == null) return;
 
-        playerController.Teleport(targetPoint.position);
+        playerController.Teleport(targetPosition);
 
         if (cameraManager != null)
             cameraManager.SnapToTarget();

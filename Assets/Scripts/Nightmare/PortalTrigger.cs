@@ -20,6 +20,11 @@ public class PortalTrigger : MonoBehaviour
             portalCollider.isTrigger = true;
     }
 
+    public void Initialize(NightmareLoopManager manager)
+    {
+        loopManager = manager;
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (loopManager == null) return;
