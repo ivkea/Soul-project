@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,7 +18,10 @@ public class UpgradeNodeUI : MonoBehaviour
     [SerializeField] private Color maxedColor = new(0.2f, 0.8f, 0.3f, 1f);
 
     private UpgradeNodeSO nodeData;
-    private UpgradeTreeManager treeManager;
+
+    public string NodeId => nodeData != null ? nodeData.Id : string.Empty;
+
+    public event Action<string> OnNodeClicked;
 
     private void OnDestroy()
     {
@@ -25,12 +29,10 @@ public class UpgradeNodeUI : MonoBehaviour
             button.onClick.RemoveListener(HandleNodeClicked);
     }
 
-    public void Setup(UpgradeNodeSO nodeData, UpgradeTreeManager treeManager)
+    public void Setup(UpgradeNodeSO nodeData, NodeState initialState, int initialLevel)
     {
         this.nodeData = nodeData;
-        this.treeManager = treeManager;
-
-        if (this.nodeData == null || this.treeManager == null) return;
+        if (this.nodeData == null) return;
 
         if (titleText != null)
             titleText.text = this.nodeData.Title;
@@ -41,7 +43,7 @@ public class UpgradeNodeUI : MonoBehaviour
             button.onClick.AddListener(HandleNodeClicked);
         }
 
-        Refresh(this.treeManager.GetNodeState(this.nodeData.Id), this.treeManager.GetNodeLevel(this.nodeData.Id));
+        Refresh(initialState, initialLevel);
     }
 
     public void Refresh(NodeState state, int currentLevel)
@@ -78,7 +80,7 @@ public class UpgradeNodeUI : MonoBehaviour
 
     private void HandleNodeClicked()
     {
-        if (treeManager != null && nodeData != null)
-            treeManager.TryUpgradeNode(nodeData.Id);
+        if (nodeData != null)
+            OnNodeClicked?.Invoke(nodeData.Id);
     }
 }

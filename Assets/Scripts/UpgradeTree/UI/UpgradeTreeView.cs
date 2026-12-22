@@ -49,6 +49,11 @@ public class UpgradeTreeView : MonoBehaviour
         GenerateVisualTree();
     }
 
+    private void OnDestroy()
+    {
+        UnsubscribeAllNodes();
+    }
+
     public void GenerateVisualTree()
     {
         if (treeManager == null || treeManager.TreeConfig == null) return;
@@ -60,7 +65,7 @@ public class UpgradeTreeView : MonoBehaviour
 
         foreach (var node in allNodes)
         {
-            if (node == null) continue;
+            if (node == null || spawnedNodes.ContainsKey(node.Id)) continue;
 
             var nodeUI = Instantiate(nodePrefab, nodesContainer);
             nodeUI.name = $"NodeUI_{node.Id}";
@@ -68,7 +73,8 @@ public class UpgradeTreeView : MonoBehaviour
             if (nodeUI.transform is RectTransform rt)
                 rt.anchoredPosition = node.Coordinates.ToCartesian();
 
-            nodeUI.Setup(node, treeManager);
+            nodeUI.Setup(node, treeManager.GetNodeState(node.Id), treeManager.GetNodeLevel(node.Id));
+            nodeUI.OnNodeClicked += HandleNodeClicked;
             spawnedNodes[node.Id] = nodeUI;
         }
 
@@ -93,6 +99,12 @@ public class UpgradeTreeView : MonoBehaviour
         }
 
         RefreshLines();
+    }
+
+    private void HandleNodeClicked(string nodeId)
+    {
+        if (treeManager != null)
+            treeManager.TryUpgradeNode(nodeId);
     }
 
     private Image CreateLine(Vector2 startPos, Vector2 endPos, string lineName)
@@ -147,8 +159,19 @@ public class UpgradeTreeView : MonoBehaviour
         }
     }
 
+    private void UnsubscribeAllNodes()
+    {
+        foreach (var pair in spawnedNodes)
+        {
+            if (pair.Value != null)
+                pair.Value.OnNodeClicked -= HandleNodeClicked;
+        }
+    }
+
     private void ClearContainers()
     {
+        UnsubscribeAllNodes();
+
         if (nodesContainer != null)
         {
             foreach (Transform child in nodesContainer)
