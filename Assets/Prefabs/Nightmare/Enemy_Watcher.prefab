@@ -212,7 +212,7 @@ MonoBehaviour:
   closeAwarenessRadius: 1.9
   dimmedLanternVisionMultiplier: 0.45
   flaredLanternVisionMultiplier: 1.45
-  hearingSensitivity: 1.15
+  hearingSensitivity: 0.7
   patrolSpeed: 1.7
   investigateSpeed: 2.3
   chaseSpeed: 3.4
