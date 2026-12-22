@@ -32215,7 +32215,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 879657705
   m_SortingLayer: 1
-  m_SortingOrder: 1
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2246650992860625620, guid: ebfea7ba0dc712a4c8f11b9a57fc536b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -81121,11 +81121,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 416baa7ddf881de4b8e1bcdd1d330851, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardView
+  boardManager: {fileID: 2002543589}
+  beamRenderer: {fileID: 37839956}
   cellPrefab: {fileID: 1430214744280736594, guid: 9f6eb44430d43294992ea73fd33b6533, type: 3}
   cellsContainer: {fileID: 539515146}
   outerRingView: {fileID: 2102731670}
   wallPrefab: {fileID: 3931024091533233303, guid: 54f5fd3d7a7dac24897aa1c3425f396f, type: 3}
   wallsContainer: {fileID: 1824758576}
+  modulePrefab: {fileID: 8450677912446829296, guid: 079538d7c91a0a540a1f23fdfd0da4cf, type: 3}
+  modulesContainer: {fileID: 1121030658}
+  modulesOpticsContainer: {fileID: 1110597407}
 --- !u!114 &2002543588
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -81139,6 +81144,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OpticalBoardController
   boardManager: {fileID: 2002543589}
+  boardView: {fileID: 2002543587}
   dragLayer: {fileID: 1917797386}
   rotateClockwiseAction: {fileID: 4319032903817894107, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   rotateCounterClockwiseAction: {fileID: -7008780054642370183, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
@@ -81155,12 +81161,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OpticalBoardManager
   boardConfig: {fileID: 11400000, guid: 1483927282758ce4f951309be291d966, type: 2}
-  boardView: {fileID: 2002543587}
-  beamRenderer: {fileID: 37839956}
   inventory: {fileID: 558319172}
-  modulesContainer: {fileID: 1121030658}
-  modulesOpticsContainer: {fileID: 1110597407}
-  modulePrefab: {fileID: 8450677912446829296, guid: 079538d7c91a0a540a1f23fdfd0da4cf, type: 3}
 --- !u!1 &2006407051
 GameObject:
   m_ObjectHideFlags: 0
