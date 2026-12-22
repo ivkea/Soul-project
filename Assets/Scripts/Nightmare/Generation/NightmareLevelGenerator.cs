@@ -154,9 +154,9 @@ public class NightmareLevelGenerator : MonoBehaviour
         var roomRoots = room.GetComponentsInChildren<NightmareRoot>(true);
         for (var i = 0; i < roomRoots.Length; i++)
         {
-            var root = roomRoots[i];
-            if (root != null && !spawnedRoots.Contains(root))
-                spawnedRoots.Add(root);
+            var nightmareRoot = roomRoots[i];
+            if (nightmareRoot != null && !spawnedRoots.Contains(nightmareRoot))
+                spawnedRoots.Add(nightmareRoot);
         }
     }
 
@@ -241,8 +241,8 @@ public class NightmareLevelGenerator : MonoBehaviour
         var pickup = Instantiate(prefab, point.transform.position, Quaternion.identity, room.transform);
         pickup.name = $"AmberPickup_{point.name}";
 
-        if (point.CustomAmberAmount > 0)
-            pickup.ConfigureAmount(point.CustomAmberAmount);
+        if (point.CustomItemData != null || point.CustomAmberAmount > 0)
+            pickup.ConfigureItem(point.CustomItemData, point.CustomAmberAmount);
 
         spawnedAmberPickups.Add(pickup);
         return true;

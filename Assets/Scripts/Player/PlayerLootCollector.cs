@@ -3,7 +3,7 @@
 public class PlayerLootCollector : MonoBehaviour
 {
     [Header("Ссылки")]
-    [SerializeField] private RunInventory runInventory;
+    [SerializeField] private InventoryContainer backpackContainer;
     [SerializeField] private UpgradeTreeManager treeManager;
 
     [Header("Параметры магнита и подбора")]
@@ -23,7 +23,7 @@ public class PlayerLootCollector : MonoBehaviour
 
     private void Reset()
     {
-        runInventory = GetComponent<RunInventory>();
+        backpackContainer = GetComponent<InventoryContainer>();
     }
 
     private void Awake()
@@ -63,7 +63,7 @@ public class PlayerLootCollector : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (runInventory == null || runInventory.IsFull) return;
+        if (backpackContainer == null) return;
 
         var playerPos = (Vector2)transform.position;
         var hitCount = Physics2D.OverlapCircle(playerPos, totalMagnetRadius, overlapFilter, overlapBuffer);
@@ -76,24 +76,28 @@ public class PlayerLootCollector : MonoBehaviour
         {
             var col = overlapBuffer[i];
             if (col == null) continue;
-            if (!col.TryGetComponent(out AmberPickup pickup) || !pickup.HasAmber) continue;
+            if (!col.TryGetComponent(out AmberPickup pickup) || !pickup.HasLoot) continue;
+            if (!backpackContainer.CanAutoAddAny(pickup.ItemData)) continue;
 
             var nextPos = pickup.MoveTowards(playerPos, step);
             if ((playerPos - nextPos).sqrMagnitude <= collectDistSqr)
-            {
                 CollectPickup(pickup);
-                if (runInventory.IsFull) break;
-            }
         }
     }
 
     private void CollectPickup(AmberPickup pickup)
     {
-        if (!runInventory.TryAddAmber(pickup.RemainingAmber, out var addedAmount) || addedAmount <= 0)
+        var requested = pickup.RemainingCount;
+        if (requested <= 0 || pickup.ItemData == null) return;
+
+        if (!backpackContainer.TryAutoAdd(pickup.ItemData, requested, out var remaining))
             return;
 
-        pickup.TryTake(addedAmount, out _);
-        Debug.Log($"[Добыча] +{addedAmount} янтаря ({runInventory.CurrentAmber}/{runInventory.MaxCapacity})", this);
+        var addedCount = requested - remaining;
+        if (addedCount <= 0) return;
+
+        pickup.TryTake(addedCount, out _);
+        Debug.Log($"[Добыча] +{addedCount} x {pickup.ItemData.DisplayName}", this);
     }
 
     private void RefreshMagnetRadius()

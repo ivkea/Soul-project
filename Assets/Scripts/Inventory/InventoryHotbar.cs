@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,6 +16,8 @@ public class InventoryHotbar : MonoBehaviour
     private ItemSO[] slots;
     private Action<InputAction.CallbackContext>[] actionHandlers;
     private bool isInitialized;
+
+    private readonly List<Func<ItemSO, bool>> useValidators = new();
 
     public int SlotCount
     {
@@ -94,6 +97,18 @@ public class InventoryHotbar : MonoBehaviour
         return true;
     }
 
+    public void RegisterUseValidator(Func<ItemSO, bool> validator)
+    {
+        if (validator != null && !useValidators.Contains(validator))
+            useValidators.Add(validator);
+    }
+
+    public void UnregisterUseValidator(Func<ItemSO, bool> validator)
+    {
+        if (validator != null)
+            useValidators.Remove(validator);
+    }
+
     public void ClearSlot(int slotIndex)
     {
         EnsureInitialized();
@@ -111,6 +126,12 @@ public class InventoryHotbar : MonoBehaviour
 
         var item = slots[slotIndex];
         if (item == null || backpackContainer == null) return false;
+
+        for (var i = 0; i < useValidators.Count; i++)
+        {
+            if (!useValidators[i].Invoke(item))
+                return false;
+        }
 
         if (!backpackContainer.TryConsumeOne(item))
             return false;

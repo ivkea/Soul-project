@@ -17,6 +17,14 @@ public class ItemSO : ScriptableObject
     [SerializeField] private bool canRotate = true;
     [SerializeField] private bool canAssignToHotbar = false;
 
+    [Header("Геймплейные параметры (опционально)")]
+    [Min(0)]
+    [Tooltip("Сколько единиц Сонного Янтаря даёт 1 шт. этого предмета при выходе из Кошмара (для категории Amber).")]
+    [SerializeField] private int amberValue = 0;
+    [Min(0f)]
+    [Tooltip("Сколько масла восстанавливает 1 шт. этого предмета при использовании с хотбара.")]
+    [SerializeField] private float oilRestoreAmount = 0f;
+
     [Header("Форма в сетке")]
     [Range(1, 6)]
     [SerializeField] private int shapeWidth = 1;
@@ -34,6 +42,8 @@ public class ItemSO : ScriptableObject
     public bool CanAssignToHotbar => canAssignToHotbar;
     public int ShapeWidth => Mathf.Clamp(shapeWidth, 1, 6);
     public int ShapeHeight => Mathf.Clamp(shapeHeight, 1, 6);
+    public int AmberValue => Mathf.Max(0, amberValue);
+    public float OilRestoreAmount => Mathf.Max(0f, oilRestoreAmount);
 
     public bool IsShapeCellOccupied(int x, int y)
     {
@@ -54,6 +64,8 @@ public class ItemSO : ScriptableObject
         shapeWidth = Mathf.Clamp(shapeWidth, 1, 6);
         shapeHeight = Mathf.Clamp(shapeHeight, 1, 6);
         maxStack = Mathf.Max(1, maxStack);
+        amberValue = Mathf.Max(0, amberValue);
+        oilRestoreAmount = Mathf.Max(0f, oilRestoreAmount);
 
         var expectedLength = shapeWidth * shapeHeight;
         if (shapeMask == null || shapeMask.Length != expectedLength)

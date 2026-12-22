@@ -144,7 +144,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AmberPickup
   pickupCollider: {fileID: 905113880597498266}
   rb: {fileID: 6462852173498261121}
-  amberAmount: 5
+  itemData: {fileID: 11400000, guid: 0fd9c95a119d84f48a18411be662298a, type: 2}
+  itemCount: 5
 --- !u!50 &6462852173498261121
 Rigidbody2D:
   serializedVersion: 5

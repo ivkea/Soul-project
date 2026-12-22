@@ -16,6 +16,10 @@ public class PlayerOilSystem : MonoBehaviour
     public float CurrentOil => currentOil;
     public float NormalizedOil => maxOil > 0f ? currentOil / maxOil : 0f;
 
+    public bool IsDraining => isDraining;
+    public bool CanRestoreOil => !isDepleted && currentOil < maxOil - 0.01f;
+
+    public event Action<float> OnOilRestored;
     public event Action<float, float> OnOilChanged;
     public event Action<float> OnDamageTaken;
     public event Action OnOilDepleted;
@@ -60,6 +64,21 @@ public class PlayerOilSystem : MonoBehaviour
 
         if (depletedNow)
             OnOilDepleted?.Invoke();
+    }
+
+    public bool TryRestoreOil(float amount)
+    {
+        if (amount <= 0f || !CanRestoreOil) return false;
+
+        var before = currentOil;
+        ApplyOilDelta(amount, out _);
+
+        var restored = currentOil - before;
+        if (restored <= 0f) return false;
+
+        OnOilRestored?.Invoke(restored);
+        Debug.Log($"[Масло] Пополнено +{restored:F1} ({currentOil:F1}/{maxOil})", this);
+        return true;
     }
 
     public void ConsumeOil(float amount)

@@ -430,6 +430,84 @@ public class InventoryGrid
         return false;
     }
 
+    public bool CanAutoAddAny(ItemSO itemData)
+    {
+        if (!IsUnlocked || itemData == null || !layout.IsCategoryAllowed(itemData.Category))
+            return false;
+
+        var effectiveMaxStack = GetEffectiveMaxStack(itemData);
+        if (effectiveMaxStack > 1)
+        {
+            for (var i = 0; i < items.Count; i++)
+            {
+                var existing = items[i];
+                if (existing.ItemData == itemData && existing.StackCount < effectiveMaxStack)
+                    return true;
+            }
+        }
+
+        return TryFindFreeSpot(itemData, allowRotation: true, out _, out _);
+    }
+
+    public int GetOccupiedCellCount()
+    {
+        if (!IsUnlocked || cells == null) return 0;
+
+        var occupied = 0;
+        for (var y = 0; y < Height; y++)
+        {
+            for (var x = 0; x < Width; x++)
+            {
+                if (activeMask[x, y] && cells[x, y] != null)
+                    occupied++;
+            }
+        }
+
+        return occupied;
+    }
+
+    public int GetTotalAmberValue()
+    {
+        if (!IsUnlocked) return 0;
+
+        var total = 0;
+        for (var i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            if (item == null || item.ItemData == null || item.ItemData.Category != ItemCategory.Amber)
+                continue;
+
+            total += item.StackCount * item.ItemData.AmberValue;
+        }
+
+        return total;
+    }
+
+    public int ExtractAllAmber()
+    {
+        if (!IsUnlocked || items.Count == 0) return 0;
+
+        var total = 0;
+        var removedAny = false;
+
+        for (var i = items.Count - 1; i >= 0; i--)
+        {
+            var item = items[i];
+            if (item == null || item.ItemData == null || item.ItemData.Category != ItemCategory.Amber)
+                continue;
+
+            total += item.StackCount * item.ItemData.AmberValue;
+            ClearItemCells(item);
+            items.RemoveAt(i);
+            removedAny = true;
+        }
+
+        if (removedAny)
+            OnGridChanged?.Invoke(this);
+
+        return total;
+    }
+
     private bool TryPlaceInternal(InventoryItemInstance item, Vector2Int origin, int rotationSteps)
     {
         var check = CheckPlacement(item.ItemData, origin, rotationSteps, ignoredItem: item, incomingStackCount: item.StackCount);

@@ -7,7 +7,7 @@ public class GameHudView : MonoBehaviour
     [Header("Источники данных")]
     [SerializeField] private NightmareLoopManager loopManager;
     [SerializeField] private PlayerOilSystem playerOil;
-    [SerializeField] private RunInventory runInventory;
+    [SerializeField] private InventoryContainer playerBackpack;
     [SerializeField] private CurrencyManager currencyManager;
 
     [Header("Элементы HUD")]
@@ -30,16 +30,19 @@ public class GameHudView : MonoBehaviour
         if (playerOil != null)
             playerOil.OnOilChanged += UpdateOilUI;
 
-        if (runInventory != null)
-            runInventory.OnInventoryChanged += UpdateBagUI;
+        if (playerBackpack != null)
+        {
+            playerBackpack.OnContainerChanged += HandleBackpackChanged;
+            playerBackpack.OnLayoutRebuilt += HandleBackpackChanged;
+        }
 
         if (currencyManager != null)
             currencyManager.OnBalanceChanged += HandleBalanceChanged;
 
         if (loopManager != null)
         {
-            loopManager.OnRootCleared += HandleRootCleared;
             loopManager.OnNightmareStateChanged += HandleNightmareStateChanged;
+            loopManager.OnRootCleared += HandleRootCleared;
             loopManager.OnRunFinished += HandleRunFinished;
         }
 
@@ -51,16 +54,19 @@ public class GameHudView : MonoBehaviour
         if (playerOil != null)
             playerOil.OnOilChanged -= UpdateOilUI;
 
-        if (runInventory != null)
-            runInventory.OnInventoryChanged -= UpdateBagUI;
+        if (playerBackpack != null)
+        {
+            playerBackpack.OnContainerChanged -= HandleBackpackChanged;
+            playerBackpack.OnLayoutRebuilt -= HandleBackpackChanged;
+        }
 
         if (currencyManager != null)
             currencyManager.OnBalanceChanged -= HandleBalanceChanged;
 
         if (loopManager != null)
         {
-            loopManager.OnRootCleared -= HandleRootCleared;
             loopManager.OnNightmareStateChanged -= HandleNightmareStateChanged;
+            loopManager.OnRootCleared -= HandleRootCleared;
             loopManager.OnRunFinished -= HandleRunFinished;
         }
     }
@@ -70,8 +76,7 @@ public class GameHudView : MonoBehaviour
         if (playerOil != null)
             UpdateOilUI(playerOil.CurrentOil, playerOil.MaxOil);
 
-        if (runInventory != null)
-            UpdateBagUI(runInventory.CurrentAmber, runInventory.MaxCapacity);
+        UpdateBagUI();
 
         if (currencyManager != null)
         {
@@ -86,6 +91,8 @@ public class GameHudView : MonoBehaviour
         }
     }
 
+    private void HandleBackpackChanged(InventoryContainer _) => UpdateBagUI();
+
     private void HandleBalanceChanged(CurrencyType type, int balance)
     {
         if (type == CurrencyType.SleepAmber)
@@ -99,19 +106,19 @@ public class GameHudView : MonoBehaviour
         UpdateNightmareVisibility(isInNightmare);
 
         if (isInNightmare)
-            UpdateStatusUI(runStartedMessage);
+            UpdateStatusUI(loopManager != null && loopManager.IsRootCleared ? rootClearedMessage : runStartedMessage);
         else if (loopManager != null && !loopManager.HasLastRunResult)
             UpdateStatusUI(lobbyIdleMessage);
-    }
-
-    private void HandleRunFinished(RunResultData result)
-    {
-        UpdateStatusUI(FormatRunResult(result));
     }
 
     private void HandleRootCleared()
     {
         UpdateStatusUI(rootClearedMessage);
+    }
+
+    private void HandleRunFinished(RunResultData result)
+    {
+        UpdateStatusUI(FormatRunResult(result));
     }
 
     private void RefreshStatusFromLoopState()
@@ -145,10 +152,14 @@ public class GameHudView : MonoBehaviour
             oilSlider.value = max > 0f ? current / max : 0f;
     }
 
-    private void UpdateBagUI(int current, int max)
+    private void UpdateBagUI()
     {
-        if (bagAmberText != null)
-            bagAmberText.text = $"Сумка: {current}/{max}";
+        if (bagAmberText == null || playerBackpack == null) return;
+
+        var carriedAmber = playerBackpack.GetTotalAmberValue();
+        var usedCells = playerBackpack.GetTotalOccupiedCells();
+        var totalCells = playerBackpack.GetTotalUnlockedCells();
+        bagAmberText.text = $"Сумка: {carriedAmber} янт. ({usedCells}/{totalCells} кл.)";
     }
 
     private void UpdateBankUI(int balance)

@@ -7,7 +7,8 @@ public class NightmareLoopManager : MonoBehaviour
     [Header("Системы проекта")]
     [SerializeField] private PlayerMovementController playerController;
     [SerializeField] private PlayerOilSystem playerOil;
-    [SerializeField] private RunInventory runInventory;
+    [SerializeField] private InventoryContainer playerBackpack;
+    [SerializeField] private InventoryDragController dragController;
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private UpgradeTreeManager treeManager;
     [SerializeField] private CameraManager cameraManager;
@@ -98,9 +99,6 @@ public class NightmareLoopManager : MonoBehaviour
         IsRootCleared = false;
         BurnedRootsCount = 0;
 
-        if (runInventory != null)
-            runInventory.ClearAndExtractAll();
-
         if (playerOil != null)
         {
             playerOil.RefillFull();
@@ -127,7 +125,9 @@ public class NightmareLoopManager : MonoBehaviour
     {
         if (!IsInNightmare) return;
 
-        var carried = runInventory != null ? runInventory.ClearAndExtractAll() : 0;
+        CancelActiveInventoryDrag();
+
+        var carried = playerBackpack != null ? playerBackpack.ExtractAllAmber() : 0;
         var finalReward = ApplyResourceMultiplier(carried);
 
         if (currencyManager != null)
@@ -146,7 +146,9 @@ public class NightmareLoopManager : MonoBehaviour
     {
         if (!IsInNightmare) return;
 
-        var carried = runInventory != null ? runInventory.ClearAndExtractAll() : 0;
+        CancelActiveInventoryDrag();
+
+        var carried = playerBackpack != null ? playerBackpack.ExtractAllAmber() : 0;
         var kept = Mathf.RoundToInt(carried * emergencyKeepRatio);
         var lost = carried - kept;
         var finalReward = ApplyResourceMultiplier(kept);
@@ -195,7 +197,11 @@ public class NightmareLoopManager : MonoBehaviour
     {
         if (!IsInNightmare) return;
 
-        var lost = runInventory != null ? runInventory.ClearAndExtractAll() : 0;
+        CancelActiveInventoryDrag();
+
+        var lost = playerBackpack != null ? playerBackpack.GetTotalAmberValue(unprotectedOnly: true) : 0;
+        if (playerBackpack != null)
+            playerBackpack.ClearUnprotectedGrids();
 
         CompleteRun(new RunResultData
         {
@@ -353,6 +359,12 @@ public class NightmareLoopManager : MonoBehaviour
             if (activeRoots[i] != null)
                 activeRoots[i].OnRootBurned -= HandleRootBurned;
         }
+    }
+
+    private void CancelActiveInventoryDrag()
+    {
+        if (dragController != null)
+            dragController.CancelActiveDrag();
     }
 
     private int ApplyResourceMultiplier(int baseAmount)

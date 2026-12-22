@@ -199,6 +199,66 @@ public class InventoryContainer : MonoBehaviour
         return total;
     }
 
+    public bool CanAutoAddAny(ItemSO itemData)
+    {
+        EnsureInitialized();
+        if (itemData == null) return false;
+
+        for (var i = 0; i < priorityOrder.Count; i++)
+        {
+            var grid = priorityOrder[i];
+            if (grid.IsUnlocked && grid.CanAutoAddAny(itemData))
+                return true;
+        }
+
+        return false;
+    }
+
+    public int GetTotalOccupiedCells()
+    {
+        EnsureInitialized();
+
+        var total = 0;
+        for (var i = 0; i < grids.Count; i++)
+        {
+            if (grids[i].IsUnlocked)
+                total += grids[i].GetOccupiedCellCount();
+        }
+
+        return total;
+    }
+
+    public int GetTotalAmberValue(bool unprotectedOnly = false)
+    {
+        EnsureInitialized();
+
+        var total = 0;
+        for (var i = 0; i < grids.Count; i++)
+        {
+            var grid = grids[i];
+            if (!grid.IsUnlocked) continue;
+            if (unprotectedOnly && grid.IsProtectedOnDeath) continue;
+
+            total += grid.GetTotalAmberValue();
+        }
+
+        return total;
+    }
+
+    public int ExtractAllAmber()
+    {
+        EnsureInitialized();
+
+        var total = 0;
+        for (var i = 0; i < grids.Count; i++)
+        {
+            if (grids[i].IsUnlocked)
+                total += grids[i].ExtractAllAmber();
+        }
+
+        return total;
+    }
+
     public void ClearUnprotectedGrids()
     {
         EnsureInitialized();
