@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 public class PlayerInteractor : MonoBehaviour
 {
     [Header("Ссылки")]
-    [SerializeField] private PlayerMovementController playerController;
+    [SerializeField] private MovementLockController movementLock;
 
     [Header("Ввод (Input System)")]
     [SerializeField] private InputActionReference interactAction;
@@ -14,14 +14,9 @@ public class PlayerInteractor : MonoBehaviour
     private readonly List<IInteractable> nearbyInteractables = new();
 
     public IInteractable CurrentTarget { get; private set; }
-    public bool IsBlocked => playerController != null && playerController.IsMovementLocked;
+    public bool IsBlocked => movementLock != null && movementLock.IsLocked;
 
     public event Action<IInteractable> OnTargetChanged;
-
-    private void Reset()
-    {
-        playerController = GetComponent<PlayerMovementController>();
-    }
 
     private void OnEnable()
     {

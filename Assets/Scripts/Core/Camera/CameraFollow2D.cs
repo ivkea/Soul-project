@@ -5,7 +5,7 @@ public class CameraFollow2D : MonoBehaviour
 {
     [SerializeField] private Camera mainCamera;
     [SerializeField] private Transform target;
-    [SerializeField] private PlayerMovementController playerController;
+    [SerializeField] private MovementLockController movementLock;
     [SerializeField] private float smoothTime = 0.18f;
     [SerializeField] private float mouseLookAhead = 1.2f;
 
@@ -40,7 +40,7 @@ public class CameraFollow2D : MonoBehaviour
         if (mouseLookAhead <= 0f || Mouse.current == null || mainCamera == null)
             return basePos;
 
-        if (playerController != null && playerController.IsMovementLocked)
+        if (movementLock != null && movementLock.IsLocked)
             return basePos;
 
         var mousePos = Mouse.current.position.ReadValue();

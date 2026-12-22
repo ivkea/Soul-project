@@ -6,7 +6,7 @@ public class InventoryHotbar : MonoBehaviour
 {
     [Header("Ссылки")]
     [SerializeField] private InventoryContainer backpackContainer;
-    [SerializeField] private UIWindowManager windowManager;
+    [SerializeField] private MovementLockController movementLock;
     [SerializeField] private InventoryDragController dragController;
 
     [Header("Ввод (опционально — без привязки работают клавиши 1–3)")]
@@ -138,7 +138,7 @@ public class InventoryHotbar : MonoBehaviour
 
     private bool CanUseHotkeys()
     {
-        if (windowManager != null && windowManager.IsMovementLocked)
+        if (movementLock != null && movementLock.IsLocked)
             return false;
 
         if (dragController != null && dragController.IsHoldingItem)

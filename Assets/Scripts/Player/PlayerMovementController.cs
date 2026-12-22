@@ -6,6 +6,7 @@ public class PlayerMovementController : MonoBehaviour
 {
     [Header("Компоненты")]
     [SerializeField] private Rigidbody2D rb;
+    [SerializeField] private MovementLockController movementLock;
     [SerializeField] private UpgradeTreeManager treeManager;
 
     [Header("Настройки скорости")]
@@ -31,7 +32,7 @@ public class PlayerMovementController : MonoBehaviour
     public MovementMode CurrentMode { get; private set; } = MovementMode.Walk;
     public float CurrentSpeed { get; private set; }
     public float CurrentNoiseRadius { get; private set; }
-    public bool IsMovementLocked { get; private set; }
+    public bool IsMovementLocked => movementLock != null && movementLock.IsLocked;
 
     private void Reset()
     {
@@ -45,10 +46,19 @@ public class PlayerMovementController : MonoBehaviour
             rb.gravityScale = 0f;
             rb.freezeRotation = true;
         }
+
+        if (movementLock == null)
+            Debug.LogWarning("[PlayerMovementController] Не назначен MovementLockController — блокировка движения при открытых окнах не будет работать.", this);
     }
 
     private void OnEnable()
     {
+        if (movementLock != null)
+        {
+            movementLock.OnLockStateChanged += HandleLockStateChanged;
+            HandleLockStateChanged(movementLock.IsLocked);
+        }
+
         if (treeManager != null)
         {
             treeManager.OnStatsRecalculated += UpdateStatsFromTree;
@@ -58,10 +68,11 @@ public class PlayerMovementController : MonoBehaviour
 
     private void OnDisable()
     {
+        if (movementLock != null)
+            movementLock.OnLockStateChanged -= HandleLockStateChanged;
+
         if (treeManager != null)
-        {
             treeManager.OnStatsRecalculated -= UpdateStatsFromTree;
-        }
     }
 
     private void OnMove(InputValue value)
@@ -121,10 +132,12 @@ public class PlayerMovementController : MonoBehaviour
         transform.position = targetPosition;
     }
 
-    public void SetMovementLocked(bool isLocked)
+    private void HandleLockStateChanged(bool isLocked)
     {
-        IsMovementLocked = isLocked;
-        if (isLocked && rb != null)
+        if (!isLocked) return;
+
+        CurrentNoiseRadius = 0f;
+        if (rb != null)
             rb.linearVelocity = Vector2.zero;
     }
 

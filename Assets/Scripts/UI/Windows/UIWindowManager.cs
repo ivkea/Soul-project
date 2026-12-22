@@ -28,7 +28,7 @@ public class UIWindowManager : MonoBehaviour
     }
 
     [Header("Системы")]
-    [SerializeField] private PlayerMovementController playerController;
+    [SerializeField] private MovementLockController movementLock;
     [SerializeField] private GameObject hudRoot;
 
     [Header("Общий ввод (Input System)")]
@@ -41,7 +41,6 @@ public class UIWindowManager : MonoBehaviour
     private readonly Dictionary<WindowId, UIWindow> windowsById = new();
     private readonly List<UIWindow> openOrder = new();
     private readonly List<ICancelHandler> cancelHandlers = new();
-    public bool IsMovementLocked { get; private set; }
 
     private void Awake()
     {
@@ -52,11 +51,15 @@ public class UIWindowManager : MonoBehaviour
     private void OnEnable()
     {
         SubscribeInput();
+        RefreshGlobalStates();
     }
 
     private void OnDisable()
     {
         UnsubscribeInput();
+
+        if (movementLock != null)
+            movementLock.RemoveLock(this);
     }
 
     private void OnDestroy()
@@ -166,6 +169,7 @@ public class UIWindowManager : MonoBehaviour
         if (handler != null)
             cancelHandlers.Remove(handler);
     }
+
     private void InitializeBindings()
     {
         bindings.Clear();
@@ -291,10 +295,8 @@ public class UIWindowManager : MonoBehaviour
                 shouldHideHud = true;
         }
 
-        IsMovementLocked = shouldLockMovement;
-
-        if (playerController != null)
-            playerController.SetMovementLocked(shouldLockMovement);
+        if (movementLock != null)
+            movementLock.SetLock(this, shouldLockMovement);
 
         if (hudRoot != null)
             hudRoot.SetActive(!shouldHideHud);
