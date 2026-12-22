@@ -205,9 +205,6 @@ public class NightmareLoopManager : MonoBehaviour
 
         if (playerController == null) return;
 
-        for (var i = 0; i < pickups.Count; i++)
-            pickups[i].Initialize(playerController.transform, runInventory, treeManager);
-
         for (var i = 0; i < monsters.Count; i++)
             monsters[i].Initialize(playerController.transform, playerOil);
     }

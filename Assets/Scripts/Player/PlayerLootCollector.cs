@@ -1,0 +1,123 @@
+﻿using UnityEngine;
+
+public class PlayerLootCollector : MonoBehaviour
+{
+    [Header("Ссылки")]
+    [SerializeField] private RunInventory runInventory;
+    [SerializeField] private UpgradeTreeManager treeManager;
+
+    [Header("Параметры магнита и подбора")]
+    [Min(0.1f)]
+    [SerializeField] private float baseMagnetRadius = 2.6f;
+    [Min(0.5f)]
+    [SerializeField] private float magnetSpeed = 9f;
+    [Min(0.05f)]
+    [SerializeField] private float collectDistance = 0.45f;
+    [SerializeField] private LayerMask lootLayerMask = ~0;
+
+    private readonly Collider2D[] overlapBuffer = new Collider2D[32];
+    private ContactFilter2D overlapFilter;
+    private float totalMagnetRadius;
+
+    public float TotalMagnetRadius => totalMagnetRadius;
+
+    private void Reset()
+    {
+        runInventory = GetComponent<RunInventory>();
+    }
+
+    private void Awake()
+    {
+        RebuildFilter();
+        RefreshMagnetRadius();
+    }
+
+    private void OnEnable()
+    {
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated += RefreshMagnetRadius;
+
+        RefreshMagnetRadius();
+    }
+
+    private void OnDisable()
+    {
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated -= RefreshMagnetRadius;
+    }
+
+    private void OnValidate()
+    {
+        baseMagnetRadius = Mathf.Max(0.1f, baseMagnetRadius);
+        magnetSpeed = Mathf.Max(0.5f, magnetSpeed);
+        collectDistance = Mathf.Clamp(collectDistance, 0.05f, baseMagnetRadius);
+        RebuildFilter();
+    }
+
+    private void Update()
+    {
+        if (runInventory == null || runInventory.IsFull) return;
+
+        var playerPos = (Vector2)transform.position;
+        var hitCount = Physics2D.OverlapCircle(playerPos, totalMagnetRadius, overlapFilter, overlapBuffer);
+        if (hitCount <= 0) return;
+
+        var collectDistSqr = collectDistance * collectDistance;
+
+        for (var i = 0; i < hitCount; i++)
+        {
+            var col = overlapBuffer[i];
+            if (col == null) continue;
+            if (!col.TryGetComponent(out AmberPickup pickup) || !pickup.HasAmber) continue;
+
+            var pickupPos = (Vector2)pickup.transform.position;
+            var nextPos = Vector2.MoveTowards(pickupPos, playerPos, magnetSpeed * Time.deltaTime);
+            pickup.transform.position = new Vector3(nextPos.x, nextPos.y, pickup.transform.position.z);
+
+            if ((playerPos - nextPos).sqrMagnitude <= collectDistSqr)
+            {
+                CollectPickup(pickup);
+                if (runInventory.IsFull) break;
+            }
+        }
+    }
+
+    private void CollectPickup(AmberPickup pickup)
+    {
+        if (!runInventory.TryAddAmber(pickup.RemainingAmber, out var addedAmount) || addedAmount <= 0)
+            return;
+
+        pickup.TryTake(addedAmount, out _);
+        Debug.Log($"[Добыча] +{addedAmount} янтаря ({runInventory.CurrentAmber}/{runInventory.MaxCapacity})");
+    }
+
+    private void RefreshMagnetRadius()
+    {
+        var bonusRadius = treeManager != null
+            ? treeManager.GetTotalStatBonus(StatType.CollectRadius)
+            : 0f;
+
+        totalMagnetRadius = Mathf.Max(collectDistance, baseMagnetRadius + bonusRadius);
+    }
+
+    private void RebuildFilter()
+    {
+        overlapFilter = new ContactFilter2D
+        {
+            useTriggers = true,
+            useLayerMask = true,
+            layerMask = lootLayerMask
+        };
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        var radius = Application.isPlaying ? totalMagnetRadius : baseMagnetRadius;
+
+        Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.6f);
+        Gizmos.DrawWireSphere(transform.position, radius);
+
+        Gizmos.color = new Color(0.25f, 0.9f, 0.45f, 0.8f);
+        Gizmos.DrawWireSphere(transform.position, collectDistance);
+    }
+}
