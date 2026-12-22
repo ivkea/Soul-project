@@ -15,6 +15,18 @@ public class NightmareLevelGenerator : MonoBehaviour
         }
     }
 
+    private readonly struct EnemyCandidate
+    {
+        public NightmareRoom Room { get; }
+        public Transform Point { get; }
+
+        public EnemyCandidate(NightmareRoom room, Transform point)
+        {
+            Room = room;
+            Point = point;
+        }
+    }
+
     [Header("Конфигурация генерации")]
     [SerializeField] private NightmareGenerationConfigSO config;
     [Tooltip("Родительский контейнер для комнат. Если пусто — комнаты создаются внутри этого объекта.")]
@@ -25,10 +37,14 @@ public class NightmareLevelGenerator : MonoBehaviour
     private readonly List<AmberPickup> spawnedAmberPickups = new();
     private readonly List<PortalTrigger> spawnedPortals = new();
     private readonly List<NightmareRoot> spawnedRoots = new();
+    private readonly List<NightmareEnemy> spawnedEnemies = new();
     private readonly List<NightmareRoom> matchingPoolBuffer = new(8);
     private readonly List<AmberSpawnPoint> roomSpawnPointsBuffer = new(16);
     private readonly List<AmberCandidate> randomAmberCandidates = new(64);
+    private readonly List<EnemyCandidate> enemyCandidates = new(32);
+    private readonly List<NightmareEnemy> validEnemyPrefabsBuffer = new(8);
     private readonly Dictionary<NightmareRoom, int> randomSpawnsPerRoom = new();
+    private readonly Dictionary<NightmareRoom, int> enemiesPerRoom = new();
 
     public NightmareGenerationConfigSO Config => config;
     public Transform RoomsRoot => roomsContainer != null ? roomsContainer : transform;
@@ -39,6 +55,7 @@ public class NightmareLevelGenerator : MonoBehaviour
     public IReadOnlyList<AmberPickup> SpawnedAmberPickups => spawnedAmberPickups;
     public IReadOnlyList<PortalTrigger> SpawnedPortals => spawnedPortals;
     public IReadOnlyList<NightmareRoot> SpawnedRoots => spawnedRoots;
+    public IReadOnlyList<NightmareEnemy> SpawnedEnemies => spawnedEnemies;
     public bool HasGeneratedLevel => spawnedRooms.Count > 0;
 
     public Vector3 PlayerSpawnPosition =>
@@ -85,6 +102,7 @@ public class NightmareLevelGenerator : MonoBehaviour
 
             CollectRoomPortals(room);
             CollectRoomRoots(room);
+            CollectRoomEnemies(room);
             spawnedRooms.Add(room);
 
             if (node.Role == RoomRole.Portal)
@@ -96,8 +114,11 @@ public class NightmareLevelGenerator : MonoBehaviour
         var amberRng = new System.Random(CurrentGraph.Seed ^ 0x2F6E2B1);
         SpawnAmberPickups(amberRng, out var manualCount, out var randomCount);
 
+        var enemyRng = new System.Random(CurrentGraph.Seed ^ 0x45D9F3B);
+        SpawnEnemies(enemyRng, out var spawnedEnemyCount);
+
         Debug.Log(
-            $"[Кошмар] Сгенерирован уровень: seed={CurrentGraph.Seed}, комнат={spawnedRooms.Count}, до Корня={CurrentGraph.RootNode?.DistanceFromPortal ?? -1}, янтаря={spawnedAmberPickups.Count} (ручных: {manualCount}, случ.: {randomCount})",
+            $"[Кошмар] Сгенерирован уровень: seed={CurrentGraph.Seed}, комнат={spawnedRooms.Count}, до Корня={CurrentGraph.RootNode?.DistanceFromPortal ?? -1}, янтаря={spawnedAmberPickups.Count} (ручных: {manualCount}, случ.: {randomCount}), врагов={spawnedEnemies.Count} (заспавнено: {spawnedEnemyCount})",
             this);
 
         return spawnedRooms.Count > 0;
@@ -117,6 +138,7 @@ public class NightmareLevelGenerator : MonoBehaviour
         spawnedAmberPickups.Clear();
         spawnedPortals.Clear();
         spawnedRoots.Clear();
+        spawnedEnemies.Clear();
         PortalRoom = null;
         RootRoom = null;
         CurrentGraph = null;
@@ -157,6 +179,86 @@ public class NightmareLevelGenerator : MonoBehaviour
             var nightmareRoot = roomRoots[i];
             if (nightmareRoot != null && !spawnedRoots.Contains(nightmareRoot))
                 spawnedRoots.Add(nightmareRoot);
+        }
+    }
+
+    private void CollectRoomEnemies(NightmareRoom room)
+    {
+        if (room == null) return;
+
+        var roomEnemies = room.GetComponentsInChildren<NightmareEnemy>(true);
+        for (var i = 0; i < roomEnemies.Length; i++)
+        {
+            var enemy = roomEnemies[i];
+            if (enemy != null && !spawnedEnemies.Contains(enemy))
+                spawnedEnemies.Add(enemy);
+        }
+    }
+
+    private void SpawnEnemies(System.Random rng, out int newlySpawned)
+    {
+        newlySpawned = 0;
+        validEnemyPrefabsBuffer.Clear();
+        enemyCandidates.Clear();
+        enemiesPerRoom.Clear();
+
+        var prefabs = config.EnemyPrefabs;
+        if (prefabs == null || prefabs.Count == 0) return;
+
+        for (var i = 0; i < prefabs.Count; i++)
+        {
+            if (prefabs[i] != null)
+                validEnemyPrefabsBuffer.Add(prefabs[i]);
+        }
+
+        if (validEnemyPrefabsBuffer.Count == 0) return;
+
+        for (var i = 0; i < spawnedRooms.Count; i++)
+        {
+            var room = spawnedRooms[i];
+            if (room == null) continue;
+            if (config.SkipEnemiesInPortalRoom && room.RoomRole == RoomRole.Portal) continue;
+            if (config.SkipEnemiesInRootRoom && room.RoomRole == RoomRole.Root) continue;
+
+            var points = room.EnemySpawnPoints;
+            if (points != null && points.Count > 0)
+            {
+                for (var p = 0; p < points.Count; p++)
+                {
+                    if (points[p] != null && points[p].gameObject.activeInHierarchy)
+                        enemyCandidates.Add(new EnemyCandidate(room, points[p]));
+                }
+            }
+            else if (room.RoomRole == RoomRole.Normal)
+            {
+                // Запасная точка в центре комнаты, если EnemySpawnPoints ещё не размечены в префабе
+                enemyCandidates.Add(new EnemyCandidate(room, room.transform));
+            }
+        }
+
+        var targetCount = rng.Next(config.MinEnemySpawns, config.MaxEnemySpawns + 1);
+        var maxPerRoom = config.MaxEnemiesPerRoom;
+
+        while (newlySpawned < targetCount && enemyCandidates.Count > 0)
+        {
+            var pickIndex = rng.Next(enemyCandidates.Count);
+            var candidate = enemyCandidates[pickIndex];
+            enemyCandidates.RemoveAt(pickIndex);
+
+            if (maxPerRoom > 0)
+            {
+                enemiesPerRoom.TryGetValue(candidate.Room, out var roomCount);
+                if (roomCount >= maxPerRoom)
+                    continue;
+
+                enemiesPerRoom[candidate.Room] = roomCount + 1;
+            }
+
+            var prefab = validEnemyPrefabsBuffer[rng.Next(validEnemyPrefabsBuffer.Count)];
+            var enemy = Instantiate(prefab, candidate.Point.position, Quaternion.identity, candidate.Room.transform);
+            enemy.name = $"Enemy_{prefab.name}_{newlySpawned + 1}";
+            spawnedEnemies.Add(enemy);
+            newlySpawned++;
         }
     }
 

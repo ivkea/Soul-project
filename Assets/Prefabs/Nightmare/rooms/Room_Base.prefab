@@ -1934,6 +1934,7 @@ MonoBehaviour:
   spawnMode: 0
   spawnWeight: 1
   customPickupPrefab: {fileID: 0}
+  customItemData: {fileID: 0}
   customAmberAmount: 0
 --- !u!1 &3324665639666815611
 GameObject:
@@ -2277,6 +2278,7 @@ MonoBehaviour:
   spawnMode: 0
   spawnWeight: 1
   customPickupPrefab: {fileID: 0}
+  customItemData: {fileID: 0}
   customAmberAmount: 0
 --- !u!1 &3538543316972675976
 GameObject:
@@ -2731,6 +2733,7 @@ MonoBehaviour:
   spawnMode: 0
   spawnWeight: 1
   customPickupPrefab: {fileID: 0}
+  customItemData: {fileID: 0}
   customAmberAmount: 0
 --- !u!1 &4606153956368770770
 GameObject:
@@ -4339,6 +4342,7 @@ MonoBehaviour:
   spawnMode: 0
   spawnWeight: 1
   customPickupPrefab: {fileID: 0}
+  customItemData: {fileID: 0}
   customAmberAmount: 0
 --- !u!1 &6169165436814981817
 GameObject:
@@ -4611,7 +4615,6 @@ MonoBehaviour:
   - {fileID: 526833025587537513}
   - {fileID: 6824742632846135772}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -4630,7 +4633,8 @@ MonoBehaviour:
   - {fileID: 5348468702625274072}
   - {fileID: 7911405790238892715}
   - {fileID: 270668948614317120}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &6765096259644129318
 GameObject:
   m_ObjectHideFlags: 0

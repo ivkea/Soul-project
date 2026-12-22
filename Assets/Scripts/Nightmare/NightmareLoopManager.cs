@@ -7,6 +7,7 @@ public class NightmareLoopManager : MonoBehaviour
     [Header("Системы проекта")]
     [SerializeField] private PlayerMovementController playerController;
     [SerializeField] private PlayerOilSystem playerOil;
+    [SerializeField] private PlayerLanternController playerLantern;
     [SerializeField] private InventoryContainer playerBackpack;
     [SerializeField] private InventoryDragController dragController;
     [SerializeField] private CurrencyManager currencyManager;
@@ -28,7 +29,8 @@ public class NightmareLoopManager : MonoBehaviour
     [SerializeField] private float rootClearedShakeDuration = 0.3f;
 
     private readonly List<AmberPickup> pickups = new();
-    private readonly List<SimpleChaserMonster> monsters = new();
+    private readonly List<NightmareEnemy> enemies = new();
+    private readonly List<SimpleChaserMonster> legacyMonsters = new();
     private readonly List<PortalTrigger> activePortals = new();
     private readonly List<NightmareRoot> activeRoots = new();
 
@@ -111,10 +113,16 @@ public class NightmareLoopManager : MonoBehaviour
         for (var i = 0; i < activeRoots.Count; i++)
             activeRoots[i].ResetRoot();
 
-        for (var i = 0; i < monsters.Count; i++)
+        for (var i = 0; i < enemies.Count; i++)
         {
-            monsters[i].ResetMonster();
-            monsters[i].SetActiveChase(true);
+            enemies[i].ResetEnemy();
+            enemies[i].SetActiveAI(true);
+        }
+
+        for (var i = 0; i < legacyMonsters.Count; i++)
+        {
+            legacyMonsters[i].ResetMonster();
+            legacyMonsters[i].SetActiveChase(true);
         }
 
         TeleportPlayer(spawnPosition);
@@ -178,7 +186,7 @@ public class NightmareLoopManager : MonoBehaviour
         }
     }
 
-    private void HandleRootBurned(NightmareRoot _)
+    private void HandleRootBurned(NightmareRoot burnedRoot)
     {
         if (!IsInNightmare || IsRootCleared) return;
 
@@ -186,6 +194,10 @@ public class NightmareLoopManager : MonoBehaviour
         if (BurnedRootsCount < activeRoots.Count) return;
 
         IsRootCleared = true;
+
+        var alertPos = burnedRoot != null ? burnedRoot.BurnTargetPosition : (Vector2?)null;
+        for (var i = 0; i < enemies.Count; i++)
+            enemies[i].SetEnraged(true, alertPos);
 
         if (cameraManager != null)
             cameraManager.TriggerShake(rootClearedShakeIntensity, rootClearedShakeDuration);
@@ -240,13 +252,17 @@ public class NightmareLoopManager : MonoBehaviour
             activePortals.Clear();
             activeRoots.Clear();
             pickups.Clear();
-            monsters.Clear();
+            enemies.Clear();
+            legacyMonsters.Clear();
             levelGenerator.ClearLevel();
         }
         else
         {
-            for (var i = 0; i < monsters.Count; i++)
-                monsters[i].ResetMonster();
+            for (var i = 0; i < enemies.Count; i++)
+                enemies[i].ResetEnemy();
+
+            for (var i = 0; i < legacyMonsters.Count; i++)
+                legacyMonsters[i].ResetMonster();
 
             for (var i = 0; i < activeRoots.Count; i++)
                 activeRoots[i].ResetRoot();
@@ -261,7 +277,8 @@ public class NightmareLoopManager : MonoBehaviour
     private void BindGeneratedLevelEntities()
     {
         pickups.Clear();
-        monsters.Clear();
+        enemies.Clear();
+        legacyMonsters.Clear();
         activePortals.Clear();
         activeRoots.Clear();
 
@@ -286,18 +303,27 @@ public class NightmareLoopManager : MonoBehaviour
                 activeRoots.Add(generatedRoots[i]);
         }
 
+        var generatedEnemies = levelGenerator.SpawnedEnemies;
+        for (var i = 0; i < generatedEnemies.Count; i++)
+        {
+            if (generatedEnemies[i] != null)
+                enemies.Add(generatedEnemies[i]);
+        }
+
         if (activePortals.Count == 0)
             Debug.LogWarning("[NightmareLoopManager] В сгенерированном уровне не найдено ни одного PortalTrigger.", this);
 
         SubscribePortals();
         SubscribeRoots();
-        CollectMonstersFromRoot(levelGenerator.RoomsRoot);
+        InitializeEnemies();
+        CollectLegacyMonstersFromRoot(levelGenerator.RoomsRoot);
     }
 
     private void CollectStaticAreaEntities(Transform root)
     {
         pickups.Clear();
-        monsters.Clear();
+        enemies.Clear();
+        legacyMonsters.Clear();
         activePortals.Clear();
         activeRoots.Clear();
 
@@ -306,19 +332,29 @@ public class NightmareLoopManager : MonoBehaviour
         pickups.AddRange(root.GetComponentsInChildren<AmberPickup>(true));
         activePortals.AddRange(root.GetComponentsInChildren<PortalTrigger>(true));
         activeRoots.AddRange(root.GetComponentsInChildren<NightmareRoot>(true));
-        CollectMonstersFromRoot(root);
+        enemies.AddRange(root.GetComponentsInChildren<NightmareEnemy>(true));
+        InitializeEnemies();
+        CollectLegacyMonstersFromRoot(root);
     }
 
-    private void CollectMonstersFromRoot(Transform root)
+    private void InitializeEnemies()
+    {
+        if (playerController == null) return;
+
+        for (var i = 0; i < enemies.Count; i++)
+            enemies[i].Initialize(playerController.transform, playerOil, playerLantern);
+    }
+
+    private void CollectLegacyMonstersFromRoot(Transform root)
     {
         if (root == null) return;
 
-        monsters.AddRange(root.GetComponentsInChildren<SimpleChaserMonster>(true));
+        legacyMonsters.AddRange(root.GetComponentsInChildren<SimpleChaserMonster>(true));
 
         if (playerController == null) return;
 
-        for (var i = 0; i < monsters.Count; i++)
-            monsters[i].Initialize(playerController.transform, playerOil);
+        for (var i = 0; i < legacyMonsters.Count; i++)
+            legacyMonsters[i].Initialize(playerController.transform, playerOil);
     }
 
     private void SubscribePortals()

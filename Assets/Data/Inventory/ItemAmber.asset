@@ -20,6 +20,8 @@ MonoBehaviour:
   maxStack: 2
   canRotate: 1
   canAssignToHotbar: 0
+  amberValue: 1
+  oilRestoreAmount: 0
   shapeWidth: 1
   shapeHeight: 1
   shapeMask: 01

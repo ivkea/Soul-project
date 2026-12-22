@@ -45,6 +45,18 @@ public class NightmareGenerationConfigSO : ScriptableObject
     [Tooltip("Не использовать точки RandomPool в стартовой комнате с порталом (ручные всё равно сработают).")]
     [SerializeField] private bool skipRandomAmberInPortalRoom = true;
 
+    [Header("Спавн Врагов")]
+    [SerializeField] private List<NightmareEnemy> enemyPrefabs = new();
+    [Min(0)]
+    [SerializeField] private int minEnemySpawns = 2;
+    [Min(0)]
+    [SerializeField] private int maxEnemySpawns = 4;
+    [Min(0)]
+    [Tooltip("Лимит врагов в одной комнате (0 = без ограничения).")]
+    [SerializeField] private int maxEnemiesPerRoom = 1;
+    [SerializeField] private bool skipEnemiesInPortalRoom = true;
+    [SerializeField] private bool skipEnemiesInRootRoom = false;
+
     [Header("Сид генерации")]
     [SerializeField] private bool useFixedSeed = false;
     [SerializeField] private int fixedSeed = 12345;
@@ -67,6 +79,13 @@ public class NightmareGenerationConfigSO : ScriptableObject
     public int MaxRandomAmberSpawns => Mathf.Max(MinRandomAmberSpawns, maxRandomAmberSpawns);
     public int MaxRandomAmberPerRoom => Mathf.Max(0, maxRandomAmberPerRoom);
     public bool SkipRandomAmberInPortalRoom => skipRandomAmberInPortalRoom;
+
+    public IReadOnlyList<NightmareEnemy> EnemyPrefabs => enemyPrefabs;
+    public int MinEnemySpawns => Mathf.Max(0, minEnemySpawns);
+    public int MaxEnemySpawns => Mathf.Max(MinEnemySpawns, maxEnemySpawns);
+    public int MaxEnemiesPerRoom => Mathf.Max(0, maxEnemiesPerRoom);
+    public bool SkipEnemiesInPortalRoom => skipEnemiesInPortalRoom;
+    public bool SkipEnemiesInRootRoom => skipEnemiesInRootRoom;
 
     public bool UseFixedSeed => useFixedSeed;
     public int FixedSeed => fixedSeed;
@@ -91,5 +110,8 @@ public class NightmareGenerationConfigSO : ScriptableObject
         minRandomAmberSpawns = Mathf.Max(0, minRandomAmberSpawns);
         maxRandomAmberSpawns = Mathf.Max(minRandomAmberSpawns, maxRandomAmberSpawns);
         maxRandomAmberPerRoom = Mathf.Max(0, maxRandomAmberPerRoom);
+        minEnemySpawns = Mathf.Max(0, minEnemySpawns);
+        maxEnemySpawns = Mathf.Max(minEnemySpawns, maxEnemySpawns);
+        maxEnemiesPerRoom = Mathf.Max(0, maxEnemiesPerRoom);
     }
 }

@@ -18,6 +18,7 @@ MonoBehaviour:
   normalRoomPrefabs:
   - {fileID: 8512021813033023142, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
   - {fileID: 5518080257415206291, guid: 85a354a66a743ec47941409ed036caa9, type: 3}
+  - {fileID: 7341667337307563351, guid: a163443b7c5780b4683f4dfded4433d6, type: 3}
   rootRoomPrefabs:
   - {fileID: 4574989559089189347, guid: 3fa06cd3797347547b23f26d220365fd, type: 3}
   minRoomCount: 11
@@ -32,5 +33,12 @@ MonoBehaviour:
   maxRandomAmberSpawns: 12
   maxRandomAmberPerRoom: 3
   skipRandomAmberInPortalRoom: 1
+  enemyPrefabs:
+  - {fileID: 2184811277596634916, guid: acc497b5e6c74344aad6f5c0e61045ef, type: 3}
+  minEnemySpawns: 2
+  maxEnemySpawns: 4
+  maxEnemiesPerRoom: 1
+  skipEnemiesInPortalRoom: 1
+  skipEnemiesInRootRoom: 0
   useFixedSeed: 0
   fixedSeed: 12345
