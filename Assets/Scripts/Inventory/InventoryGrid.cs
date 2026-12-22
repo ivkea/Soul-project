@@ -186,6 +186,68 @@ public class InventoryGrid
         return addedAmount > 0;
     }
 
+    public bool TryStackIntoExisting(InventoryItemInstance incoming)
+    {
+        if (!IsUnlocked || incoming == null || incoming.ItemData == null || incoming.StackCount <= 0)
+            return false;
+
+        if (!layout.IsCategoryAllowed(incoming.ItemData.Category))
+            return false;
+
+        var maxStack = GetEffectiveMaxStack(incoming.ItemData);
+        if (maxStack <= 1) return false;
+
+        var changed = false;
+
+        for (var i = 0; i < items.Count && incoming.StackCount > 0; i++)
+        {
+            var existing = items[i];
+            if (existing == incoming || existing.ItemData != incoming.ItemData || existing.StackCount >= maxStack)
+                continue;
+
+            var toAdd = Mathf.Min(incoming.StackCount, maxStack - existing.StackCount);
+            existing.SetStackCount(existing.StackCount + toAdd);
+            incoming.SetStackCount(incoming.StackCount - toAdd);
+            changed = true;
+        }
+
+        if (changed)
+            OnGridChanged?.Invoke(this);
+
+        return incoming.StackCount <= 0;
+    }
+
+    public bool TryPlaceOrSplitInstance(InventoryItemInstance item)
+    {
+        if (!IsUnlocked || item == null || item.ItemData == null || item.StackCount <= 0)
+            return false;
+
+        if (!layout.IsCategoryAllowed(item.ItemData.Category))
+            return false;
+
+        var maxAllowed = GetEffectiveMaxStack(item.ItemData);
+
+        while (item.StackCount > maxAllowed)
+        {
+            if (!TryFindFreeSpot(item.ItemData, allowRotation: true, out var splitOrigin, out var splitRot))
+                return false;
+
+            var part = new InventoryItemInstance(item.ItemData, maxAllowed);
+            if (!TryPlace(part, splitOrigin, splitRot))
+                return false;
+
+            item.SetStackCount(item.StackCount - maxAllowed);
+        }
+
+        if (TryFindFreeSpot(item.ItemData, allowRotation: true, out var freeOrigin, out var freeRot)
+            && TryPlace(item, freeOrigin, freeRot))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     public bool TrySwap(
         InventoryItemInstance incoming,
         Vector2Int origin,

@@ -34,6 +34,7 @@ public class InventoryContainer : MonoBehaviour
 
     public event Action<InventoryContainer> OnContainerChanged;
     public event Action<InventoryContainer> OnLayoutRebuilt;
+    public event Action<ItemSO, int> OnItemsOverflowed;
 
     private void Awake()
     {
@@ -94,7 +95,19 @@ public class InventoryContainer : MonoBehaviour
         RebuildPriorityOrder();
 
         for (var i = 0; i < displaced.Count; i++)
-            TryAutoAdd(displaced[i].ItemData, displaced[i].StackCount, out _);
+        {
+            var item = displaced[i];
+            if (item == null || item.ItemData == null) continue;
+
+            TryAutoAdd(item.ItemData, item.StackCount, out var remaining);
+            if (remaining > 0)
+            {
+                Debug.LogWarning(
+                    $"[InventoryContainer] Не удалось разместить вытесненный предмет '{item.ItemData.DisplayName}' x{remaining} после перестройки сетки.",
+                    this);
+                OnItemsOverflowed?.Invoke(item.ItemData, remaining);
+            }
+        }
 
         OnLayoutRebuilt?.Invoke(this);
         OnContainerChanged?.Invoke(this);
@@ -118,6 +131,32 @@ public class InventoryContainer : MonoBehaviour
         }
 
         return anyAdded;
+    }
+
+    public bool TryRestoreInstance(InventoryItemInstance item, InventoryGrid skipGrid = null)
+    {
+        EnsureInitialized();
+        if (item == null || item.ItemData == null || item.StackCount <= 0) return false;
+
+        for (var i = 0; i < priorityOrder.Count; i++)
+        {
+            var grid = priorityOrder[i];
+            if (grid == skipGrid || !grid.IsUnlocked) continue;
+
+            if (grid.TryStackIntoExisting(item))
+                return true;
+        }
+
+        for (var i = 0; i < priorityOrder.Count; i++)
+        {
+            var grid = priorityOrder[i];
+            if (grid == skipGrid || !grid.IsUnlocked) continue;
+
+            if (grid.TryPlaceOrSplitInstance(item))
+                return true;
+        }
+
+        return item.StackCount <= 0;
     }
 
     public int CountItem(ItemSO itemData)
