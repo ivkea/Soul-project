@@ -5532,8 +5532,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b73920b2104c6b843b5507dae9e7f948, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryContainer
-  backpackConfig: {fileID: 0}
-  storageConfig: {fileID: 11400000, guid: 35d230232ee59f44ebe23b448f4d5bba, type: 2}
+  config: {fileID: 11400000, guid: 35d230232ee59f44ebe23b448f4d5bba, type: 2}
   currentBackpackRank: 0
   rightPouchUnlocked: 0
 --- !u!1 &137580918
@@ -9099,7 +9098,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4360114546416247774, guid: 7e7349b0fc3c51d44976b5e6f8d44351, type: 3}
       propertyPath: m_Name
-      value: RightPouch
+      value: RightPouchB
       objectReference: {fileID: 0}
     - target: {fileID: 6791927743255064111, guid: 7e7349b0fc3c51d44976b5e6f8d44351, type: 3}
       propertyPath: m_AnchorMax.y
@@ -28566,10 +28565,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackpackView
   backpackContainer: {fileID: 768632427}
   dragController: {fileID: 1830865767}
-  mainGridView: {fileID: 377251772}
-  leftPouchView: {fileID: 1190434285}
-  rightPouchView: {fileID: 1404070774}
-  sidePouchView: {fileID: 536898939}
+  compartments:
+  - compartmentId: main
+    gridView: {fileID: 377251772}
+  - compartmentId: left_pouch
+    gridView: {fileID: 1190434285}
+  - compartmentId: right_pouch
+    gridView: {fileID: 1404070774}
+  - compartmentId: side_pouch
+    gridView: {fileID: 536898939}
   overrideCellMetrics: 1
   cellSize: 48
   cellSpacing: 3
@@ -30149,7 +30153,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4360114546416247774, guid: 7e7349b0fc3c51d44976b5e6f8d44351, type: 3}
       propertyPath: m_Name
-      value: MainCompartment
+      value: MainCompartmentB
       objectReference: {fileID: 0}
     - target: {fileID: 6791927743255064111, guid: 7e7349b0fc3c51d44976b5e6f8d44351, type: 3}
       propertyPath: m_AnchorMax.y
@@ -32362,8 +32366,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b73920b2104c6b843b5507dae9e7f948, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryContainer
-  backpackConfig: {fileID: 11400000, guid: f27ce5e4ee2aea64488745ee2787c745, type: 2}
-  storageConfig: {fileID: 0}
+  config: {fileID: 11400000, guid: f27ce5e4ee2aea64488745ee2787c745, type: 2}
   currentBackpackRank: 3
   rightPouchUnlocked: 1
 --- !u!114 &768632428
@@ -35266,7 +35269,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4360114546416247774, guid: 7e7349b0fc3c51d44976b5e6f8d44351, type: 3}
       propertyPath: m_Name
-      value: SidePouch
+      value: SidePouchB
       objectReference: {fileID: 0}
     - target: {fileID: 6791927743255064111, guid: 7e7349b0fc3c51d44976b5e6f8d44351, type: 3}
       propertyPath: m_AnchorMax.y
@@ -39526,7 +39529,7 @@ MonoBehaviour:
   promptRoot: {fileID: 1399767621}
   promptRect: {fileID: 1399767622}
   promptText: {fileID: 1853785406}
-  screenOffset: {x: 0, y: 24}
+  canvasOffset: {x: 0, y: 24}
   activeColor: {r: 1, g: 1, b: 1, a: 1}
   lockedColor: {r: 0.8, g: 0.55, b: 0.55, a: 1}
 --- !u!1 &958315154
@@ -56742,7 +56745,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4360114546416247774, guid: 7e7349b0fc3c51d44976b5e6f8d44351, type: 3}
       propertyPath: m_Name
-      value: LeftPouch
+      value: LeftPouchB
       objectReference: {fileID: 0}
     - target: {fileID: 6791927743255064111, guid: 7e7349b0fc3c51d44976b5e6f8d44351, type: 3}
       propertyPath: m_AnchorMax.y
@@ -57952,10 +57955,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackpackView
   backpackContainer: {fileID: 768632427}
   dragController: {fileID: 1830865767}
-  mainGridView: {fileID: 2106962702}
-  leftPouchView: {fileID: 910939582}
-  rightPouchView: {fileID: 304826447}
-  sidePouchView: {fileID: 2073814799}
+  compartments:
+  - compartmentId: main
+    gridView: {fileID: 2106962702}
+  - compartmentId: left_pouch
+    gridView: {fileID: 910939582}
+  - compartmentId: right_pouch
+    gridView: {fileID: 304826447}
+  - compartmentId: side_pouch
+    gridView: {fileID: 2073814799}
   overrideCellMetrics: 1
   cellSize: 48
   cellSpacing: 3

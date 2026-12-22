@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10e152bb9dbb5f746b9cf8edf8e3c48d, type: 3}
   m_Name: Tree
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeTreeSO
+  treeVersion: 1
   allNodes:
   - {fileID: 11400000, guid: 9897fc1229a2a924bb91799340dbeb8f, type: 2}
   - {fileID: 11400000, guid: 6663623f61843af41b6eae0fa4744776, type: 2}
