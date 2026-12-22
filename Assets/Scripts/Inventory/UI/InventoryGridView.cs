@@ -31,9 +31,13 @@ public class InventoryGridView : MonoBehaviour,
     [Min(0f)]
     [SerializeField] private float headerExtraHeight = 22f;
 
-    private readonly Dictionary<InventoryItemInstance, InventoryItemUI> spawnedItems = new();
+    private readonly List<InventoryCellUI> cellPool = new();
+    private readonly List<InventoryItemUI> itemPool = new();
     private InventoryCellUI[,] spawnedCells;
+
     private InventoryGrid boundGrid;
+    private int lastBuiltLayoutVersion = -1;
+    private bool metricsDirty = true;
     private bool isSubscribed;
 
     public InventoryGrid Grid => boundGrid;
@@ -58,7 +62,8 @@ public class InventoryGridView : MonoBehaviour,
         if (boundGrid == null) return;
 
         SubscribeToGrid();
-        RebuildAll();
+        SyncLayoutIfNeeded();
+        RefreshItems();
     }
 
     private void OnDisable()
@@ -79,36 +84,53 @@ public class InventoryGridView : MonoBehaviour,
 
     public void ConfigureCellMetrics(float newCellSize, float newCellSpacing)
     {
-        cellSize = Mathf.Max(16f, newCellSize);
-        cellSpacing = Mathf.Max(0f, newCellSpacing);
+        var clampedSize = Mathf.Max(16f, newCellSize);
+        var clampedSpacing = Mathf.Max(0f, newCellSpacing);
+
+        if (Mathf.Approximately(cellSize, clampedSize) && Mathf.Approximately(cellSpacing, clampedSpacing))
+            return;
+
+        cellSize = clampedSize;
+        cellSpacing = clampedSpacing;
+        metricsDirty = true;
 
         if (boundGrid != null && isActiveAndEnabled)
-            RebuildAll();
+        {
+            SyncLayoutIfNeeded();
+            RefreshItems();
+        }
     }
 
     public void Bind(InventoryGrid grid)
     {
         if (ReferenceEquals(boundGrid, grid))
         {
-            if (isActiveAndEnabled)
-                RebuildAll();
+            if (isActiveAndEnabled && boundGrid != null)
+            {
+                SubscribeToGrid();
+                SyncLayoutIfNeeded();
+                RefreshItems();
+            }
+
             return;
         }
 
         UnsubscribeFromGrid();
         boundGrid = grid;
+        lastBuiltLayoutVersion = -1;
 
         if (boundGrid == null)
         {
-            ClearItems();
-            ClearCells();
+            DeactivatePooledItems();
+            DeactivatePooledCells();
             return;
         }
 
         if (isActiveAndEnabled)
         {
             SubscribeToGrid();
-            RebuildAll();
+            SyncLayoutIfNeeded();
+            RefreshItems();
         }
     }
 
@@ -116,19 +138,9 @@ public class InventoryGridView : MonoBehaviour,
     {
         UnsubscribeFromGrid();
         boundGrid = null;
-        ClearItems();
-        ClearCells();
-    }
-
-    public bool TryGetItemView(InventoryItemInstance instance, out InventoryItemUI view)
-    {
-        if (instance == null)
-        {
-            view = null;
-            return false;
-        }
-
-        return spawnedItems.TryGetValue(instance, out view);
+        lastBuiltLayoutVersion = -1;
+        DeactivatePooledItems();
+        DeactivatePooledCells();
     }
 
     public bool TryScreenPointToCell(Vector2 screenPosition, Camera eventCamera, out Vector2Int cell)
@@ -211,20 +223,23 @@ public class InventoryGridView : MonoBehaviour,
         isSubscribed = false;
     }
 
-    private void HandleLayoutChanged(InventoryGrid _) => RebuildAll();
+    private void HandleLayoutChanged(InventoryGrid _) => SyncLayoutIfNeeded();
 
     private void HandleGridChanged(InventoryGrid _) => RefreshItems();
 
-    private void RebuildAll()
+    private void SyncLayoutIfNeeded()
     {
         if (boundGrid == null) return;
+        if (!metricsDirty && lastBuiltLayoutVersion == boundGrid.LayoutVersion) return;
 
         if (titleText != null)
             titleText.text = boundGrid.DisplayName;
 
         UpdateSizes();
-        RebuildCells();
-        RefreshItems();
+        RebuildCellsFromPool();
+
+        metricsDirty = false;
+        lastBuiltLayoutVersion = boundGrid.LayoutVersion;
     }
 
     private void UpdateSizes()
@@ -250,14 +265,17 @@ public class InventoryGridView : MonoBehaviour,
         }
     }
 
-    private void RebuildCells()
+    private void RebuildCellsFromPool()
     {
-        ClearCells();
-
-        if (cellPrefab == null || cellsContainer == null || boundGrid == null) return;
+        if (cellPrefab == null || cellsContainer == null || boundGrid == null)
+        {
+            DeactivatePooledCells();
+            return;
+        }
 
         spawnedCells = new InventoryCellUI[boundGrid.Width, boundGrid.Height];
         var step = cellSize + cellSpacing;
+        var usedCount = 0;
 
         for (var y = 0; y < boundGrid.Height; y++)
         {
@@ -265,52 +283,89 @@ public class InventoryGridView : MonoBehaviour,
             {
                 if (!boundGrid.IsCellActive(x, y)) continue;
 
-                var cellUI = Instantiate(cellPrefab, cellsContainer);
-                cellUI.name = $"Cell_{x}_{y}";
+                var cellUI = GetOrCreateCell(usedCount++);
+                cellUI.gameObject.SetActive(true);
                 cellUI.Setup(new Vector2Int(x, y), new Vector2(x * step, -y * step), cellSize);
                 spawnedCells[x, y] = cellUI;
             }
+        }
+
+        for (var i = usedCount; i < cellPool.Count; i++)
+        {
+            if (cellPool[i] != null && cellPool[i].gameObject.activeSelf)
+                cellPool[i].gameObject.SetActive(false);
         }
     }
 
     private void RefreshItems()
     {
-        ClearItems();
-
-        if (itemPrefab == null || itemsContainer == null || boundGrid == null) return;
+        if (itemPrefab == null || itemsContainer == null || boundGrid == null)
+        {
+            DeactivatePooledItems();
+            return;
+        }
 
         var gridItems = boundGrid.Items;
+        var usedCount = 0;
+
         for (var i = 0; i < gridItems.Count; i++)
         {
             var instance = gridItems[i];
             if (instance == null || instance.ItemData == null) continue;
 
-            var itemUI = Instantiate(itemPrefab, itemsContainer);
-            itemUI.name = $"Item_{instance.ItemData.ItemId}_{instance.InstanceId}";
+            var itemUI = GetOrCreateItem(usedCount++);
+            itemUI.gameObject.SetActive(true);
             itemUI.Setup(instance, cellSize, cellSpacing);
-            spawnedItems[instance] = itemUI;
+        }
+
+        for (var i = usedCount; i < itemPool.Count; i++)
+        {
+            if (itemPool[i] != null && itemPool[i].gameObject.activeSelf)
+                itemPool[i].gameObject.SetActive(false);
         }
     }
 
-    private void ClearCells()
+    private InventoryCellUI GetOrCreateCell(int index)
     {
-        if (cellsContainer != null)
+        while (cellPool.Count <= index)
         {
-            for (var i = cellsContainer.childCount - 1; i >= 0; i--)
-                Destroy(cellsContainer.GetChild(i).gameObject);
+            var created = Instantiate(cellPrefab, cellsContainer);
+            created.name = $"Cell_{cellPool.Count}";
+            cellPool.Add(created);
+        }
+
+        return cellPool[index];
+    }
+
+    private InventoryItemUI GetOrCreateItem(int index)
+    {
+        while (itemPool.Count <= index)
+        {
+            var created = Instantiate(itemPrefab, itemsContainer);
+            created.name = $"Item_{itemPool.Count}";
+            itemPool.Add(created);
+        }
+
+        return itemPool[index];
+    }
+
+    private void DeactivatePooledCells()
+    {
+        for (var i = 0; i < cellPool.Count; i++)
+        {
+            if (cellPool[i] != null && cellPool[i].gameObject.activeSelf)
+                cellPool[i].gameObject.SetActive(false);
         }
 
         spawnedCells = null;
     }
 
-    private void ClearItems()
+    private void DeactivatePooledItems()
     {
-        if (itemsContainer != null)
+        for (var i = 0; i < itemPool.Count; i++)
         {
-            for (var i = itemsContainer.childCount - 1; i >= 0; i--)
-                Destroy(itemsContainer.GetChild(i).gameObject);
+            if (itemPool[i] != null && itemPool[i].gameObject.activeSelf)
+                itemPool[i].gameObject.SetActive(false);
         }
-
-        spawnedItems.Clear();
     }
 }

@@ -1,24 +1,31 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class BackpackView : MonoBehaviour
 {
-    private const string MainId = "main";
-    private const string LeftPouchId = "left_pouch";
-    private const string RightPouchId = "right_pouch";
-    private const string SidePouchId = "side_pouch";
+    [Serializable]
+    private class CompartmentSlot
+    {
+        public string compartmentId;
+        public InventoryGridView gridView;
+    }
 
     [Header("Источники")]
     [SerializeField] private InventoryContainer backpackContainer;
     [SerializeField] private InventoryDragController dragController;
 
     [Header("Отделения рюкзака")]
-    [SerializeField] private InventoryGridView mainGridView;
-    [SerializeField] private InventoryGridView leftPouchView;
-    [SerializeField] private InventoryGridView rightPouchView;
-    [SerializeField] private InventoryGridView sidePouchView;
+    [SerializeField]
+    private List<CompartmentSlot> compartments = new()
+    {
+        new CompartmentSlot { compartmentId = InventoryCompartmentIds.Main },
+        new CompartmentSlot { compartmentId = InventoryCompartmentIds.LeftPouch },
+        new CompartmentSlot { compartmentId = InventoryCompartmentIds.RightPouch },
+        new CompartmentSlot { compartmentId = InventoryCompartmentIds.SidePouch }
+    };
 
     [Header("Единый размер клеток")]
     [SerializeField] private bool overrideCellMetrics = true;
@@ -60,6 +67,13 @@ public class BackpackView : MonoBehaviour
 
     public void SetContainer(InventoryContainer container)
     {
+        if (ReferenceEquals(backpackContainer, container))
+        {
+            if (isActiveAndEnabled)
+                BindAll();
+            return;
+        }
+
         if (isActiveAndEnabled && backpackContainer != null)
         {
             backpackContainer.OnLayoutRebuilt -= HandleLayoutRebuilt;
@@ -85,10 +99,14 @@ public class BackpackView : MonoBehaviour
 
         backpackContainer.EnsureInitialized();
 
-        BindCompartment(mainGridView, MainId);
-        BindCompartment(leftPouchView, LeftPouchId);
-        BindCompartment(rightPouchView, RightPouchId);
-        BindCompartment(sidePouchView, SidePouchId);
+        for (var i = 0; i < compartments.Count; i++)
+        {
+            var slot = compartments[i];
+            if (slot == null || slot.gridView == null || string.IsNullOrEmpty(slot.compartmentId))
+                continue;
+
+            BindCompartment(slot.gridView, slot.compartmentId);
+        }
 
         RefreshCapacityHeader();
 
@@ -99,15 +117,15 @@ public class BackpackView : MonoBehaviour
 
     private void BindCompartment(InventoryGridView view, string compartmentId)
     {
-        if (view == null) return;
-
         if (overrideCellMetrics)
             view.ConfigureCellMetrics(cellSize, cellSpacing);
 
         if (backpackContainer.TryGetGrid(compartmentId, out var grid) && grid.IsUnlocked)
         {
-            view.gameObject.SetActive(true);
             view.Bind(grid);
+            if (!view.gameObject.activeSelf)
+                view.gameObject.SetActive(true);
+
             activeGridViews.Add(view);
 
             if (dragController != null)
@@ -116,7 +134,8 @@ public class BackpackView : MonoBehaviour
         else
         {
             view.Unbind();
-            view.gameObject.SetActive(false);
+            if (view.gameObject.activeSelf)
+                view.gameObject.SetActive(false);
         }
     }
 

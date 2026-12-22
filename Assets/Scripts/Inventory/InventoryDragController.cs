@@ -60,6 +60,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private readonly List<IInventoryDropTarget> externalDropTargets = new();
     private readonly Stack<SwapRecord> swapHistory = new();
     private readonly List<Vector2Int> shapeBuffer = new(16);
+    private readonly InventoryGridHighlightPresenter highlightPresenter = new();
 
     private Canvas rootCanvas;
 
@@ -74,12 +75,6 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private bool pickedUpOnCurrentPress;
     private bool hasDraggedPastThreshold;
     private Vector2 pickupScreenPos;
-
-    private InventoryGridView highlightedView;
-    private InventoryGridView lastPreviewView;
-    private Vector2Int lastPreviewCell;
-    private int lastPreviewRotation = -1;
-    private bool hasLastPreview;
 
     public bool IsHoldingItem => heldItem != null;
     public InventoryItemInstance HeldItem => heldItem;
@@ -103,7 +98,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private void OnDisable()
     {
         CancelActiveDrag();
-        ClearHighlights();
+        highlightPresenter.ResetPreview();
         UnsubscribeRotationInput();
 
         if (windowManager != null)
@@ -136,7 +131,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         if (dragGhost != null)
             dragGhost.UpdatePosition(dragLayer, mousePos, eventCam);
 
-        UpdateHeldPlacementHighlight(mousePos, eventCam, forceRefresh: false);
+        UpdateHeldPreview(mousePos, eventCam, forceRefresh: false);
     }
 
     public void RegisterGridView(InventoryGridView view, InventoryContainer ownerContainer = null)
@@ -166,11 +161,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         view.OnPointerDownInGrid -= HandleGridPointerDown;
         view.OnPointerUpInGrid -= HandleGridPointerUp;
 
-        if (highlightedView == view)
-        {
-            view.ClearAllHighlights();
-            highlightedView = null;
-        }
+        highlightPresenter.HandleViewUnregistered(view);
 
         if (IsHoldingItem && (view.Grid == originGrid || registeredViews.Count == 0))
             CancelActiveDrag();
@@ -240,19 +231,19 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private void HandleGridPointerEnter(InventoryGridView view, PointerEventData eventData)
     {
         if (!IsHoldingItem)
-            UpdateIdleHoverHighlight(view, eventData);
+            highlightPresenter.UpdateIdleHover(view, eventData);
     }
 
     private void HandleGridPointerExit(InventoryGridView view)
     {
-        if (!IsHoldingItem && highlightedView == view)
-            ClearHighlights();
+        if (!IsHoldingItem)
+            highlightPresenter.HandleViewExited(view);
     }
 
     private void HandleGridPointerMove(InventoryGridView view, PointerEventData eventData)
     {
         if (!IsHoldingItem)
-            UpdateIdleHoverHighlight(view, eventData);
+            highlightPresenter.UpdateIdleHover(view, eventData);
     }
 
     private void HandleGridPointerDown(InventoryGridView view, PointerEventData eventData)
@@ -336,7 +327,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         pickupScreenPos = screenPos;
 
         RefreshGhostVisual(view.CellSize, view.CellSpacing, screenPos, eventCamera);
-        UpdateHeldPlacementHighlight(screenPos, eventCamera, forceRefresh: true);
+        UpdateHeldPreview(screenPos, eventCamera, forceRefresh: true);
     }
 
     private bool TryDropAt(
@@ -350,7 +341,11 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
         var targetGrid = targetView.Grid;
         var placementOrigin = hoveredCell - grabOffset;
-        var check = EvaluateDropCheck(targetGrid, placementOrigin);
+        var check = targetGrid.CheckPlacement(
+            heldItem.ItemData,
+            placementOrigin,
+            heldRotation,
+            incomingStackCount: heldItem.StackCount);
 
         if (check.Status == InventoryPlacementStatus.Valid)
         {
@@ -363,7 +358,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
                 swapHistory.Clear();
                 ClearHeldState();
-                UpdateIdleHoverHighlight(targetView, screenPos, eventCamera);
+                highlightPresenter.UpdateIdleHover(targetView, screenPos, eventCamera);
                 return true;
             }
 
@@ -375,7 +370,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
             swapHistory.Clear();
 
             RefreshGhostVisual(targetView.CellSize, targetView.CellSpacing, screenPos, eventCamera);
-            UpdateHeldPlacementHighlight(screenPos, eventCamera, forceRefresh: true);
+            UpdateHeldPreview(screenPos, eventCamera, forceRefresh: true);
             return true;
         }
 
@@ -389,12 +384,12 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
             if (heldItem.StackCount <= 0)
             {
                 ClearHeldState();
-                UpdateIdleHoverHighlight(targetView, screenPos, eventCamera);
+                highlightPresenter.UpdateIdleHover(targetView, screenPos, eventCamera);
                 return true;
             }
 
             RefreshGhostVisual(targetView.CellSize, targetView.CellSpacing, screenPos, eventCamera);
-            UpdateHeldPlacementHighlight(screenPos, eventCamera, forceRefresh: true);
+            UpdateHeldPreview(screenPos, eventCamera, forceRefresh: true);
             return true;
         }
 
@@ -433,24 +428,11 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
             grabOffset = ResolveGrabOffsetForSwappedItem(swappedOut, hoveredCell, blockerOrigin);
 
             RefreshGhostVisual(targetView.CellSize, targetView.CellSpacing, screenPos, eventCamera);
-            UpdateHeldPlacementHighlight(screenPos, eventCamera, forceRefresh: true);
+            UpdateHeldPreview(screenPos, eventCamera, forceRefresh: true);
             return true;
         }
 
         return false;
-    }
-
-    private InventoryPlacementCheck EvaluateDropCheck(InventoryGrid targetGrid, Vector2Int placementOrigin)
-    {
-        var check = targetGrid.CheckPlacement(heldItem.ItemData, placementOrigin, heldRotation);
-
-        if (check.Status == InventoryPlacementStatus.CanSwap
-            && heldItem.StackCount > targetGrid.GetEffectiveMaxStack(heldItem.ItemData))
-        {
-            return new InventoryPlacementCheck(InventoryPlacementStatus.Blocked);
-        }
-
-        return check;
     }
 
     private Vector2Int ResolveGrabOffsetForSwappedItem(
@@ -489,11 +471,12 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         var screenPos = Mouse.current != null ? Mouse.current.position.ReadValue() : pickupScreenPos;
         var eventCam = GetEventCamera();
 
-        var cellSize = lastPreviewView != null ? lastPreviewView.CellSize : 48f;
-        var cellSpacing = lastPreviewView != null ? lastPreviewView.CellSpacing : 3f;
+        var lastPreview = highlightPresenter.LastPreviewView;
+        var cellSize = lastPreview != null ? lastPreview.CellSize : 48f;
+        var cellSpacing = lastPreview != null ? lastPreview.CellSpacing : 3f;
 
         RefreshGhostVisual(cellSize, cellSpacing, screenPos, eventCam);
-        UpdateHeldPlacementHighlight(screenPos, eventCam, forceRefresh: true);
+        UpdateHeldPreview(screenPos, eventCam, forceRefresh: true);
     }
 
     private void RefreshGhostVisual(float cellSize, float cellSpacing, Vector2 screenPos, Camera eventCamera)
@@ -510,84 +493,21 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         dragGhost.UpdatePosition(dragLayer, screenPos, eventCamera);
     }
 
-    private void UpdateHeldPlacementHighlight(Vector2 screenPos, Camera eventCamera, bool forceRefresh)
+    private void UpdateHeldPreview(Vector2 screenPos, Camera eventCamera, bool forceRefresh)
     {
-        var found = TryFindGridUnderScreenPoint(screenPos, eventCamera, out var targetView, out var hoveredCell);
-
-        if (!found)
+        if (!TryFindGridUnderScreenPoint(screenPos, eventCamera, out var targetView, out var hoveredCell))
         {
-            if (hasLastPreview || highlightedView != null)
-            {
-                ClearHighlights();
-                hasLastPreview = false;
-                lastPreviewView = null;
-            }
+            highlightPresenter.ResetPreview();
             return;
         }
 
-        if (!forceRefresh
-            && hasLastPreview
-            && lastPreviewView == targetView
-            && lastPreviewCell == hoveredCell
-            && lastPreviewRotation == heldRotation)
-        {
-            return;
-        }
-
-        ClearHighlights();
-
-        lastPreviewView = targetView;
-        lastPreviewCell = hoveredCell;
-        lastPreviewRotation = heldRotation;
-        hasLastPreview = true;
-        highlightedView = targetView;
-
-        var placementOrigin = hoveredCell - grabOffset;
-        var check = EvaluateDropCheck(targetView.Grid, placementOrigin);
-        var cellState = check.Status switch
-        {
-            InventoryPlacementStatus.Valid => InventoryCellState.Valid,
-            InventoryPlacementStatus.CanStack => InventoryCellState.CanStack,
-            InventoryPlacementStatus.CanSwap => InventoryCellState.CanSwap,
-            _ => InventoryCellState.Invalid
-        };
-
-        InventoryShapeUtility.GetNormalizedCells(heldItem.ItemData, heldRotation, shapeBuffer);
-        for (var i = 0; i < shapeBuffer.Count; i++)
-        {
-            var coord = placementOrigin + shapeBuffer[i];
-            if (targetView.Grid.IsCellActive(coord.x, coord.y))
-                targetView.SetCellState(coord, cellState);
-        }
-    }
-
-    private void UpdateIdleHoverHighlight(InventoryGridView view, PointerEventData eventData) =>
-        UpdateIdleHoverHighlight(view, eventData.position, eventData.pressEventCamera);
-
-    private void UpdateIdleHoverHighlight(InventoryGridView view, Vector2 screenPos, Camera eventCamera)
-    {
-        if (view == null || view.Grid == null) return;
-
-        ClearHighlights();
-
-        if (!view.TryScreenPointToCell(screenPos, eventCamera, out var cell))
-            return;
-
-        if (!view.Grid.IsCellActive(cell.x, cell.y))
-            return;
-
-        highlightedView = view;
-
-        var item = view.Grid.GetItemAt(cell.x, cell.y);
-        if (item == null || item.ItemData == null)
-        {
-            view.SetCellState(cell, InventoryCellState.Hover);
-            return;
-        }
-
-        InventoryShapeUtility.GetNormalizedCells(item.ItemData, item.RotationSteps, shapeBuffer);
-        for (var i = 0; i < shapeBuffer.Count; i++)
-            view.SetCellState(item.Origin + shapeBuffer[i], InventoryCellState.Hover);
+        highlightPresenter.UpdateHeldPreview(
+            targetView,
+            hoveredCell,
+            heldItem,
+            heldRotation,
+            grabOffset,
+            forceRefresh);
     }
 
     private bool TryFindGridUnderScreenPoint(
@@ -679,22 +599,11 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         originGrid = null;
         pickedUpOnCurrentPress = false;
         hasDraggedPastThreshold = false;
-        hasLastPreview = false;
-        lastPreviewView = null;
 
         if (dragGhost != null)
             dragGhost.Hide();
 
-        ClearHighlights();
-    }
-
-    private void ClearHighlights()
-    {
-        if (highlightedView != null)
-        {
-            highlightedView.ClearAllHighlights();
-            highlightedView = null;
-        }
+        highlightPresenter.ResetPreview();
     }
 
     private void SubscribeRotationInput()

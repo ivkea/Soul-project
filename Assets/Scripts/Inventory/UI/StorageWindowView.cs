@@ -5,7 +5,7 @@ public class StorageWindowView : MonoBehaviour
 {
     [Header("Контейнеры данных")]
     [SerializeField] private InventoryContainer storageContainer;
-    [SerializeField] private string storageCompartmentId = "storage";
+    [SerializeField] private string storageCompartmentId = InventoryCompartmentIds.Storage;
     [SerializeField] private InventoryContainer playerBackpack;
 
     [Header("UI и контроллер")]
@@ -50,8 +50,9 @@ public class StorageWindowView : MonoBehaviour
 
         if (storageContainer.TryGetGrid(storageCompartmentId, out var grid))
         {
-            storageGridView.gameObject.SetActive(true);
             storageGridView.Bind(grid);
+            if (!storageGridView.gameObject.activeSelf)
+                storageGridView.gameObject.SetActive(true);
 
             if (dragController != null)
                 dragController.RegisterGridView(storageGridView, storageContainer);
