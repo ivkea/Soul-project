@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -8,26 +9,32 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private readonly struct SwapRecord
     {
         public InventoryItemInstance PlacedItem { get; }
+        public InventoryContainer PlacedContainer { get; }
         public InventoryGrid PlacedGrid { get; }
         public Vector2Int DisplacedOrigin { get; }
         public int DisplacedRotation { get; }
+        public InventoryContainer PreviousOriginContainer { get; }
         public InventoryGrid PreviousOriginGrid { get; }
         public Vector2Int PreviousOriginPos { get; }
         public int PreviousOriginRotation { get; }
 
         public SwapRecord(
             InventoryItemInstance placedItem,
+            InventoryContainer placedContainer,
             InventoryGrid placedGrid,
             Vector2Int displacedOrigin,
             int displacedRotation,
+            InventoryContainer previousOriginContainer,
             InventoryGrid previousOriginGrid,
             Vector2Int previousOriginPos,
             int previousOriginRotation)
         {
             PlacedItem = placedItem;
+            PlacedContainer = placedContainer;
             PlacedGrid = placedGrid;
             DisplacedOrigin = displacedOrigin;
             DisplacedRotation = displacedRotation;
+            PreviousOriginContainer = previousOriginContainer;
             PreviousOriginGrid = previousOriginGrid;
             PreviousOriginPos = previousOriginPos;
             PreviousOriginRotation = previousOriginRotation;
@@ -49,6 +56,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     [SerializeField] private float dragThresholdPixels = 10f;
 
     private readonly List<InventoryGridView> registeredViews = new();
+    private readonly Dictionary<InventoryGridView, InventoryContainer> viewOwners = new();
     private readonly List<IInventoryDropTarget> externalDropTargets = new();
     private readonly Stack<SwapRecord> swapHistory = new();
     private readonly List<Vector2Int> shapeBuffer = new(16);
@@ -56,6 +64,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private Canvas rootCanvas;
 
     private InventoryItemInstance heldItem;
+    private InventoryContainer originContainer;
     private InventoryGrid originGrid;
     private Vector2Int originPos;
     private int originRotation;
@@ -74,6 +83,8 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
     public bool IsHoldingItem => heldItem != null;
     public InventoryItemInstance HeldItem => heldItem;
+
+    public event Action<ItemSO, int> OnItemOverflowed;
 
     private void Awake()
     {
@@ -128,9 +139,14 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         UpdateHeldPlacementHighlight(mousePos, eventCam, forceRefresh: false);
     }
 
-    public void RegisterGridView(InventoryGridView view)
+    public void RegisterGridView(InventoryGridView view, InventoryContainer ownerContainer = null)
     {
-        if (view == null || registeredViews.Contains(view)) return;
+        if (view == null) return;
+
+        if (ownerContainer != null)
+            viewOwners[view] = ownerContainer;
+
+        if (registeredViews.Contains(view)) return;
 
         registeredViews.Add(view);
         view.OnPointerEnteredGrid += HandleGridPointerEnter;
@@ -158,6 +174,8 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
         if (IsHoldingItem && (view.Grid == originGrid || registeredViews.Count == 0))
             CancelActiveDrag();
+
+        viewOwners.Remove(view);
     }
 
     public void RegisterExternalDropTarget(IInventoryDropTarget target)
@@ -185,6 +203,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         if (!IsHoldingItem) return;
 
         var itemToRestore = heldItem;
+        var targetContainer = originContainer;
         var targetGrid = originGrid;
         var targetPos = originPos;
         var targetRot = originRotation;
@@ -193,7 +212,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
         if (swapHistory.Count == 0)
         {
-            RestoreSingleItem(itemToRestore, targetGrid, targetPos, targetRot);
+            RestoreSingleItem(itemToRestore, targetContainer, targetGrid, targetPos, targetRot);
             return;
         }
 
@@ -201,15 +220,21 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         {
             var record = swapHistory.Pop();
             record.PlacedGrid?.Remove(record.PlacedItem);
-            RestoreSingleItem(itemToRestore, record.PlacedGrid, record.DisplacedOrigin, record.DisplacedRotation);
+            RestoreSingleItem(
+                itemToRestore,
+                record.PlacedContainer,
+                record.PlacedGrid,
+                record.DisplacedOrigin,
+                record.DisplacedRotation);
 
             itemToRestore = record.PlacedItem;
+            targetContainer = record.PreviousOriginContainer;
             targetGrid = record.PreviousOriginGrid;
             targetPos = record.PreviousOriginPos;
             targetRot = record.PreviousOriginRotation;
         }
 
-        RestoreSingleItem(itemToRestore, targetGrid, targetPos, targetRot);
+        RestoreSingleItem(itemToRestore, targetContainer, targetGrid, targetPos, targetRot);
     }
 
     private void HandleGridPointerEnter(InventoryGridView view, PointerEventData eventData)
@@ -267,7 +292,13 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         }
         else
         {
-            TryDropOnExternalTargets(eventData.position, eventCam);
+            var externalResult = TryDropOnExternalTargets(eventData.position, eventCam);
+            if (externalResult == InventoryDropResult.HandledConsumeItem)
+            {
+                swapHistory.Clear();
+                ClearHeldState();
+                return;
+            }
         }
 
         CancelActiveDrag();
@@ -293,6 +324,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
         swapHistory.Clear();
         heldItem = item;
+        viewOwners.TryGetValue(view, out originContainer);
         originGrid = grid;
         originPos = savedOrigin;
         originRotation = savedRot;
@@ -379,16 +411,21 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
                 return false;
             }
 
+            viewOwners.TryGetValue(targetView, out var targetContainer);
+
             swapHistory.Push(new SwapRecord(
                 placedItem,
+                targetContainer,
                 targetGrid,
                 blockerOrigin,
                 blockerRot,
+                originContainer,
                 originGrid,
                 originPos,
                 originRotation));
 
             heldItem = swappedOut;
+            originContainer = targetContainer;
             originGrid = targetGrid;
             originPos = blockerOrigin;
             originRotation = blockerRot;
@@ -579,44 +616,66 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
     private void RestoreSingleItem(
         InventoryItemInstance item,
+        InventoryContainer preferredContainer,
         InventoryGrid preferredGrid,
         Vector2Int preferredOrigin,
         int preferredRotation)
     {
-        if (item == null || item.ItemData == null) return;
+        if (item == null || item.ItemData == null || item.StackCount <= 0) return;
 
         if (preferredGrid != null && preferredGrid.IsUnlocked)
         {
-            if (preferredGrid.TryPlace(item, preferredOrigin, preferredRotation))
+            if (item.StackCount <= preferredGrid.GetEffectiveMaxStack(item.ItemData)
+                && preferredGrid.TryPlace(item, preferredOrigin, preferredRotation))
+            {
                 return;
+            }
 
             var existingAtSpot = preferredGrid.GetItemAt(preferredOrigin.x, preferredOrigin.y);
             if (existingAtSpot != null && preferredGrid.TryStackInto(item, existingAtSpot, out _) && item.StackCount <= 0)
                 return;
 
-            if (preferredGrid.TryFindFreeSpot(item.ItemData, allowRotation: true, out var freeOrigin, out var freeRot)
-                && preferredGrid.TryPlace(item, freeOrigin, freeRot))
-            {
+            if (preferredGrid.TryStackIntoExisting(item))
                 return;
-            }
+
+            if (preferredGrid.TryPlaceOrSplitInstance(item))
+                return;
+        }
+
+        if (preferredContainer != null && preferredContainer.TryRestoreInstance(item, skipGrid: preferredGrid))
+            return;
+
+        foreach (var pair in viewOwners)
+        {
+            var container = pair.Value;
+            if (container == null || container == preferredContainer) continue;
+
+            if (container.TryRestoreInstance(item))
+                return;
         }
 
         for (var i = 0; i < registeredViews.Count; i++)
         {
-            var grid = registeredViews[i]?.Grid;
-            if (grid == null || !grid.IsUnlocked) continue;
+            var grid = registeredViews[i] != null ? registeredViews[i].Grid : null;
+            if (grid == null || grid == preferredGrid || !grid.IsUnlocked) continue;
 
-            if (grid.TryFindFreeSpot(item.ItemData, allowRotation: true, out var freeOrigin, out var freeRot)
-                && grid.TryPlace(item, freeOrigin, freeRot))
-            {
+            if (grid.TryStackIntoExisting(item) || grid.TryPlaceOrSplitInstance(item))
                 return;
-            }
+        }
+
+        if (item.StackCount > 0)
+        {
+            Debug.LogError(
+                $"[InventoryDragController] Не удалось вернуть предмет '{item.ItemData.DisplayName}' x{item.StackCount} ни в один контейнер.",
+                this);
+            OnItemOverflowed?.Invoke(item.ItemData, item.StackCount);
         }
     }
 
     private void ClearHeldState()
     {
         heldItem = null;
+        originContainer = null;
         originGrid = null;
         pickedUpOnCurrentPress = false;
         hasDraggedPastThreshold = false;
@@ -677,14 +736,15 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         return rootCanvas.worldCamera;
     }
 
-    private bool TryDropOnExternalTargets(Vector2 screenPos, Camera eventCamera)
+    private InventoryDropResult TryDropOnExternalTargets(Vector2 screenPos, Camera eventCamera)
     {
         for (var i = externalDropTargets.Count - 1; i >= 0; i--)
         {
-            if (externalDropTargets[i].TryHandleDrop(heldItem, screenPos, eventCamera))
-                return true;
+            var result = externalDropTargets[i].TryHandleDrop(heldItem, screenPos, eventCamera);
+            if (result != InventoryDropResult.NotHandled)
+                return result;
         }
 
-        return false;
+        return InventoryDropResult.NotHandled;
     }
 }

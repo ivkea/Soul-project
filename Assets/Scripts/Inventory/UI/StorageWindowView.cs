@@ -54,7 +54,7 @@ public class StorageWindowView : MonoBehaviour
             storageGridView.Bind(grid);
 
             if (dragController != null)
-                dragController.RegisterGridView(storageGridView);
+                dragController.RegisterGridView(storageGridView, storageContainer);
         }
     }
 }

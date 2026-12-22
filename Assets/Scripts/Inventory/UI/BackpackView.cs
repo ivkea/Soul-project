@@ -111,7 +111,7 @@ public class BackpackView : MonoBehaviour
             activeGridViews.Add(view);
 
             if (dragController != null)
-                dragController.RegisterGridView(view);
+                dragController.RegisterGridView(view, backpackContainer);
         }
         else
         {

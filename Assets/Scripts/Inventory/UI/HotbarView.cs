@@ -44,10 +44,13 @@ public class HotbarView : MonoBehaviour, IInventoryDropTarget
         }
     }
 
-    public bool TryHandleDrop(InventoryItemInstance item, Vector2 screenPosition, Camera eventCamera)
+    public InventoryDropResult TryHandleDrop(InventoryItemInstance item, Vector2 screenPosition, Camera eventCamera)
     {
-        if (hotbar == null || item == null || item.ItemData == null) return false;
-        if (!item.ItemData.CanAssignToHotbar) return false;
+        if (hotbar == null || item == null || item.ItemData == null)
+            return InventoryDropResult.NotHandled;
+
+        if (!item.ItemData.CanAssignToHotbar)
+            return InventoryDropResult.NotHandled;
 
         for (var i = 0; i < spawnedSlots.Count; i++)
         {
@@ -55,10 +58,14 @@ public class HotbarView : MonoBehaviour, IInventoryDropTarget
             if (slot == null || slot.RectTransform == null) continue;
 
             if (RectTransformUtility.RectangleContainsScreenPoint(slot.RectTransform, screenPosition, eventCamera))
-                return hotbar.AssignSlot(i, item.ItemData);
+            {
+                return hotbar.AssignSlot(i, item.ItemData)
+                    ? InventoryDropResult.HandledKeepItem
+                    : InventoryDropResult.NotHandled;
+            }
         }
 
-        return false;
+        return InventoryDropResult.NotHandled;
     }
 
     private void EnsureSlotsBuilt()
