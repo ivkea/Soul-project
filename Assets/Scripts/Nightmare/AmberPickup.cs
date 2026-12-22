@@ -1,9 +1,10 @@
 ﻿using UnityEngine;
 
-[RequireComponent(typeof(Collider2D))]
+[RequireComponent(typeof(Collider2D), typeof(Rigidbody2D))]
 public class AmberPickup : MonoBehaviour
 {
     [SerializeField] private Collider2D pickupCollider;
+    [SerializeField] private Rigidbody2D rb;
     [Min(1)]
     [SerializeField] private int amberAmount = 1;
 
@@ -12,12 +13,16 @@ public class AmberPickup : MonoBehaviour
 
     public int RemainingAmber => remainingAmber;
     public bool HasAmber => remainingAmber > 0 && gameObject.activeInHierarchy;
+    public Vector2 Position => rb != null ? rb.position : (Vector2)transform.position;
 
     private void Reset()
     {
         pickupCollider = GetComponent<Collider2D>();
         if (pickupCollider != null)
             pickupCollider.isTrigger = true;
+
+        rb = GetComponent<Rigidbody2D>();
+        ConfigureRigidbody();
     }
 
     private void Awake()
@@ -27,6 +32,11 @@ public class AmberPickup : MonoBehaviour
 
         if (pickupCollider != null)
             pickupCollider.isTrigger = true;
+
+        if (rb == null)
+            Debug.LogWarning($"[AmberPickup] На объекте '{name}' не назначен Rigidbody2D (Kinematic).", this);
+        else
+            ConfigureRigidbody();
     }
 
     public void ConfigureAmount(int amount)
@@ -37,10 +47,30 @@ public class AmberPickup : MonoBehaviour
         remainingAmber = amberAmount;
     }
 
+    public Vector2 MoveTowards(Vector2 targetPosition, float maxDistanceDelta)
+    {
+        var currentPos = Position;
+        var nextPos = Vector2.MoveTowards(currentPos, targetPosition, maxDistanceDelta);
+
+        if (rb != null)
+            rb.MovePosition(nextPos);
+        else
+            transform.position = new Vector3(nextPos.x, nextPos.y, transform.position.z);
+
+        return nextPos;
+    }
+
     public void ResetPickup()
     {
         remainingAmber = Mathf.Max(1, amberAmount);
         transform.position = initialPosition;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.position = initialPosition;
+        }
+
         gameObject.SetActive(true);
     }
 
@@ -56,5 +86,14 @@ public class AmberPickup : MonoBehaviour
             gameObject.SetActive(false);
 
         return takenAmount > 0;
+    }
+
+    private void ConfigureRigidbody()
+    {
+        if (rb == null) return;
+
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        rb.gravityScale = 0f;
+        rb.freezeRotation = true;
     }
 }

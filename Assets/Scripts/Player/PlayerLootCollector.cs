@@ -15,7 +15,7 @@ public class PlayerLootCollector : MonoBehaviour
     [SerializeField] private float collectDistance = 0.45f;
     [SerializeField] private LayerMask lootLayerMask = ~0;
 
-    private readonly Collider2D[] overlapBuffer = new Collider2D[32];
+    private readonly Collider2D[] overlapBuffer = new Collider2D[64];
     private ContactFilter2D overlapFilter;
     private float totalMagnetRadius;
 
@@ -30,6 +30,13 @@ public class PlayerLootCollector : MonoBehaviour
     {
         RebuildFilter();
         RefreshMagnetRadius();
+
+        if (lootLayerMask.value == ~0)
+        {
+            Debug.LogWarning(
+                "[PlayerLootCollector] В Loot Layer Mask выбран Everything (~0). Назначьте отдельный слой Loot, чтобы буфер не забивался коллайдерами стен.",
+                this);
+        }
     }
 
     private void OnEnable()
@@ -54,7 +61,7 @@ public class PlayerLootCollector : MonoBehaviour
         RebuildFilter();
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (runInventory == null || runInventory.IsFull) return;
 
@@ -63,6 +70,7 @@ public class PlayerLootCollector : MonoBehaviour
         if (hitCount <= 0) return;
 
         var collectDistSqr = collectDistance * collectDistance;
+        var step = magnetSpeed * Time.fixedDeltaTime;
 
         for (var i = 0; i < hitCount; i++)
         {
@@ -70,10 +78,7 @@ public class PlayerLootCollector : MonoBehaviour
             if (col == null) continue;
             if (!col.TryGetComponent(out AmberPickup pickup) || !pickup.HasAmber) continue;
 
-            var pickupPos = (Vector2)pickup.transform.position;
-            var nextPos = Vector2.MoveTowards(pickupPos, playerPos, magnetSpeed * Time.deltaTime);
-            pickup.transform.position = new Vector3(nextPos.x, nextPos.y, pickup.transform.position.z);
-
+            var nextPos = pickup.MoveTowards(playerPos, step);
             if ((playerPos - nextPos).sqrMagnitude <= collectDistSqr)
             {
                 CollectPickup(pickup);
@@ -88,7 +93,7 @@ public class PlayerLootCollector : MonoBehaviour
             return;
 
         pickup.TryTake(addedAmount, out _);
-        Debug.Log($"[Добыча] +{addedAmount} янтаря ({runInventory.CurrentAmber}/{runInventory.MaxCapacity})");
+        Debug.Log($"[Добыча] +{addedAmount} янтаря ({runInventory.CurrentAmber}/{runInventory.MaxCapacity})", this);
     }
 
     private void RefreshMagnetRadius()
