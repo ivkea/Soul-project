@@ -27,5 +27,10 @@ MonoBehaviour:
   extraLoopCount: 2
   allowLoopsIntoRoot: 0
   allowLoopsIntoPortal: 0
+  defaultAmberPrefab: {fileID: 9033493426450086152, guid: f7abe67c37b93fa468bdba19129f16c0, type: 3}
+  minRandomAmberSpawns: 4
+  maxRandomAmberSpawns: 8
+  maxRandomAmberPerRoom: 2
+  skipRandomAmberInPortalRoom: 1
   useFixedSeed: 0
   fixedSeed: 12345
