@@ -5,11 +5,10 @@ using UnityEngine;
 
 public class InventoryContainer : MonoBehaviour
 {
-    [Header("Конфиг (заполни один из двух)")]
-    [SerializeField] private BackpackConfigSO backpackConfig;
-    [SerializeField] private StorageConfigSO storageConfig;
+    [Header("Конфиг контейнера (BackpackConfigSO или StorageConfigSO)")]
+    [SerializeField] private InventoryConfigSO config;
 
-    [Header("Состояние рюкзака (для BackpackConfigSO)")]
+    [Header("Стартовое состояние (для BackpackConfigSO)")]
     [Range(0, 3)]
     [SerializeField] private int currentBackpackRank = 0;
     [SerializeField] private bool rightPouchUnlocked = false;
@@ -17,6 +16,7 @@ public class InventoryContainer : MonoBehaviour
     private readonly List<InventoryGrid> grids = new();
     private readonly Dictionary<string, InventoryGrid> gridsById = new();
     private readonly List<InventoryGrid> priorityOrder = new();
+    private readonly List<InventoryGridLayout> layoutBuffer = new(8);
     private bool isInitialized;
 
     public IReadOnlyList<InventoryGrid> Grids
@@ -28,9 +28,10 @@ public class InventoryContainer : MonoBehaviour
         }
     }
 
+    public InventoryConfigSO Config => config;
+    public BackpackConfigSO BackpackConfig => config as BackpackConfigSO;
     public int CurrentBackpackRank => currentBackpackRank;
     public bool RightPouchUnlocked => rightPouchUnlocked;
-    public BackpackConfigSO BackpackConfig => backpackConfig;
 
     public event Action<InventoryContainer> OnContainerChanged;
     public event Action<InventoryContainer> OnLayoutRebuilt;
@@ -46,16 +47,16 @@ public class InventoryContainer : MonoBehaviour
         if (isInitialized) return;
         isInitialized = true;
 
-        if (backpackConfig != null)
-        {
-            BuildBackpackGrids();
-            PopulateStartingItems(backpackConfig.StartingItems);
-        }
-        else if (storageConfig != null)
-        {
-            BuildStorageGrid();
-            PopulateStartingItems(storageConfig.StartingItems);
-        }
+        if (config == null) return;
+
+        layoutBuffer.Clear();
+        if (config is BackpackConfigSO backpack)
+            backpack.CollectLayoutsForRank(currentBackpackRank, rightPouchUnlocked, layoutBuffer);
+        else
+            config.CollectLayouts(layoutBuffer);
+
+        ApplyLayoutsInternal(layoutBuffer, displaced: null);
+        PopulateStartingItems(config.StartingItems);
     }
 
     public bool TryGetGrid(string compartmentId, out InventoryGrid grid)
@@ -67,32 +68,20 @@ public class InventoryContainer : MonoBehaviour
     public void ApplyBackpackUpgrade(int rankIndex, bool unlockRightPouch)
     {
         EnsureInitialized();
-        if (backpackConfig == null) return;
+        if (config is not BackpackConfigSO backpack) return;
 
-        var clampedRank = Mathf.Clamp(rankIndex, 0, Mathf.Max(0, backpackConfig.Ranks.Count - 1));
+        var clampedRank = Mathf.Clamp(rankIndex, 0, Mathf.Max(0, backpack.Ranks.Count - 1));
         if (currentBackpackRank == clampedRank && rightPouchUnlocked == unlockRightPouch && grids.Count > 0)
             return;
 
         currentBackpackRank = clampedRank;
         rightPouchUnlocked = unlockRightPouch;
 
-        var rankConfig = backpackConfig.GetRankConfig(currentBackpackRank);
-        if (rankConfig == null) return;
+        layoutBuffer.Clear();
+        backpack.CollectLayoutsForRank(currentBackpackRank, rightPouchUnlocked, layoutBuffer);
 
         var displaced = new List<InventoryItemInstance>();
-        ApplyOrCreateGrid(rankConfig.MainCompartment, displaced);
-        ApplyOrCreateGrid(rankConfig.LeftPouch, displaced);
-
-        if (rankConfig.RightPouch != null)
-        {
-            var rightLayout = rankConfig.RightPouch.CreateCopy(
-                rankConfig.RightPouch.IsUnlocked || rightPouchUnlocked);
-            ApplyOrCreateGrid(rightLayout, displaced);
-        }
-
-        ApplyOrCreateGrid(rankConfig.SidePouch, displaced);
-
-        RebuildPriorityOrder();
+        ApplyLayoutsInternal(layoutBuffer, displaced);
 
         for (var i = 0; i < displaced.Count; i++)
         {
@@ -221,30 +210,11 @@ public class InventoryContainer : MonoBehaviour
         }
     }
 
-    private void BuildBackpackGrids()
+    private void ApplyLayoutsInternal(List<InventoryGridLayout> layouts, List<InventoryItemInstance> displaced)
     {
-        var rankConfig = backpackConfig.GetRankConfig(currentBackpackRank);
-        if (rankConfig == null) return;
+        for (var i = 0; i < layouts.Count; i++)
+            ApplyOrCreateGrid(layouts[i], displaced);
 
-        ApplyOrCreateGrid(rankConfig.MainCompartment, null);
-        ApplyOrCreateGrid(rankConfig.LeftPouch, null);
-
-        if (rankConfig.RightPouch != null)
-        {
-            var rightLayout = rankConfig.RightPouch.CreateCopy(
-                rankConfig.RightPouch.IsUnlocked || rightPouchUnlocked);
-            ApplyOrCreateGrid(rightLayout, null);
-        }
-
-        ApplyOrCreateGrid(rankConfig.SidePouch, null);
-        RebuildPriorityOrder();
-    }
-
-    private void BuildStorageGrid()
-    {
-        if (storageConfig.StorageLayout == null) return;
-
-        ApplyOrCreateGrid(storageConfig.StorageLayout, null);
         RebuildPriorityOrder();
     }
 

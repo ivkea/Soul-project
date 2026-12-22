@@ -21,6 +21,7 @@ public class InventoryGrid
     public int Width { get; private set; }
     public int Height { get; private set; }
     public int ActiveCellCount { get; private set; }
+    public int LayoutVersion { get; private set; }
     public IReadOnlyList<InventoryItemInstance> Items => items;
 
     public event Action<InventoryGrid> OnGridChanged;
@@ -56,6 +57,7 @@ public class InventoryGrid
         }
 
         ActiveCellCount = activeCount;
+        LayoutVersion++;
 
         for (var i = 0; i < previousItems.Count; i++)
         {
@@ -108,7 +110,8 @@ public class InventoryGrid
         ItemSO itemData,
         Vector2Int origin,
         int rotationSteps,
-        InventoryItemInstance ignoredItem = null)
+        InventoryItemInstance ignoredItem = null,
+        int incomingStackCount = 1)
     {
         if (!IsUnlocked || itemData == null)
             return new InventoryPlacementCheck(InventoryPlacementStatus.OutOfBounds);
@@ -143,8 +146,13 @@ public class InventoryGrid
         if (singleBlocker == null)
             return new InventoryPlacementCheck(InventoryPlacementStatus.Valid);
 
-        if (singleBlocker.ItemData == itemData && singleBlocker.StackCount < GetEffectiveMaxStack(itemData))
+        var maxAllowed = GetEffectiveMaxStack(itemData);
+
+        if (singleBlocker.ItemData == itemData && singleBlocker.StackCount < maxAllowed)
             return new InventoryPlacementCheck(InventoryPlacementStatus.CanStack, singleBlocker);
+
+        if (incomingStackCount > maxAllowed)
+            return new InventoryPlacementCheck(InventoryPlacementStatus.Blocked);
 
         return new InventoryPlacementCheck(InventoryPlacementStatus.CanSwap, singleBlocker);
     }
@@ -153,7 +161,7 @@ public class InventoryGrid
     {
         if (item == null || item.ItemData == null) return false;
 
-        var check = CheckPlacement(item.ItemData, origin, rotationSteps, ignoredItem: item);
+        var check = CheckPlacement(item.ItemData, origin, rotationSteps, ignoredItem: item, incomingStackCount: item.StackCount);
         if (check.Status != InventoryPlacementStatus.Valid)
             return false;
 
@@ -257,7 +265,13 @@ public class InventoryGrid
         swappedOut = null;
         if (incoming == null || incoming.ItemData == null) return false;
 
-        var check = CheckPlacement(incoming.ItemData, origin, rotationSteps, ignoredItem: incoming);
+        var check = CheckPlacement(
+            incoming.ItemData,
+            origin,
+            rotationSteps,
+            ignoredItem: incoming,
+            incomingStackCount: incoming.StackCount);
+
         if (check.Status != InventoryPlacementStatus.CanSwap || check.BlockingItem == null)
             return false;
 
@@ -418,7 +432,7 @@ public class InventoryGrid
 
     private bool TryPlaceInternal(InventoryItemInstance item, Vector2Int origin, int rotationSteps)
     {
-        var check = CheckPlacement(item.ItemData, origin, rotationSteps, ignoredItem: item);
+        var check = CheckPlacement(item.ItemData, origin, rotationSteps, ignoredItem: item, incomingStackCount: item.StackCount);
         if (check.Status != InventoryPlacementStatus.Valid)
             return false;
 
@@ -445,13 +459,15 @@ public class InventoryGrid
 
     private void ClearItemCells(InventoryItemInstance item)
     {
-        for (var y = 0; y < Height; y++)
+        if (item == null || item.ItemData == null) return;
+
+        InventoryShapeUtility.GetNormalizedCells(item.ItemData, item.RotationSteps, workShapeBuffer);
+
+        for (var i = 0; i < workShapeBuffer.Count; i++)
         {
-            for (var x = 0; x < Width; x++)
-            {
-                if (cells[x, y] == item)
-                    cells[x, y] = null;
-            }
+            var cell = item.Origin + workShapeBuffer[i];
+            if (cell.x >= 0 && cell.x < Width && cell.y >= 0 && cell.y < Height && cells[cell.x, cell.y] == item)
+                cells[cell.x, cell.y] = null;
         }
     }
 }
