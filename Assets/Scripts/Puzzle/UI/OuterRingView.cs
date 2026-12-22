@@ -13,48 +13,49 @@ public class OuterRingView : MonoBehaviour
 
     public IReadOnlyList<OuterTargetNodeUI> Targets => spawnedTargets;
 
-    public void Build(BoardConfigSO config, Vector2 centerPosition)
+    public void Build(
+        Vector2 centerPosition,
+        float pixelRingRadius,
+        IReadOnlyList<TargetZone> targets,
+        float hexScale)
     {
         Clear();
-        if (config == null) return;
-
-        var ringRadius = config.OuterRingRadius;
 
         if (ringTrackVisual != null)
         {
             ringTrackVisual.anchoredPosition = centerPosition;
-            ringTrackVisual.sizeDelta = Vector2.one * (ringRadius * 2f);
+            ringTrackVisual.sizeDelta = Vector2.one * (pixelRingRadius * 2f);
             ringTrackVisual.localScale = Vector3.one;
         }
 
-        if (targetNodePrefab == null) return;
+        if (targetNodePrefab == null || targets == null) return;
 
         var parent = targetsContainer != null ? targetsContainer : transform as RectTransform;
-        var configs = config.OuterTargets;
 
-        for (var i = 0; i < configs.Count; i++)
+        for (var i = 0; i < targets.Count; i++)
         {
-            var entry = configs[i];
-            if (entry == null || string.IsNullOrWhiteSpace(entry.TargetId)) continue;
-
-            if (targetsById.ContainsKey(entry.TargetId))
-            {
-                Debug.LogWarning($"[OuterRingView] Дубликат targetId '{entry.TargetId}' в {config.name}.", this);
-                continue;
-            }
-
-            var angleRad = entry.AngleDegrees * Mathf.Deg2Rad;
-            var offset = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad)) * ringRadius;
-            var localPos = centerPosition + offset;
-            var hitRadius = entry.ResolveHitRadius(config.DefaultTargetHitRadius);
-            var requiredPower = entry.ResolveRequiredPower(config.DefaultTargetRequiredPower);
+            var zone = targets[i];
+            var localPos = centerPosition + zone.Center * hexScale;
+            var hitRadius = zone.Radius * hexScale;
 
             var node = Instantiate(targetNodePrefab, parent);
-            node.name = $"OuterTarget_{entry.TargetId}";
-            node.Initialize(entry, localPos, hitRadius, requiredPower);
+            node.name = $"OuterTarget_{zone.TargetId}";
+            node.Initialize(zone, localPos, hitRadius);
 
             spawnedTargets.Add(node);
-            targetsById[entry.TargetId] = node;
+            targetsById[zone.TargetId] = node;
+        }
+    }
+
+    public void UpdateTargetPowers(BeamTraceResult traceResult)
+    {
+        for (var i = 0; i < spawnedTargets.Count; i++)
+        {
+            var node = spawnedTargets[i];
+            if (node == null) continue;
+
+            var power = traceResult != null ? traceResult.GetTargetPower(node.TargetId) : 0f;
+            node.SetPowerState(power);
         }
     }
 

@@ -42,10 +42,10 @@ public class BeamTracer2D
         }
     }
 
-    private const float MinHitDistance = 0.5f;
+    private const float MinHitDistance = 0.01f;
     private const float MinPowerEpsilon = 0.01f;
-    private const float CrossingBlockerRadius = 0.75f;
-    private const float SharedEndpointSqrEpsilon = 4f;
+    private const float CrossingBlockerRadius = 0.0125f;
+    private const float SharedEndpointSqrEpsilon = 0.0012f;
     private const float SegmentInteriorEpsilon = 0.01f;
     private const int MaxCrossingPasses = 8;
 

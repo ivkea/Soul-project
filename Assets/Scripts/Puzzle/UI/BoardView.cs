@@ -1,9 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class BoardView : MonoBehaviour
 {
+    [Header("Системы")]
+    [SerializeField] private OpticalBoardManager boardManager;
+    [SerializeField] private BeamRendererUI beamRenderer;
+
     [Header("Ссылки сетки и кольца")]
     [SerializeField] private HexCellUI cellPrefab;
     [SerializeField] private RectTransform cellsContainer;
@@ -13,172 +18,294 @@ public class BoardView : MonoBehaviour
     [SerializeField] private BoardWallUI wallPrefab;
     [SerializeField] private RectTransform wallsContainer;
 
-    private readonly Dictionary<HexCoords, HexCellUI> cells = new();
-    private readonly List<BoardWallUI> spawnedWalls = new();
-    private readonly List<WallSegmentObstacle> wallObstacles = new();
-    private readonly HashSet<(int, int, int)> usedEdges = new();
+    [Header("Модули на доске")]
+    [SerializeField] private HexModuleUI modulePrefab;
+    [SerializeField] private RectTransform modulesContainer;
+    [SerializeField] private RectTransform modulesOpticsContainer;
 
-    public IReadOnlyDictionary<HexCoords, HexCellUI> Cells => cells;
-    public IReadOnlyList<OuterTargetNodeUI> OuterTargets =>
-        outerRingView != null ? outerRingView.Targets : Array.Empty<OuterTargetNodeUI>();
-    public IReadOnlyList<WallSegmentObstacle> WallObstacles => wallObstacles;
-    public HexCellUI CoreCell { get; private set; }
+    private readonly Dictionary<HexCoords, HexCellUI> cells = new();
+    private readonly Dictionary<HexCoords, HexModuleUI> spawnedModules = new();
+    private readonly List<HexCoords> staleModuleCoordsBuffer = new();
+    private readonly List<BoardWallUI> spawnedWalls = new();
+
+    private int lastBuiltVersion = -1;
+
+    public RectTransform ModulesContainer => modulesContainer;
     public float HexRadius { get; private set; } = 60f;
-    public float OuterRingRadius { get; private set; } = 360f;
     public bool IsBuilt { get; private set; }
 
-    public void Build(BoardConfigSO config)
+    public event Action<HexModuleUI> OnModulePointerEntered;
+    public event Action<HexModuleUI> OnModulePointerExited;
+    public event Action<HexModuleUI> OnModuleRightClicked;
+    public event Action<HexModuleUI, PointerEventData> OnModuleDragStarted;
+    public event Action<HexModuleUI, PointerEventData> OnModuleDragged;
+    public event Action<HexModuleUI, PointerEventData> OnModuleDragEnded;
+
+    private void OnEnable()
     {
-        Clear();
+        if (boardManager == null) return;
 
-        if (config == null || cellPrefab == null || cellsContainer == null) return;
+        boardManager.EnsureInitialized();
 
-        var gridRadius = config.GridRadius;
-        HexRadius = config.HexRadius;
-        OuterRingRadius = config.OuterRingRadius;
+        boardManager.OnBoardRebuilt += HandleBoardRebuilt;
+        boardManager.OnModulesChanged += HandleModulesChanged;
+        boardManager.OnDraftRecalculated += HandleTraceUpdated;
+        boardManager.OnActiveSchemeChanged += HandleTraceUpdated;
 
-        var cellSize = new Vector2(
-            HexRadius * HexCoords.Sqrt3 * config.CellFillRatio,
-            HexRadius * 2f * config.CellFillRatio);
-
-        for (var q = -gridRadius; q <= gridRadius; q++)
+        if (!IsBuilt || lastBuiltVersion != boardManager.BuildVersion)
         {
-            var rMin = Mathf.Max(-gridRadius, -q - gridRadius);
-            var rMax = Mathf.Min(gridRadius, -q + gridRadius);
-
-            for (var r = rMin; r <= rMax; r++)
-            {
-                var coords = new HexCoords(q, r);
-                var cellType = ResolveCellType(coords, config.BlockInnerRing);
-                var localPos = coords.ToLocalPosition(HexRadius);
-
-                var cell = Instantiate(cellPrefab, cellsContainer);
-                cell.name = $"Hex_{q}_{r}_{cellType}";
-                cell.Initialize(coords, cellType, localPos, cellSize);
-
-                cells[coords] = cell;
-
-                if (cellType == HexCellType.Core)
-                    CoreCell = cell;
-            }
+            RebuildFromModel();
         }
+        else
+        {
+            SyncModules();
+            SyncBeamsAndTargets();
+        }
+    }
 
-        BuildWalls(config);
+    private void OnDisable()
+    {
+        if (boardManager == null) return;
 
-        if (outerRingView != null && CoreCell != null)
-            outerRingView.Build(config, CoreCell.BoardLocalPosition);
+        boardManager.OnBoardRebuilt -= HandleBoardRebuilt;
+        boardManager.OnModulesChanged -= HandleModulesChanged;
+        boardManager.OnDraftRecalculated -= HandleTraceUpdated;
+        boardManager.OnActiveSchemeChanged -= HandleTraceUpdated;
+    }
 
-        IsBuilt = CoreCell != null;
+    private void OnDestroy()
+    {
+        ClearModules();
+    }
+
+    public HexModuleUI CreateModulePreview(OpticalModuleSO moduleData, Transform parent, int rotationStep = 0)
+    {
+        if (modulePrefab == null || moduleData == null || parent == null) return null;
+
+        var instance = Instantiate(modulePrefab, parent);
+        instance.name = $"ModulePreview_{moduleData.ModuleType}";
+        instance.Setup(moduleData, rotationStep);
+        instance.SetPreviewMode(true);
+        return instance;
+    }
+
+    public Vector3 GetModuleDragScale(RectTransform targetLayer)
+    {
+        if (modulesContainer == null || targetLayer == null)
+            return Vector3.one;
+
+        var containerScale = modulesContainer.lossyScale;
+        var layerScale = targetLayer.lossyScale;
+
+        return new Vector3(
+            Mathf.Approximately(layerScale.x, 0f) ? 1f : containerScale.x / layerScale.x,
+            Mathf.Approximately(layerScale.y, 0f) ? 1f : containerScale.y / layerScale.y,
+            1f);
     }
 
     public bool TryGetCell(HexCoords coords, out HexCellUI cell) =>
         cells.TryGetValue(coords, out cell);
 
-    public bool TryGetOuterTarget(string targetId, out OuterTargetNodeUI node)
-    {
-        if (outerRingView != null)
-            return outerRingView.TryGetTarget(targetId, out node);
+    private void HandleBoardRebuilt() => RebuildFromModel();
 
-        node = null;
-        return false;
+    private void HandleModulesChanged() => SyncModules();
+
+    private void HandleTraceUpdated(BeamTraceResult _) => SyncBeamsAndTargets();
+
+    private void RebuildFromModel()
+    {
+        ClearAll();
+
+        if (boardManager == null || !boardManager.Model.IsBuilt) return;
+        if (cellPrefab == null || cellsContainer == null) return;
+
+        var model = boardManager.Model;
+        var config = model.Config;
+        if (config == null) return;
+
+        HexRadius = Mathf.Max(1f, config.HexRadius);
+        var cellSize = new Vector2(
+            HexRadius * HexCoords.Sqrt3 * config.CellFillRatio,
+            HexRadius * 2f * config.CellFillRatio);
+
+        foreach (var pair in model.Cells)
+        {
+            var coords = pair.Key;
+            var cellType = pair.Value;
+            var localPos = coords.ToLocalPosition(HexRadius);
+
+            var cell = Instantiate(cellPrefab, cellsContainer);
+            cell.name = $"Hex_{coords.Q}_{coords.R}_{cellType}";
+            cell.Initialize(coords, cellType, localPos, cellSize);
+            cells[coords] = cell;
+        }
+
+        BuildWalls(model.Walls);
+
+        if (outerRingView != null)
+            outerRingView.Build(Vector2.zero, model.UnitOuterRingRadius * HexRadius, model.Targets, HexRadius);
+
+        IsBuilt = true;
+        lastBuiltVersion = model.BuildVersion;
+
+        SyncModules();
+        SyncBeamsAndTargets();
     }
 
-    private void BuildWalls(BoardConfigSO config)
+    private void BuildWalls(IReadOnlyList<BoardWallPlacement> walls)
     {
-        var walls = config.Walls;
-        if (walls == null || walls.Count == 0) return;
-
-        var apothem = HexRadius * HexCoords.Sqrt3 * 0.5f;
-        var totalLength = HexRadius * config.WallLengthScale;
-        var thickness = config.WallThickness;
-        var halfThickness = thickness * 0.5f;
-        var gapWidth = Mathf.Clamp(HexRadius * config.SlitGapRatio, 0f, totalLength - 2f);
+        if (wallPrefab == null || wallsContainer == null || walls == null) return;
 
         for (var i = 0; i < walls.Count; i++)
         {
-            var entry = walls[i];
-            if (entry == null) continue;
+            var wall = walls[i];
+            var wallUI = Instantiate(wallPrefab, wallsContainer);
+            wallUI.name = $"Wall_{wall.CellCoords.Q}_{wall.CellCoords.R}_{wall.Side}_{wall.WallType}";
 
-            if (!cells.TryGetValue(entry.CellCoords, out var cell))
+            var center = wall.Center * HexRadius;
+            var thickness = wall.Thickness * HexRadius;
+
+            if (wall.WallType == BoardWallType.Solid)
             {
-                Debug.LogWarning($"[BoardView] Стенка ссылается на клетку вне сетки: {entry.CellCoords}.", this);
-                continue;
-            }
-
-            var edgeKey = GetCanonicalEdgeKey(entry.CellCoords, entry.Side);
-            if (!usedEdges.Add(edgeKey))
-                continue;
-
-            var normalAngleDeg = (int)entry.Side * 60f;
-            var normalAngleRad = normalAngleDeg * Mathf.Deg2Rad;
-            var normal = new Vector2(Mathf.Cos(normalAngleRad), Mathf.Sin(normalAngleRad));
-            var tangent = new Vector2(-normal.y, normal.x);
-            var tangentAngleDeg = normalAngleDeg + 90f;
-            var edgeCenter = cell.BoardLocalPosition + normal * apothem;
-
-            if (entry.WallType == BoardWallType.Solid)
-            {
-                wallObstacles.Add(new WallSegmentObstacle(
-                    edgeCenter, tangent, normal, totalLength * 0.5f, halfThickness));
-
-                var wallUI = SpawnWallUI(entry);
-                if (wallUI != null)
-                    wallUI.SetupSolid(edgeCenter, tangentAngleDeg, totalLength, thickness);
+                wallUI.SetupSolid(center, wall.TangentAngleDeg, wall.TotalLength * HexRadius, thickness);
             }
             else
             {
-                var pillarLength = (totalLength - gapWidth) * 0.5f;
-                var pillarHalfLength = pillarLength * 0.5f;
-                var pillarOffset = (gapWidth + pillarLength) * 0.5f;
-
-                wallObstacles.Add(new WallSegmentObstacle(
-                    edgeCenter - tangent * pillarOffset, tangent, normal, pillarHalfLength, halfThickness));
-                wallObstacles.Add(new WallSegmentObstacle(
-                    edgeCenter + tangent * pillarOffset, tangent, normal, pillarHalfLength, halfThickness));
-
-                var wallUI = SpawnWallUI(entry);
-                if (wallUI != null)
-                    wallUI.SetupSlit(edgeCenter, tangentAngleDeg, pillarLength, pillarOffset, thickness);
+                wallUI.SetupSlit(
+                    center,
+                    wall.TangentAngleDeg,
+                    wall.PillarLength * HexRadius,
+                    wall.PillarOffset * HexRadius,
+                    thickness);
             }
+
+            spawnedWalls.Add(wallUI);
         }
     }
 
-    private BoardWallUI SpawnWallUI(BoardWallConfig entry)
+    private void SyncModules()
     {
-        if (wallPrefab == null || wallsContainer == null) return null;
+        if (!IsBuilt || boardManager == null) return;
 
-        var instance = Instantiate(wallPrefab, wallsContainer);
-        instance.name = $"Wall_{entry.CellCoords.Q}_{entry.CellCoords.R}_{entry.Side}_{entry.WallType}";
-        spawnedWalls.Add(instance);
-        return instance;
-    }
+        var placed = boardManager.PlacedModules;
 
-    private static (int, int, int) GetCanonicalEdgeKey(HexCoords coords, HexEdgeSide side)
-    {
-        return side switch
+        staleModuleCoordsBuffer.Clear();
+        foreach (var pair in spawnedModules)
         {
-            HexEdgeSide.Left => (coords.Q - 1, coords.R, (int)HexEdgeSide.Right),
-            HexEdgeSide.BottomLeft => (coords.Q, coords.R - 1, (int)HexEdgeSide.TopRight),
-            HexEdgeSide.BottomRight => (coords.Q + 1, coords.R - 1, (int)HexEdgeSide.TopLeft),
-            _ => (coords.Q, coords.R, (int)side)
-        };
+            if (!placed.TryGetValue(pair.Key, out var record)
+                || pair.Value == null
+                || pair.Value.ModuleData != record.ModuleData)
+            {
+                staleModuleCoordsBuffer.Add(pair.Key);
+            }
+        }
+
+        for (var i = 0; i < staleModuleCoordsBuffer.Count; i++)
+        {
+            var coords = staleModuleCoordsBuffer[i];
+            if (spawnedModules.TryGetValue(coords, out var oldModule))
+            {
+                UnsubscribeModule(oldModule);
+                if (oldModule != null)
+                    Destroy(oldModule.gameObject);
+            }
+
+            spawnedModules.Remove(coords);
+        }
+
+        foreach (var pair in placed)
+        {
+            var coords = pair.Key;
+            var record = pair.Value;
+            if (record.ModuleData == null || !cells.TryGetValue(coords, out var cell)) continue;
+
+            if (spawnedModules.TryGetValue(coords, out var existing) && existing != null)
+            {
+                existing.SetBoardPlacement(coords, cell.BoardLocalPosition, record.RotationStep);
+                existing.SetHiddenForDrag(false);
+                existing.AttachOpticsToLayer(modulesOpticsContainer);
+                continue;
+            }
+
+            if (modulePrefab == null || modulesContainer == null) continue;
+
+            var instance = Instantiate(modulePrefab, modulesContainer);
+            instance.name = $"Module_{record.ModuleData.ModuleType}";
+            instance.Setup(record.ModuleData, record.RotationStep);
+            instance.SetBoardPlacement(coords, cell.BoardLocalPosition, record.RotationStep);
+            instance.AttachOpticsToLayer(modulesOpticsContainer);
+
+            SubscribeModule(instance);
+            spawnedModules[coords] = instance;
+        }
+
+        foreach (var pair in cells)
+        {
+            if (pair.Value != null)
+                pair.Value.SetOccupied(placed.ContainsKey(pair.Key));
+        }
     }
 
-    private static HexCellType ResolveCellType(HexCoords coords, bool blockInnerRing)
+    private void SyncBeamsAndTargets()
     {
-        var dist = coords.DistanceFromCenter;
+        if (!IsBuilt || boardManager == null) return;
 
-        if (dist == 0)
-            return HexCellType.Core;
+        var draft = boardManager.DraftResult;
 
-        if (blockInnerRing && dist == 1)
-            return HexCellType.Blocked;
+        if (beamRenderer != null)
+            beamRenderer.Render(draft.Segments, HexRadius, isActiveScheme: !boardManager.HasUnappliedChanges);
 
-        return HexCellType.Buildable;
+        if (outerRingView != null)
+            outerRingView.UpdateTargetPowers(draft);
     }
 
-    private void Clear()
+    private void SubscribeModule(HexModuleUI module)
     {
+        if (module == null) return;
+
+        module.OnPointerEntered += HandleModulePointerEntered;
+        module.OnPointerExited += HandleModulePointerExited;
+        module.OnRightClicked += HandleModuleRightClicked;
+        module.OnDragStarted += HandleModuleDragStarted;
+        module.OnDragged += HandleModuleDragged;
+        module.OnDragEnded += HandleModuleDragEnded;
+    }
+
+    private void UnsubscribeModule(HexModuleUI module)
+    {
+        if (module == null) return;
+
+        module.OnPointerEntered -= HandleModulePointerEntered;
+        module.OnPointerExited -= HandleModulePointerExited;
+        module.OnRightClicked -= HandleModuleRightClicked;
+        module.OnDragStarted -= HandleModuleDragStarted;
+        module.OnDragged -= HandleModuleDragged;
+        module.OnDragEnded -= HandleModuleDragEnded;
+    }
+
+    private void HandleModulePointerEntered(HexModuleUI module) => OnModulePointerEntered?.Invoke(module);
+    private void HandleModulePointerExited(HexModuleUI module) => OnModulePointerExited?.Invoke(module);
+    private void HandleModuleRightClicked(HexModuleUI module) => OnModuleRightClicked?.Invoke(module);
+    private void HandleModuleDragStarted(HexModuleUI module, PointerEventData eventData) => OnModuleDragStarted?.Invoke(module, eventData);
+    private void HandleModuleDragged(HexModuleUI module, PointerEventData eventData) => OnModuleDragged?.Invoke(module, eventData);
+    private void HandleModuleDragEnded(HexModuleUI module, PointerEventData eventData) => OnModuleDragEnded?.Invoke(module, eventData);
+
+    private void ClearModules()
+    {
+        foreach (var pair in spawnedModules)
+        {
+            UnsubscribeModule(pair.Value);
+            if (pair.Value != null)
+                Destroy(pair.Value.gameObject);
+        }
+
+        spawnedModules.Clear();
+    }
+
+    private void ClearAll()
+    {
+        ClearModules();
+
         foreach (var pair in cells)
         {
             if (pair.Value != null)
@@ -186,7 +313,6 @@ public class BoardView : MonoBehaviour
         }
 
         cells.Clear();
-        CoreCell = null;
 
         for (var i = 0; i < spawnedWalls.Count; i++)
         {
@@ -195,11 +321,12 @@ public class BoardView : MonoBehaviour
         }
 
         spawnedWalls.Clear();
-        wallObstacles.Clear();
-        usedEdges.Clear();
 
         if (outerRingView != null)
             outerRingView.Clear();
+
+        if (beamRenderer != null)
+            beamRenderer.Clear();
 
         IsBuilt = false;
     }

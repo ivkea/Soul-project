@@ -18,11 +18,14 @@ public class HexModuleUI : MonoBehaviour,
     [Range(0.2f, 1f)]
     [SerializeField] private float dragAlpha = 0.85f;
 
-    public HexCellUI CurrentCell { get; private set; }
+    private bool isPointerDragging;
+
+    public HexCoords Coords { get; private set; }
     public OpticalModuleSO ModuleData { get; private set; }
     public int RotationStep { get; private set; }
     public float RotationAngle => -RotationStep * 60f;
-    public bool IsDragging { get; private set; }
+    public bool IsPreview { get; private set; }
+    public bool IsHiddenForDrag { get; private set; }
 
     public event Action<HexModuleUI> OnPointerEntered;
     public event Action<HexModuleUI> OnPointerExited;
@@ -37,6 +40,11 @@ public class HexModuleUI : MonoBehaviour,
         canvasGroup = GetComponent<CanvasGroup>();
     }
 
+    private void OnDisable()
+    {
+        isPointerDragging = false;
+    }
+
     private void OnDestroy()
     {
         if (opticsHolder != null && opticsHolder.parent != transform)
@@ -46,7 +54,7 @@ public class HexModuleUI : MonoBehaviour,
     public void Setup(OpticalModuleSO moduleData, int rotationStep = 0)
     {
         ModuleData = moduleData;
-        RotationStep = NormalizeRotationStep(rotationStep);
+        RotationStep = OpticalBoardModel.NormalizeRotationStep(rotationStep);
 
         if (iconImage != null)
         {
@@ -66,60 +74,60 @@ public class HexModuleUI : MonoBehaviour,
         ApplyRotationVisual();
     }
 
-    public void SetCell(HexCellUI newCell)
+    public void SetBoardPlacement(HexCoords coords, Vector2 boardLocalPosition, int rotationStep)
     {
-        if (CurrentCell != null)
-            CurrentCell.SetOccupied(false);
+        Coords = coords;
+        RotationStep = OpticalBoardModel.NormalizeRotationStep(rotationStep);
 
-        CurrentCell = newCell;
-
-        if (CurrentCell != null)
+        if (rectTransform != null)
         {
-            CurrentCell.SetOccupied(true);
-            SnapToCurrentCell();
+            rectTransform.anchoredPosition3D = new Vector3(boardLocalPosition.x, boardLocalPosition.y, 0f);
+            rectTransform.localScale = Vector3.one;
         }
+
+        ApplyRotationVisual();
     }
 
-    public void DetachFromCell()
+    public void SetRotationStep(int rotationStep)
     {
-        if (CurrentCell == null) return;
-
-        CurrentCell.SetOccupied(false);
-        CurrentCell = null;
-    }
-
-    public void SnapToCurrentCell()
-    {
-        if (CurrentCell == null || rectTransform == null) return;
-
-        var pos = CurrentCell.BoardLocalPosition;
-        rectTransform.anchoredPosition3D = new Vector3(pos.x, pos.y, 0f);
-        rectTransform.localScale = Vector3.one;
+        RotationStep = OpticalBoardModel.NormalizeRotationStep(rotationStep);
         ApplyRotationVisual();
     }
 
     public void Rotate(int stepDelta)
     {
-        RotationStep = NormalizeRotationStep(RotationStep + stepDelta);
-        ApplyRotationVisual();
+        SetRotationStep(RotationStep + stepDelta);
     }
 
-    public void SetDragging(bool dragging)
+    public void SetPreviewMode(bool preview)
     {
-        IsDragging = dragging;
+        IsPreview = preview;
 
-        if (dragging)
+        if (preview)
             ReattachOpticsToSelf();
 
         if (canvasGroup == null) return;
 
-        canvasGroup.blocksRaycasts = !dragging;
-        canvasGroup.alpha = dragging ? dragAlpha : 1f;
+        canvasGroup.blocksRaycasts = !preview;
+        canvasGroup.alpha = preview ? dragAlpha : 1f;
+    }
+
+    public void SetHiddenForDrag(bool hidden)
+    {
+        IsHiddenForDrag = hidden;
+
+        if (opticsHolder != null && opticsHolder.gameObject.activeSelf == hidden)
+            opticsHolder.gameObject.SetActive(!hidden);
+
+        if (canvasGroup == null) return;
+
+        canvasGroup.blocksRaycasts = !hidden;
+        canvasGroup.alpha = hidden ? 0f : 1f;
     }
 
     public void AttachOpticsToLayer(RectTransform opticsLayer)
     {
-        if (opticsHolder == null || opticsLayer == null || IsDragging) return;
+        if (opticsHolder == null || opticsLayer == null || IsPreview) return;
 
         if (opticsHolder.parent != opticsLayer)
             opticsHolder.SetParent(opticsLayer, worldPositionStays: false);
@@ -156,13 +164,17 @@ public class HexModuleUI : MonoBehaviour,
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData) => OnPointerEntered?.Invoke(this);
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (!IsPreview && !IsHiddenForDrag)
+            OnPointerEntered?.Invoke(this);
+    }
 
     public void OnPointerExit(PointerEventData eventData) => OnPointerExited?.Invoke(this);
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.dragging || IsDragging) return;
+        if (eventData.dragging || isPointerDragging || IsPreview || IsHiddenForDrag) return;
 
         if (eventData.button == PointerEventData.InputButton.Right)
             OnRightClicked?.Invoke(this);
@@ -170,19 +182,24 @@ public class HexModuleUI : MonoBehaviour,
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left) return;
+        if (IsPreview || IsHiddenForDrag || eventData.button != PointerEventData.InputButton.Left)
+            return;
+
+        isPointerDragging = true;
         OnDragStarted?.Invoke(this, eventData);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!IsDragging) return;
+        if (!isPointerDragging) return;
         OnDragged?.Invoke(this, eventData);
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (!IsDragging) return;
+        if (!isPointerDragging) return;
+
+        isPointerDragging = false;
         OnDragEnded?.Invoke(this, eventData);
     }
 
@@ -203,6 +220,4 @@ public class HexModuleUI : MonoBehaviour,
         opticsHolder.localRotation = rectTransform.localRotation;
         opticsHolder.localScale = rectTransform.localScale;
     }
-
-    private static int NormalizeRotationStep(int step) => ((step % 6) + 6) % 6;
 }

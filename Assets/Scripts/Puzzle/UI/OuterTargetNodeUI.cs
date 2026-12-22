@@ -30,13 +30,13 @@ public class OuterTargetNodeUI : MonoBehaviour
         backgroundImage = GetComponent<Image>();
     }
 
-    public void Initialize(OuterTargetConfig config, Vector2 localPosition, float hitRadius, float requiredPower)
+    public void Initialize(TargetZone target, Vector2 localPosition, float hitRadius)
     {
-        TargetId = config.TargetId;
-        DisplayName = config.DisplayName;
-        TargetType = config.TargetType;
+        TargetId = target.TargetId;
+        DisplayName = target.DisplayName;
+        TargetType = target.TargetType;
         HitRadius = hitRadius;
-        RequiredPower = requiredPower;
+        RequiredPower = target.RequiredPower;
         ReceivedPower = 0f;
         IsPowered = false;
 

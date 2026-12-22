@@ -8,69 +8,47 @@ public class BoardSchemeSnapshot
     public float CoreAngleDegrees { get; private set; }
     public IReadOnlyList<PlacedModuleRecord> Modules => modules;
 
-    public void Capture(float coreAngleDegrees, IReadOnlyList<HexModuleUI> placedModules)
+    public void Capture(float coreAngleDegrees, IReadOnlyDictionary<HexCoords, PlacedModuleRecord> placedModules)
     {
         CoreAngleDegrees = SnapAngle(coreAngleDegrees);
         modules.Clear();
 
         if (placedModules == null) return;
 
-        for (var i = 0; i < placedModules.Count; i++)
+        foreach (var pair in placedModules)
         {
-            var module = placedModules[i];
-            if (module == null || module.IsDragging || module.CurrentCell == null || module.ModuleData == null)
-                continue;
+            var record = pair.Value;
+            if (record.ModuleData == null) continue;
 
-            modules.Add(new PlacedModuleRecord(
-                module.CurrentCell.Coords,
-                module.ModuleData,
-                module.RotationStep));
+            modules.Add(record);
         }
     }
 
-    public bool Matches(float coreAngleDegrees, IReadOnlyList<HexModuleUI> placedModules)
+    public bool Matches(
+        float coreAngleDegrees,
+        IReadOnlyDictionary<HexCoords, PlacedModuleRecord> placedModules,
+        bool hasSuspendedModule = false)
     {
+        if (hasSuspendedModule)
+            return false;
+
         if (!Mathf.Approximately(CoreAngleDegrees, SnapAngle(coreAngleDegrees)))
             return false;
 
         if (placedModules == null)
             return modules.Count == 0;
 
-        var validCount = 0;
-        for (var i = 0; i < placedModules.Count; i++)
-        {
-            var module = placedModules[i];
-            if (module == null) continue;
-
-            if (module.IsDragging) return false;
-            if (module.CurrentCell == null || module.ModuleData == null) continue;
-
-            validCount++;
-        }
-
-        if (validCount != modules.Count)
+        if (placedModules.Count != modules.Count)
             return false;
 
         for (var i = 0; i < modules.Count; i++)
         {
             var expected = modules[i];
-            var found = false;
+            if (!placedModules.TryGetValue(expected.Coords, out var current))
+                return false;
 
-            for (var j = 0; j < placedModules.Count; j++)
-            {
-                var current = placedModules[j];
-                if (current == null || current.CurrentCell == null) continue;
-
-                if (current.CurrentCell.Coords == expected.Coords
-                    && current.ModuleData == expected.ModuleData
-                    && current.RotationStep == expected.RotationStep)
-                {
-                    found = true;
-                    break;
-                }
-            }
-
-            if (!found) return false;
+            if (current.ModuleData != expected.ModuleData || current.RotationStep != expected.RotationStep)
+                return false;
         }
 
         return true;

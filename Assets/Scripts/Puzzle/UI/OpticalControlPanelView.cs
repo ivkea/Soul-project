@@ -161,8 +161,6 @@ public class OpticalControlPanelView : MonoBehaviour
         for (var i = 0; i < targets.Count; i++)
         {
             var target = targets[i];
-            if (target == null) continue;
-
             var required = target.RequiredPower;
             var activePower = activeResult.GetTargetPower(target.TargetId);
             var draftPower = draftResult.GetTargetPower(target.TargetId);

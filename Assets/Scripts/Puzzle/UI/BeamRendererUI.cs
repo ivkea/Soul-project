@@ -22,9 +22,9 @@ public class BeamRendererUI : MonoBehaviour
         segmentsContainer = GetComponent<RectTransform>();
     }
 
-    public void Render(IReadOnlyList<BeamSegment> segments, bool isActiveScheme = false)
+    public void Render(IReadOnlyList<BeamSegment> segments, float positionScale = 1f, bool isActiveScheme = false)
     {
-        if (segmentPrefab == null || segmentsContainer == null) return;
+        if (segmentPrefab == null || segmentsContainer == null || segments == null) return;
 
         var color = isActiveScheme ? activeColor : draftColor;
         var thickness = isActiveScheme ? activeThickness : draftThickness;
@@ -38,7 +38,7 @@ public class BeamRendererUI : MonoBehaviour
             {
                 var data = segments[i];
                 segUI.gameObject.SetActive(true);
-                segUI.Setup(data.Start, data.End, thickness, color);
+                segUI.Setup(data.Start * positionScale, data.End * positionScale, thickness, color);
             }
             else
             {

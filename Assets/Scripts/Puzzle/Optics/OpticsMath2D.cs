@@ -255,7 +255,7 @@ public static class OpticsMath2D
         var tExit = float.PositiveInfinity;
         var bestNormal = Vector2.zero;
         var tiedNormalSum = Vector2.zero;
-        var vertexTieEpsilon = Mathf.Max(0.25f, circumradius * 0.04f);
+        var vertexTieEpsilon = Mathf.Max(0.004f, circumradius * 0.04f);
 
         if (!ClipRayAgainstHalfSpace(delta, rayDir, n0, inradius, vertexTieEpsilon, ref tEnter, ref tExit, ref bestNormal, ref tiedNormalSum)
             || !ClipRayAgainstHalfSpace(delta, rayDir, n1, inradius, vertexTieEpsilon, ref tEnter, ref tExit, ref bestNormal, ref tiedNormalSum)
