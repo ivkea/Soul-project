@@ -5,7 +5,7 @@ public class NightmareGraphPreviewer : MonoBehaviour
 {
     [Header("Конфиг")]
     [SerializeField] private NightmareGenerationConfigSO config;
-    [SerializeField] private bool generateOnStart = true;
+    [SerializeField] private bool generateOnStart = false;
 
     [Header("Цвета Gizmos")]
     [SerializeField] private Color portalColor = new(0.25f, 0.85f, 0.45f, 0.8f);

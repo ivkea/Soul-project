@@ -10,6 +10,12 @@ public class InventoryItemInstance
     public Vector2Int Origin { get; private set; }
     public int RotationSteps { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        nextInstanceId = 1;
+    }
+
     public InventoryItemInstance(ItemSO itemData, int stackCount = 1)
     {
         InstanceId = nextInstanceId++;

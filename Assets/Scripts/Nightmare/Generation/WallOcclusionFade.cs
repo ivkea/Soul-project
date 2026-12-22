@@ -54,7 +54,7 @@ public class WallOcclusionFade : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.isTrigger) return;
-        if (!other.TryGetComponent(out PlayerMovementController _)) return;
+        if (!other.TryGetComponent(out IPlayerActor _)) return;
 
         overlapCount++;
         targetMultiplier = fadedAlphaMultiplier;
@@ -63,7 +63,7 @@ public class WallOcclusionFade : MonoBehaviour
     private void OnTriggerExit2D(Collider2D other)
     {
         if (other.isTrigger) return;
-        if (!other.TryGetComponent(out PlayerMovementController _)) return;
+        if (!other.TryGetComponent(out IPlayerActor _)) return;
 
         overlapCount = Mathf.Max(0, overlapCount - 1);
         if (overlapCount == 0)

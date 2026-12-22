@@ -26,7 +26,7 @@ public class PortalTrigger : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.TryGetComponent(out PlayerMovementController _)) return;
+        if (!other.TryGetComponent(out IPlayerActor _)) return;
         OnPortalTriggered?.Invoke(portalType);
     }
 }

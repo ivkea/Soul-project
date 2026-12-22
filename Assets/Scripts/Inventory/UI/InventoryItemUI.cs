@@ -47,7 +47,8 @@ public class InventoryItemUI : MonoBehaviour
             cellSpacing,
             applyGridPosition: true);
 
-        SetDimmed(false);
+        if (canvasGroup != null)
+            canvasGroup.alpha = 1f;
     }
 
     public void SetupPreview(
@@ -68,12 +69,6 @@ public class InventoryItemUI : MonoBehaviour
             cellSize,
             cellSpacing,
             applyGridPosition: false);
-    }
-
-    public void SetDimmed(bool dimmed, float dimmedAlpha = 0.35f)
-    {
-        if (canvasGroup != null)
-            canvasGroup.alpha = dimmed ? dimmedAlpha : 1f;
     }
 
     private void ApplyVisual(

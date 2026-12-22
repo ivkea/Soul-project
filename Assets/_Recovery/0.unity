@@ -3044,7 +3044,6 @@ MonoBehaviour:
   - {fileID: 1900490357}
   - {fileID: 1531288722}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -3063,7 +3062,8 @@ MonoBehaviour:
   - {fileID: 963092364}
   - {fileID: 1277426366}
   - {fileID: 817148785}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &65105626
 GameObject:
   m_ObjectHideFlags: 0
@@ -6024,7 +6024,6 @@ MonoBehaviour:
   - {fileID: 454064926}
   - {fileID: 1607861217}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -6043,7 +6042,8 @@ MonoBehaviour:
   - {fileID: 1086192157}
   - {fileID: 1973238901}
   - {fileID: 771643376}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &152224949
 GameObject:
   m_ObjectHideFlags: 0
@@ -9733,7 +9733,6 @@ MonoBehaviour:
   - {fileID: 1743743363}
   - {fileID: 1753123634}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -9752,7 +9751,8 @@ MonoBehaviour:
   - {fileID: 1500173321}
   - {fileID: 464961388}
   - {fileID: 1535088437}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &257941285
 GameObject:
   m_ObjectHideFlags: 0
@@ -11064,7 +11064,6 @@ MonoBehaviour:
   - {fileID: 1638032492}
   - {fileID: 1960552093}
   playerSpawnPoint: {fileID: 1323859771}
-  exitPortalTrigger: {fileID: 1701259403}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -11083,7 +11082,8 @@ MonoBehaviour:
   - {fileID: 1890070002}
   - {fileID: 1266077589}
   - {fileID: 2084860701}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &294188384
 GameObject:
   m_ObjectHideFlags: 0
@@ -21605,8 +21605,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4beeae0244ccf44baebf10774cb6298, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraShake
-  defaultIntensity: 0.25
-  defaultDuration: 0.2
 --- !u!1 &519979664
 GameObject:
   m_ObjectHideFlags: 0
@@ -25561,7 +25559,6 @@ MonoBehaviour:
   - {fileID: 378651919}
   - {fileID: 1101794885}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -25580,7 +25577,8 @@ MonoBehaviour:
   - {fileID: 1134214732}
   - {fileID: 775764993}
   - {fileID: 103980668}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &591936516
 GameObject:
   m_ObjectHideFlags: 0
@@ -29908,7 +29906,6 @@ MonoBehaviour:
   - {fileID: 1682718958}
   - {fileID: 1443959643}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -29927,7 +29924,8 @@ MonoBehaviour:
   - {fileID: 1562096714}
   - {fileID: 687424298}
   - {fileID: 2001474538}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &703005650
 GameObject:
   m_ObjectHideFlags: 0
@@ -32107,7 +32105,6 @@ GameObject:
   - component: {fileID: 768632419}
   - component: {fileID: 768632425}
   - component: {fileID: 768632418}
-  - component: {fileID: 768632422}
   - component: {fileID: 768632424}
   - component: {fileID: 768632423}
   - component: {fileID: 768632426}
@@ -32138,13 +32135,17 @@ MonoBehaviour:
   rb: {fileID: 768632419}
   movementLock: {fileID: 1788267647}
   treeManager: {fileID: 1788267642}
+  moveAction: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  sprintAction: {fileID: -7471211009204490832, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  stealthAction: {fileID: 7040659881675835329, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  toggleStealth: 0
   baseWalkSpeed: 5
   sprintSpeedMultiplier: 1.6
   stealthSpeedMultiplier: 0.5
   baseWalkNoise: 4
   sprintNoiseMultiplier: 2
   stealthNoiseMultiplier: 0.35
-  toggleStealth: 0
+  noiseEmitInterval: 0.35
 --- !u!50 &768632419
 Rigidbody2D:
   serializedVersion: 5
@@ -32246,36 +32247,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &768632422
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 768632417}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
-  m_Actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
-  m_NotificationBehavior: 0
-  m_UIInputModule: {fileID: 0}
-  m_DeviceLostEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_DeviceRegainedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ControlsChangedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ActionEvents: []
-  m_NeverAutoSwitchControlSchemes: 0
-  m_DefaultControlScheme: Keyboard&Mouse
-  m_DefaultActionMap: Player
-  m_SplitScreenIndex: -1
-  m_Camera: {fileID: 0}
 --- !u!114 &768632423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32384,7 +32355,10 @@ MonoBehaviour:
   backpackContainer: {fileID: 768632427}
   movementLock: {fileID: 1788267647}
   dragController: {fileID: 1830865767}
-  slotActions: []
+  slotActions:
+  - {fileID: 4535602681546708261, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  - {fileID: 5861569607137924076, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+  - {fileID: 3147732034092602902, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!114 &768632429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35161,7 +35135,6 @@ MonoBehaviour:
   - {fileID: 1838140933}
   - {fileID: 1890643660}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -35180,7 +35153,8 @@ MonoBehaviour:
   - {fileID: 500673689}
   - {fileID: 1043751322}
   - {fileID: 1891304557}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &855429514
 GameObject:
   m_ObjectHideFlags: 0
@@ -37930,7 +37904,6 @@ MonoBehaviour:
   - {fileID: 933795839}
   - {fileID: 2087483576}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -37949,7 +37922,8 @@ MonoBehaviour:
   - {fileID: 1982802886}
   - {fileID: 182907870}
   - {fileID: 1077141768}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &919648721
 GameObject:
   m_ObjectHideFlags: 0
@@ -49837,7 +49811,6 @@ MonoBehaviour:
   - {fileID: 727222224}
   - {fileID: 1297983907}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -49856,7 +49829,8 @@ MonoBehaviour:
   - {fileID: 1943367084}
   - {fileID: 1188604849}
   - {fileID: 344374629}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &1235988190
 GameObject:
   m_ObjectHideFlags: 0
@@ -60509,7 +60483,6 @@ MonoBehaviour:
   - {fileID: 1960304783}
   - {fileID: 1205194042}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -60528,7 +60501,8 @@ MonoBehaviour:
   - {fileID: 1145225217}
   - {fileID: 149834698}
   - {fileID: 1765661298}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &1508728929
 GameObject:
   m_ObjectHideFlags: 0
@@ -61002,7 +60976,6 @@ MonoBehaviour:
   - {fileID: 1364464363}
   - {fileID: 1934122684}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -61021,7 +60994,8 @@ MonoBehaviour:
   - {fileID: 1174401037}
   - {fileID: 2108294972}
   - {fileID: 1687225144}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &1517938423
 GameObject:
   m_ObjectHideFlags: 0
@@ -67394,7 +67368,6 @@ MonoBehaviour:
   - {fileID: 628039838}
   - {fileID: 1484334759}
   playerSpawnPoint: {fileID: 0}
-  exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
   northBoundaryObjects:
@@ -67413,7 +67386,8 @@ MonoBehaviour:
   - {fileID: 1381903967}
   - {fileID: 812951764}
   - {fileID: 1101803574}
-  gizmoRoomSize: {x: 16, y: 12}
+  gizmoConfig: {fileID: 0}
+  fallbackGizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &1682718956
 GameObject:
   m_ObjectHideFlags: 0
@@ -74504,7 +74478,7 @@ MonoBehaviour:
   dragGhost: {fileID: 1429011040}
   rotateClockwiseAction: {fileID: 4319032903817894107, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   rotateCounterClockwiseAction: {fileID: -7008780054642370183, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
-  rotateWithRightClick: 1
+  secondaryRotateAction: {fileID: -4090225696740746782, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   dragThresholdPixels: 10
 --- !u!1 &1833774664
 GameObject:

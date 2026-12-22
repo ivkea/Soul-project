@@ -12,7 +12,6 @@ public class NightmareRoom : MonoBehaviour
     [Header("Стыки и точки")]
     [SerializeField] private RoomDoorway[] doorways;
     [SerializeField] private Transform playerSpawnPoint;
-    [SerializeField] private PortalTrigger exitPortalTrigger;
     [SerializeField] private AmberSpawnPoint[] amberSpawnPoints;
     [SerializeField] private Transform[] enemySpawnPoints;
 
@@ -21,11 +20,11 @@ public class NightmareRoom : MonoBehaviour
     [SerializeField] private GameObject[] eastBoundaryObjects;
 
     [Header("Отладка габаритов (только Gizmos)")]
-    [SerializeField] private Vector2 gizmoRoomSize = new(16f, 12f);
+    [SerializeField] private NightmareGenerationConfigSO gizmoConfig;
+    [SerializeField] private Vector2 fallbackGizmoRoomSize = new(16f, 12f);
 
     public RoomRole RoomRole => roomRole;
     public RoomDirection AllowedDirections => allowedDirections;
-    public PortalTrigger ExitPortalTrigger => exitPortalTrigger;
     public IReadOnlyList<AmberSpawnPoint> AmberSpawnPoints => amberSpawnPoints;
     public IReadOnlyList<Transform> EnemySpawnPoints => enemySpawnPoints;
 
@@ -35,7 +34,6 @@ public class NightmareRoom : MonoBehaviour
     private void Reset()
     {
         doorways = GetComponentsInChildren<RoomDoorway>(true);
-        exitPortalTrigger = GetComponentInChildren<PortalTrigger>(true);
         amberSpawnPoints = GetComponentsInChildren<AmberSpawnPoint>(true);
     }
 
@@ -133,6 +131,7 @@ public class NightmareRoom : MonoBehaviour
             _ => new Color(0.7f, 0.8f, 1f, 0.7f)
         };
 
-        Gizmos.DrawWireCube(transform.position, new Vector3(gizmoRoomSize.x, gizmoRoomSize.y, 0.1f));
+        var size = gizmoConfig != null ? gizmoConfig.RoomWorldSize : fallbackGizmoRoomSize;
+        Gizmos.DrawWireCube(transform.position, new Vector3(size.x, size.y, 0.1f));
     }
 }
