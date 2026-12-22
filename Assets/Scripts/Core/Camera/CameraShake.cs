@@ -2,9 +2,6 @@
 
 public class CameraShake : MonoBehaviour
 {
-    [SerializeField] private float defaultIntensity = 0.25f;
-    [SerializeField] private float defaultDuration = 0.2f;
-
     private Vector3 baseLocalPosition;
     private float shakeTimer;
     private float currentDuration;
@@ -33,8 +30,6 @@ public class CameraShake : MonoBehaviour
 
         transform.localPosition = baseLocalPosition + new Vector3(offset.x, offset.y, 0f);
     }
-
-    public void Shake() => Shake(defaultIntensity, defaultDuration);
 
     public void Shake(float intensity, float duration)
     {
