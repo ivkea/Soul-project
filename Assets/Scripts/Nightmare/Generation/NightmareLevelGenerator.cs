@@ -3,6 +3,18 @@ using UnityEngine;
 
 public class NightmareLevelGenerator : MonoBehaviour
 {
+    private readonly struct AmberCandidate
+    {
+        public NightmareRoom Room { get; }
+        public AmberSpawnPoint Point { get; }
+
+        public AmberCandidate(NightmareRoom room, AmberSpawnPoint point)
+        {
+            Room = room;
+            Point = point;
+        }
+    }
+
     [Header("Конфигурация генерации")]
     [SerializeField] private NightmareGenerationConfigSO config;
     [Tooltip("Родительский контейнер для комнат. Если пусто — комнаты создаются внутри этого объекта.")]
@@ -10,7 +22,11 @@ public class NightmareLevelGenerator : MonoBehaviour
 
     private readonly NightmareGraphGenerator graphGenerator = new();
     private readonly List<NightmareRoom> spawnedRooms = new();
+    private readonly List<AmberPickup> spawnedAmberPickups = new();
     private readonly List<NightmareRoom> matchingPoolBuffer = new(8);
+    private readonly List<AmberSpawnPoint> roomSpawnPointsBuffer = new(16);
+    private readonly List<AmberCandidate> randomAmberCandidates = new(64);
+    private readonly Dictionary<NightmareRoom, int> randomSpawnsPerRoom = new();
 
     public NightmareGenerationConfigSO Config => config;
     public Transform RoomsRoot => roomsContainer != null ? roomsContainer : transform;
@@ -18,6 +34,7 @@ public class NightmareLevelGenerator : MonoBehaviour
     public NightmareRoom PortalRoom { get; private set; }
     public NightmareRoom RootRoom { get; private set; }
     public IReadOnlyList<NightmareRoom> SpawnedRooms => spawnedRooms;
+    public IReadOnlyList<AmberPickup> SpawnedAmberPickups => spawnedAmberPickups;
     public bool HasGeneratedLevel => spawnedRooms.Count > 0;
 
     public Vector3 PlayerSpawnPosition =>
@@ -71,8 +88,11 @@ public class NightmareLevelGenerator : MonoBehaviour
                 RootRoom = room;
         }
 
+        var amberRng = new System.Random(CurrentGraph.Seed ^ 0x2F6E2B1);
+        SpawnAmberPickups(amberRng, out var manualCount, out var randomCount);
+
         Debug.Log(
-            $"[Кошмар] Сгенерирован уровень: seed={CurrentGraph.Seed}, комнат={spawnedRooms.Count}, дистанция до Корня={CurrentGraph.RootNode?.DistanceFromPortal ?? -1}",
+            $"[Кошмар] Сгенерирован уровень: seed={CurrentGraph.Seed}, комнат={spawnedRooms.Count}, до Корня={CurrentGraph.RootNode?.DistanceFromPortal ?? -1}, янтаря={spawnedAmberPickups.Count} (ручных: {manualCount}, случ.: {randomCount})",
             this);
 
         return spawnedRooms.Count > 0;
@@ -102,25 +122,122 @@ public class NightmareLevelGenerator : MonoBehaviour
         }
 
         spawnedRooms.Clear();
+        spawnedAmberPickups.Clear();
         PortalRoom = null;
         RootRoom = null;
         CurrentGraph = null;
     }
 
-    private static void DestroyRoomObject(GameObject roomObject)
+    private void SpawnAmberPickups(System.Random rng, out int manualSpawned, out int randomSpawned)
     {
-        if (roomObject == null) return;
+        manualSpawned = 0;
+        randomSpawned = 0;
 
-        if (Application.isPlaying)
+        randomAmberCandidates.Clear();
+        randomSpawnsPerRoom.Clear();
+
+        for (var i = 0; i < spawnedRooms.Count; i++)
         {
-            roomObject.SetActive(false);
-            roomObject.transform.SetParent(null);
-            Destroy(roomObject);
+            var room = spawnedRooms[i];
+            if (room == null) continue;
+
+            roomSpawnPointsBuffer.Clear();
+            room.CollectActiveAmberSpawnPoints(roomSpawnPointsBuffer);
+
+            for (var p = 0; p < roomSpawnPointsBuffer.Count; p++)
+            {
+                var point = roomSpawnPointsBuffer[p];
+                if (point == null) continue;
+
+                if (point.SpawnMode == AmberSpawnMode.GuaranteedManual)
+                {
+                    if (TrySpawnAmberAt(room, point))
+                        manualSpawned++;
+                }
+                else
+                {
+                    if (config.SkipRandomAmberInPortalRoom && room.RoomRole == RoomRole.Portal)
+                        continue;
+
+                    randomAmberCandidates.Add(new AmberCandidate(room, point));
+                }
+            }
         }
-        else
+
+        var targetRandomCount = rng.Next(config.MinRandomAmberSpawns, config.MaxRandomAmberSpawns + 1);
+        var maxPerRoom = config.MaxRandomAmberPerRoom;
+
+        while (randomSpawned < targetRandomCount && randomAmberCandidates.Count > 0)
         {
-            DestroyImmediate(roomObject);
+            var pickIndex = PickWeightedCandidateIndex(randomAmberCandidates, rng);
+            if (pickIndex < 0) break;
+
+            var candidate = randomAmberCandidates[pickIndex];
+            randomAmberCandidates.RemoveAt(pickIndex);
+
+            if (maxPerRoom > 0)
+            {
+                randomSpawnsPerRoom.TryGetValue(candidate.Room, out var roomCount);
+                if (roomCount >= maxPerRoom)
+                    continue;
+
+                if (TrySpawnAmberAt(candidate.Room, candidate.Point))
+                {
+                    randomSpawnsPerRoom[candidate.Room] = roomCount + 1;
+                    randomSpawned++;
+                }
+            }
+            else if (TrySpawnAmberAt(candidate.Room, candidate.Point))
+            {
+                randomSpawned++;
+            }
         }
+    }
+
+    private bool TrySpawnAmberAt(NightmareRoom room, AmberSpawnPoint point)
+    {
+        var prefab = point.CustomPickupPrefab != null
+            ? point.CustomPickupPrefab
+            : config.DefaultAmberPrefab;
+
+        if (prefab == null)
+        {
+            Debug.LogWarning("[NightmareLevelGenerator] Не назначен DefaultAmberPrefab в конфиге.", this);
+            return false;
+        }
+
+        var pickup = Instantiate(prefab, point.transform.position, Quaternion.identity, room.transform);
+        pickup.name = $"AmberPickup_{point.name}";
+
+        if (point.CustomAmberAmount > 0)
+            pickup.ConfigureAmount(point.CustomAmberAmount);
+
+        spawnedAmberPickups.Add(pickup);
+        return true;
+    }
+
+    private static int PickWeightedCandidateIndex(List<AmberCandidate> candidates, System.Random rng)
+    {
+        if (candidates.Count == 0) return -1;
+
+        var totalWeight = 0f;
+        for (var i = 0; i < candidates.Count; i++)
+            totalWeight += candidates[i].Point.SpawnWeight;
+
+        if (totalWeight <= 0f)
+            return rng.Next(candidates.Count);
+
+        var roll = (float)(rng.NextDouble() * totalWeight);
+        var cumulative = 0f;
+
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            cumulative += candidates[i].Point.SpawnWeight;
+            if (roll <= cumulative)
+                return i;
+        }
+
+        return candidates.Count - 1;
     }
 
     private NightmareRoom PickRoomPrefab(NightmareRoomNode node, System.Random rng)
@@ -164,6 +281,22 @@ public class NightmareLevelGenerator : MonoBehaviour
         {
             if (allPortals[i] != null)
                 allPortals[i].Initialize(loopManager);
+        }
+    }
+
+    private static void DestroyRoomObject(GameObject roomObject)
+    {
+        if (roomObject == null) return;
+
+        if (Application.isPlaying)
+        {
+            roomObject.SetActive(false);
+            roomObject.transform.SetParent(null);
+            Destroy(roomObject);
+        }
+        else
+        {
+            DestroyImmediate(roomObject);
         }
     }
 

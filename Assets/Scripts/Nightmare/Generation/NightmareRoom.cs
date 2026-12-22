@@ -13,6 +13,7 @@ public class NightmareRoom : MonoBehaviour
     [SerializeField] private RoomDoorway[] doorways;
     [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private PortalTrigger exitPortalTrigger;
+    [SerializeField] private AmberSpawnPoint[] amberSpawnPoints;
     [SerializeField] private Transform[] enemySpawnPoints;
 
     [Header("Отладка габаритов (только Gizmos)")]
@@ -21,6 +22,7 @@ public class NightmareRoom : MonoBehaviour
     public RoomRole RoomRole => roomRole;
     public RoomDirection AllowedDirections => allowedDirections;
     public PortalTrigger ExitPortalTrigger => exitPortalTrigger;
+    public IReadOnlyList<AmberSpawnPoint> AmberSpawnPoints => amberSpawnPoints;
     public IReadOnlyList<Transform> EnemySpawnPoints => enemySpawnPoints;
 
     public Vector2Int GridCoords { get; private set; }
@@ -30,6 +32,7 @@ public class NightmareRoom : MonoBehaviour
     {
         doorways = GetComponentsInChildren<RoomDoorway>(true);
         exitPortalTrigger = GetComponentInChildren<PortalTrigger>(true);
+        amberSpawnPoints = GetComponentsInChildren<AmberSpawnPoint>(true);
     }
 
     public bool SupportsDirections(RoomDirection requiredDirections) =>
@@ -56,6 +59,30 @@ public class NightmareRoom : MonoBehaviour
 
             var shouldOpen = (openDirections & doorway.Direction) == doorway.Direction;
             doorway.SetOpen(shouldOpen);
+        }
+    }
+
+    public void CollectActiveAmberSpawnPoints(List<AmberSpawnPoint> buffer)
+    {
+        if (buffer == null) return;
+
+        if (amberSpawnPoints != null && amberSpawnPoints.Length > 0)
+        {
+            for (var i = 0; i < amberSpawnPoints.Length; i++)
+            {
+                var point = amberSpawnPoints[i];
+                if (point != null && point.isActiveAndEnabled)
+                    buffer.Add(point);
+            }
+
+            return;
+        }
+
+        var found = GetComponentsInChildren<AmberSpawnPoint>(false);
+        for (var i = 0; i < found.Length; i++)
+        {
+            if (found[i] != null && found[i].isActiveAndEnabled)
+                buffer.Add(found[i]);
         }
     }
 
