@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 24_QuietCover
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: QuietCover
+  title: "\u0422\u0438\u0445\u043E\u0435 \u0443\u043A\u0440\u044B\u0442\u0438\u0435"
+  description: 
+  maxLevel: 1
+  baseCost: 20
+  costMultiplier: 1
+  coordinates:
+    radius: 295
+    angleDegrees: 27
+  modifiers:
+  - statType: 13
+    valuePerLevel: 1
+    valuesByRank: []
+    walkSprintPercent: 0
+  logicMode: 1
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: eecec88f3c0442b40ad55e625606c739, type: 2}
+    requiredLevel: 1
+  - requiredNode: {fileID: 11400000, guid: 602bc27fc8e9a5d408a68b0b1fdee1f9, type: 2}
+    requiredLevel: 1

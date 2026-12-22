@@ -11,11 +11,14 @@ public class CurrencyManager : MonoBehaviour
     [SerializeField] private GameSaveService saveService;
     [SerializeField] private bool persistBalances = true;
 
-    [Header("Стартовые балансы")]
+    // [INDROWSE-20]
+    [Header("Стартовый запас янтаря")]
+    // [/INDROWSE-20]
     [Min(0)]
     [SerializeField] private int startingSleepAmber = 100;
-    [Min(0)]
-    [SerializeField] private int startingPureLight = 0;
+    // [INDROWSE-20] Сохраняем старые записи в файле без обмена их на янтарь.
+    // Единственная игровая валюта во всех операциях — SleepAmber.
+    // [/INDROWSE-20]
 
     private readonly Dictionary<CurrencyType, int> balances = new();
     private ISaveService activeSaveService;
@@ -36,18 +39,24 @@ public class CurrencyManager : MonoBehaviour
     public int GetBalance(CurrencyType type)
     {
         EnsureInitialized();
-        return balances.TryGetValue(type, out var value) ? value : 0;
+        // [INDROWSE-20]
+        return type == CurrencyType.SleepAmber && balances.TryGetValue(type, out var value) ? value : 0;
+        // [/INDROWSE-20]
     }
 
     public bool CanAfford(CurrencyType type, int amount)
     {
-        if (amount < 0) return false;
+        // [INDROWSE-20]
+        if (type != CurrencyType.SleepAmber || amount < 0) return false;
+        // [/INDROWSE-20]
         return GetBalance(type) >= amount;
     }
 
     public bool TrySpend(CurrencyType type, int amount)
     {
-        if (amount < 0) return false;
+        // [INDROWSE-20]
+        if (type != CurrencyType.SleepAmber || amount < 0) return false;
+        // [/INDROWSE-20]
         if (amount == 0) return true;
 
         EnsureInitialized();
@@ -63,10 +72,14 @@ public class CurrencyManager : MonoBehaviour
 
     public void AddCurrency(CurrencyType type, int amount)
     {
-        if (amount <= 0) return;
+        // [INDROWSE-20]
+        if (type != CurrencyType.SleepAmber || amount <= 0) return;
+        // [/INDROWSE-20]
 
         EnsureInitialized();
-        var next = GetBalance(type) + amount;
+        // [INDROWSE-20] Переполнение не должно обнулять кошелёк при загрузке.
+        var next = (int)Math.Min(int.MaxValue, (long)GetBalance(type) + amount);
+        // [/INDROWSE-20]
         balances[type] = next;
         SaveBalances();
         OnBalanceChanged?.Invoke(type, next);
@@ -94,8 +107,10 @@ public class CurrencyManager : MonoBehaviour
 
     private void ApplyStartingBalances()
     {
+        // [INDROWSE-20] Существующие записи загружаются в LoadBalances.
+        balances.Clear();
         balances[CurrencyType.SleepAmber] = Mathf.Max(0, startingSleepAmber);
-        balances[CurrencyType.PureLight] = Mathf.Max(0, startingPureLight);
+        // [/INDROWSE-20]
     }
 
     private void LoadBalances()

@@ -14,7 +14,9 @@ public class GameHudView : MonoBehaviour
     [SerializeField] private Slider oilSlider;
     [SerializeField] private TMP_Text bagAmberText;
     [SerializeField] private TMP_Text bankAmberText;
-    [SerializeField] private TMP_Text pureLightText;
+    // [INDROWSE-20] Старая ссылка нужна, чтобы убрать дублирующий счётчик на старых сценах.
+    [SerializeField, HideInInspector] private TMP_Text pureLightText;
+    // [/INDROWSE-20]
     [SerializeField] private TMP_Text statusMessageText;
 
     [Header("Тексты статуса")]
@@ -72,8 +74,9 @@ public class GameHudView : MonoBehaviour
 
         if (currencyManager != null)
         {
+            // [INDROWSE-20] Второго баланса больше нет.
             UpdateBankUI(currencyManager.GetBalance(CurrencyType.SleepAmber));
-            UpdatePureLightUI(currencyManager.GetBalance(CurrencyType.PureLight));
+            // [/INDROWSE-20]
         }
 
         if (loopManager != null)
@@ -85,10 +88,10 @@ public class GameHudView : MonoBehaviour
 
     private void HandleBalanceChanged(CurrencyType type, int balance)
     {
+        // [INDROWSE-20] Обновляем только янтарь.
         if (type == CurrencyType.SleepAmber)
             UpdateBankUI(balance);
-        else if (type == CurrencyType.PureLight)
-            UpdatePureLightUI(balance);
+        // [/INDROWSE-20]
     }
 
     private void HandleNightmareStateChanged(bool isInNightmare)
@@ -124,7 +127,9 @@ public class GameHudView : MonoBehaviour
         {
             RunEndType.MainExit => $"Основной выход! Вынесено Янтаря: +{result.savedAmber}",
             RunEndType.EmergencyExit => $"Аварийный выход! Сохранено: +{result.savedAmber} (потеряно {result.lostAmber})",
-            RunEndType.Defeat => $"Поражение: погас фонарь! Потеряно Янтаря: {result.lostAmber}",
+            // [INDROWSE-20] 44. Видно, сколько спасла подкладка.
+            RunEndType.Defeat => $"Фонарь погас! Сохранено янтаря +{result.savedAmber}, потеряно {result.lostAmber}",
+            // [/INDROWSE-20]
             _ => string.Empty
         };
     }
@@ -143,14 +148,13 @@ public class GameHudView : MonoBehaviour
 
     private void UpdateBankUI(int balance)
     {
-        if (bankAmberText != null)
-            bankAmberText.text = $"Янтарь: {balance}";
-    }
-
-    private void UpdatePureLightUI(int balance)
-    {
-        if (pureLightText != null)
-            pureLightText.text = $"Свет: {balance}";
+        // [INDROWSE-20] Не выключаем объект HUD, на нём могут быть другие компоненты.
+        var label = bankAmberText != null ? bankAmberText : pureLightText;
+        if (label != null) label.text = $"Янтарь: {balance}";
+        if (pureLightText != null && pureLightText != label && pureLightText != bagAmberText
+            && pureLightText != statusMessageText)
+            pureLightText.text = string.Empty;
+        // [/INDROWSE-20]
     }
 
     private void UpdateStatusUI(string message)

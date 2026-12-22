@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 15_HotBeam
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: HotBeam
+  title: "\u0416\u0430\u0440\u043A\u0438\u0439 \u043B\u0443\u0447"
+  description: 
+  maxLevel: 1
+  baseCost: 20
+  costMultiplier: 1
+  coordinates:
+    radius: 265
+    angleDegrees: 170
+  modifiers:
+  - statType: 10
+    valuePerLevel: 10
+    valuesByRank: []
+    walkSprintPercent: 0
+  logicMode: 0
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: 58b57fbc4c805f55a5ed4455d1dbf269, type: 2}
+    requiredLevel: 1

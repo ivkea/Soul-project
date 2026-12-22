@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 44_HiddenLining
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: HiddenLining
+  title: "\u0414\u0432\u043E\u0439\u043D\u043E\u0435 \u0434\u043D\u043E"
+  description: 
+  maxLevel: 3
+  baseCost: 20
+  costMultiplier: 1.6
+  coordinates:
+    radius: 295
+    angleDegrees: 333
+  modifiers:
+  - statType: 23
+    valuePerLevel: 0
+    valuesByRank:
+    - 0.10
+    - 0.15
+    - 0.20
+    walkSprintPercent: 0
+  logicMode: 1
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: 6ea968c579aa50d58b45c64dc5ab2a6e, type: 2}
+    requiredLevel: 1
+  - requiredNode: {fileID: 11400000, guid: 794e5f21a80955ea8137bf6486d0d923, type: 2}
+    requiredLevel: 1

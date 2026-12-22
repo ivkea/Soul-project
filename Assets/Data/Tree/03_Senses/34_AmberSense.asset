@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 34_AmberSense
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: AmberSense
+  title: "\u042F\u043D\u0442\u0430\u0440\u043D\u043E\u0435 \u0447\u0443\u0442\u044C\u0451"
+  description: 
+  maxLevel: 3
+  baseCost: 20
+  costMultiplier: 1.6
+  coordinates:
+    radius: 295
+    angleDegrees: 207
+  modifiers:
+  - statType: 19
+    valuePerLevel: 0.5
+    valuesByRank: []
+    walkSprintPercent: 0
+  logicMode: 1
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: f5f7225eb2ff57fd97140f4fdcd97ef8, type: 2}
+    requiredLevel: 1
+  - requiredNode: {fileID: 11400000, guid: 9aada371249050a98aa15cc06d2968b2, type: 2}
+    requiredLevel: 1

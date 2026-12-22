@@ -34,6 +34,11 @@ public class PlayerMovementController : MonoBehaviour
     public float CurrentNoiseRadius { get; private set; }
     public bool IsMovementLocked => movementLock != null && movementLock.IsLocked;
 
+    // [INDROWSE-20]
+    // В укрытии недоступно движение. PlayerInteractor всё ещё принимает выход.
+    public bool InIndrowseCover { get; internal set; }
+    // [/INDROWSE-20]
+
     private void Reset()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -104,7 +109,9 @@ public class PlayerMovementController : MonoBehaviour
 
     private void Update()
     {
-        if (IsMovementLocked)
+        // [INDROWSE-20]
+        if (IsMovementLocked || InIndrowseCover)
+        // [/INDROWSE-20]
         {
             CurrentNoiseRadius = 0f;
             return;
@@ -118,7 +125,9 @@ public class PlayerMovementController : MonoBehaviour
     {
         if (rb == null) return;
 
-        rb.linearVelocity = IsMovementLocked ? Vector2.zero : moveInput * CurrentSpeed;
+        // [INDROWSE-20]
+        rb.linearVelocity = IsMovementLocked || InIndrowseCover ? Vector2.zero : moveInput * CurrentSpeed;
+        // [/INDROWSE-20]
     }
 
     public void Teleport(Vector3 targetPosition)
@@ -156,6 +165,10 @@ public class PlayerMovementController : MonoBehaviour
     private void CalculateCurrentParameters()
     {
         var effectiveBaseSpeed = baseWalkSpeed + bonusMoveSpeed;
+        // [INDROWSE-20] 23. Бонус 3 / 6 / 10% не попадает в присед.
+        if (CurrentMode != MovementMode.Stealth && treeManager != null)
+            effectiveBaseSpeed += baseWalkSpeed * treeManager.WalkSprintBonus;
+        // [/INDROWSE-20]
 
         CurrentSpeed = CurrentMode switch
         {
@@ -163,6 +176,11 @@ public class PlayerMovementController : MonoBehaviour
             MovementMode.Stealth => effectiveBaseSpeed * stealthSpeedMultiplier,
             _ => effectiveBaseSpeed
         };
+
+        // [INDROWSE-20] 26. Скорость только в приседе.
+        var catStep = CurrentMode == MovementMode.Stealth && treeManager.Bonus(StatType.CatStep) > 0f;
+        if (catStep) CurrentSpeed *= 1.2f;
+        // [/INDROWSE-20]
 
         if (moveInput.sqrMagnitude < 0.01f)
         {
@@ -178,6 +196,9 @@ public class PlayerMovementController : MonoBehaviour
             MovementMode.Stealth => effectiveBaseNoise * stealthNoiseMultiplier,
             _ => effectiveBaseNoise
         };
+        // [INDROWSE-20] 26. После всех прочих бонусов шума.
+        if (catStep) CurrentNoiseRadius *= 0.75f;
+        // [/INDROWSE-20]
     }
 
     private void UpdateStatsFromTree()

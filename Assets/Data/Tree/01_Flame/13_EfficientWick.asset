@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 13_EfficientWick
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: EfficientWick
+  title: "\u042D\u043A\u043E\u043D\u043E\u043C\u043D\u044B\u0439 \u0444\u0438\u0442\u0438\u043B\u044C"
+  description: 
+  maxLevel: 3
+  baseCost: 20
+  costMultiplier: 1.6
+  coordinates:
+    radius: 340
+    angleDegrees: 140
+  modifiers:
+  - statType: 8
+    valuePerLevel: 0.05
+    valuesByRank: []
+    walkSprintPercent: 0
+  logicMode: 0
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: e382c06e4f735a9799fed745b5f56ae3, type: 2}
+    requiredLevel: 1

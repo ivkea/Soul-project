@@ -28,6 +28,10 @@ public class InventoryHotbar : MonoBehaviour
     public event Action OnHotbarChanged;
     public event Action<ItemSO> OnItemUsed;
 
+    // [INDROWSE-20] 45, 46. Привязка на время работы компонента. Флакон нельзя потратить в лобби.
+    internal IndrowseExpedition Expedition { get; set; }
+    // [/INDROWSE-20]
+
     private void Reset()
     {
         backpackContainer = GetComponent<InventoryContainer>();
@@ -115,8 +119,12 @@ public class InventoryHotbar : MonoBehaviour
         var item = slots[slotIndex];
         if (item == null || backpackContainer == null) return false;
 
-        if (!backpackContainer.TryConsumeOne(item))
-            return false;
+        // [INDROWSE-20] 45, 46. Событие использования сохраняется и при бесплатном применении.
+        var used = Expedition != null
+            ? Expedition.TryUseSupply(backpackContainer, item)
+            : backpackContainer.TryConsumeOne(item);
+        if (!used) return false;
+        // [/INDROWSE-20]
 
         Debug.Log($"[Хотбар] Использован припас: {item.DisplayName} (осталось: {GetSlotItemCount(slotIndex)})", this);
         OnItemUsed?.Invoke(item);

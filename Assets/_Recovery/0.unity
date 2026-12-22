@@ -72108,6 +72108,8 @@ GameObject:
   - component: {fileID: 1788267642}
   - component: {fileID: 1788267647}
   - component: {fileID: 1788267648}
+  - component: {fileID: 1788267650}
+  - component: {fileID: 1788267649}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -72127,10 +72129,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 452ed07cea045b24da2bee482e2c0a25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeTreeManager
-  treeConfig: {fileID: 11400000, guid: 3e5a1314573161a4bb94e149e656c046, type: 2}
+  treeConfig: {fileID: 11400000, guid: b642c309733357be911be132c5fe564f, type: 2}
   currencyManager: {fileID: 1788267645}
   saveService: {fileID: 1788267648}
-  upgradeCurrency: 1
   useFogOfWar: 0
 --- !u!114 &1788267643
 MonoBehaviour:
@@ -72170,7 +72171,6 @@ MonoBehaviour:
   saveService: {fileID: 1788267648}
   persistBalances: 1
   startingSleepAmber: 100
-  startingPureLight: 0
 --- !u!4 &1788267646
 Transform:
   m_ObjectHideFlags: 0
@@ -72211,6 +72211,60 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Core::GameSaveService
   persistenceEnabled: 1
+--- !u!114 &1788267649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1788267641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32a6b216f65654a6ae4e3091d4950867, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IndrowseSenses
+  lightMask: {fileID: 0}
+  onLightRadiusChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  footsteps: {fileID: 0}
+  footstepClip: {fileID: 0}
+  hearingRange: 6
+  stepInterval: 0.4
+  enemyTrail: {fileID: 0}
+  amberGlow: {fileID: 0}
+  alertEdges: {fileID: 0}
+  waveSeconds: 0.7
+--- !u!114 &1788267650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1788267641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 398774341df150b383bf8753cbe8ab3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IndrowseExpedition
+  burnAction: {fileID: 0}
+  fallbackKeyF: 1
+  staticRoot: {fileID: 0}
+  baseBurnRange: 2
+  useMonsterVision: 1
+  monsterRange: 7
+  visionAngle: 120
+  secondsToDetect: 1.2
+  searchSeconds: 4
+  sightBlockers:
+    serializedVersion: 2
+    m_Bits: 0
+  baseLightRadius: 5
+  hotbar: {fileID: 768632428}
+  oilFlask: {fileID: 0}
+  lure: {fileID: 0}
+  flash: {fileID: 0}
+  resin: {fileID: 0}
 --- !u!1 &1789163953
 GameObject:
   m_ObjectHideFlags: 0

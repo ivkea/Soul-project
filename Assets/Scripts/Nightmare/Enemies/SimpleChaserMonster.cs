@@ -16,6 +16,27 @@ public class SimpleChaserMonster : MonoBehaviour
     private bool isActive;
     private float cooldownTimer;
 
+    // [INDROWSE-20] 16, 22, 25, 36. Без дополнительного компонента остаётся прежняя погоня.
+    private IndrowsePursuit pursuit;
+    private float stunLeft;
+
+    public bool IsPursuing => isActive && isActiveAndEnabled && stunLeft <= 0f
+        && (pursuit == null || pursuit.Chasing);
+
+    internal void SetPursuit(IndrowsePursuit value)
+    {
+        pursuit = value;
+        stunLeft = 0f;
+    }
+
+    public void Stun(float seconds)
+    {
+        if (!isActive || seconds <= 0f) return;
+        stunLeft = Mathf.Max(stunLeft, seconds);
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+    }
+    // [/INDROWSE-20]
+
     private void Reset()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -49,6 +70,10 @@ public class SimpleChaserMonster : MonoBehaviour
     {
         isActive = false;
         cooldownTimer = 0f;
+        // [INDROWSE-20]
+        stunLeft = 0f;
+        pursuit?.Reset();
+        // [/INDROWSE-20]
 
         if (rb != null)
             rb.linearVelocity = Vector2.zero;
@@ -59,6 +84,20 @@ public class SimpleChaserMonster : MonoBehaviour
     private void Update()
     {
         if (!isActive || target == null) return;
+
+        // [INDROWSE-20] При поиске и оглушении удары запрещены.
+        if (stunLeft > 0f)
+        {
+            stunLeft = Mathf.Max(0f, stunLeft - Time.deltaTime);
+            return;
+        }
+
+        if (pursuit != null)
+        {
+            pursuit.Tick((Vector2)transform.position, target.position, Time.deltaTime);
+            if (!pursuit.Chasing || !isActive) return;
+        }
+        // [/INDROWSE-20]
 
         if (cooldownTimer > 0f)
             cooldownTimer -= Time.deltaTime;
@@ -83,7 +122,15 @@ public class SimpleChaserMonster : MonoBehaviour
             return;
         }
 
-        var dir = ((Vector2)target.position - rb.position).normalized;
+        // [INDROWSE-20] 25. При потере видимости идём к последней известной точке.
+        var destination = (Vector2)target.position;
+        if (stunLeft > 0f || (pursuit != null && !pursuit.TryDestination(out destination)))
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+        var dir = (destination - rb.position).normalized;
+        // [/INDROWSE-20]
         rb.linearVelocity = dir * moveSpeed;
     }
 }

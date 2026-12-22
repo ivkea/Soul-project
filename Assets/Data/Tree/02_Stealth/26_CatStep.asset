@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 26_CatStep
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: CatStep
+  title: "\u041A\u043E\u0448\u0430\u0447\u0438\u0439 \u0448\u0430\u0433"
+  description: 
+  maxLevel: 1
+  baseCost: 60
+  costMultiplier: 1
+  coordinates:
+    radius: 430
+    angleDegrees: 18
+  modifiers:
+  - statType: 15
+    valuePerLevel: 1
+    valuesByRank: []
+    walkSprintPercent: 0
+  logicMode: 0
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: 7fffccb358c0d84468879eb55d11b1f8, type: 2}
+    requiredLevel: 1
+  - requiredNode: {fileID: 11400000, guid: 80f762ab1c2adda498bb9dc9511891c8, type: 2}
+    requiredLevel: 1
+  - requiredNode: {fileID: 11400000, guid: 7a1cf9e5dab698443806e56ca6e9a9be, type: 2}
+    requiredLevel: 1

@@ -10,7 +10,9 @@ public class UpgradeTreeManager : MonoBehaviour
     [SerializeField] private UpgradeTreeSO treeConfig;
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private GameSaveService saveService;
-    [SerializeField] private CurrencyType upgradeCurrency = CurrencyType.PureLight;
+    // [INDROWSE-20] Эту константу не переопределит старое значение сцены в Inspector.
+    private const CurrencyType UpgradeCurrency = CurrencyType.SleepAmber;
+    // [/INDROWSE-20]
     [SerializeField] private bool useFogOfWar = false;
 
     private readonly Dictionary<string, UpgradeNodeSO> nodesById = new();
@@ -22,6 +24,14 @@ public class UpgradeTreeManager : MonoBehaviour
     private bool isInitialized;
 
     public UpgradeTreeSO TreeConfig => treeConfig;
+
+    // [INDROWSE-20] 23. Ходьба и бег отдельно от старого абсолютного MoveSpeed.
+    private float walkSprintBonus;
+    public float WalkSprintBonus
+    {
+        get { EnsureInitialized(); return walkSprintBonus; }
+    }
+    // [/INDROWSE-20]
 
     public event Action OnTreeRefreshed;
     public event Action OnStatsRecalculated;
@@ -76,7 +86,9 @@ public class UpgradeTreeManager : MonoBehaviour
         var currentLevel = GetNodeLevel(nodeId);
         var cost = node.GetCostForLevel(currentLevel);
 
-        if (!currencyManager.TrySpend(upgradeCurrency, cost))
+        // [INDROWSE-20] Навыки и магазин используют один кошелёк.
+        if (!currencyManager.TrySpend(UpgradeCurrency, cost))
+        // [/INDROWSE-20]
             return false;
 
         playerProgress[nodeId] = currentLevel + 1;
@@ -172,6 +184,9 @@ public class UpgradeTreeManager : MonoBehaviour
     private void RecalculateStats()
     {
         cachedStats.Clear();
+        // [INDROWSE-20]
+        walkSprintBonus = 0f;
+        // [/INDROWSE-20]
         if (treeConfig == null) return;
 
         foreach (var pair in nodesById)
@@ -184,8 +199,15 @@ public class UpgradeTreeManager : MonoBehaviour
             for (var i = 0; i < modifiers.Count; i++)
             {
                 var mod = modifiers[i];
+                // [INDROWSE-20]
+                if (mod.statType == StatType.MoveSpeed && mod.walkSprintPercent)
+                {
+                    walkSprintBonus += mod.AtLevel(level);
+                    continue;
+                }
                 cachedStats.TryGetValue(mod.statType, out var current);
-                cachedStats[mod.statType] = current + mod.valuePerLevel * level;
+                cachedStats[mod.statType] = current + mod.AtLevel(level);
+                // [/INDROWSE-20]
             }
         }
 

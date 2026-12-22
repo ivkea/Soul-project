@@ -33,8 +33,22 @@ public class NightmareLoopManager : MonoBehaviour
     public event Action<bool> OnNightmareStateChanged;
     public event Action<RunResultData> OnRunFinished;
 
+    // [INDROWSE-20] Данные вылазки для необязательных компонентов способностей.
+    internal UpgradeTreeManager SkillTree => treeManager;
+    internal PlayerMovementController Keeper => playerController;
+    internal PlayerOilSystem Lantern => playerOil;
+    internal IReadOnlyList<SimpleChaserMonster> ActiveEnemies => monsters;
+    internal IReadOnlyList<AmberPickup> LevelAmber => pickups;
+    internal Transform LevelRooms => levelGenerator != null ? levelGenerator.RoomsRoot : (nightmareAreaRoot != null ? nightmareAreaRoot.transform : null);
+    internal NightmareRoom RootRoom => levelGenerator != null ? levelGenerator.RootRoom : null;
+    // [/INDROWSE-20]
+
     private void Awake()
     {
+        // [INDROWSE-20]
+        if (playerOil != null) playerOil.BindUpgrades(treeManager);
+        // [/INDROWSE-20]
+
         if (levelGenerator == null && nightmareAreaRoot != null)
             CollectStaticAreaEntities(nightmareAreaRoot.transform);
     }
@@ -161,14 +175,19 @@ public class NightmareLoopManager : MonoBehaviour
     {
         if (!IsInNightmare) return;
 
-        var lost = runInventory != null ? runInventory.ClearAndExtractAll() : 0;
+        // [INDROWSE-20] 44. Только при гибели. Без повторного начисления и множителя добычи.
+        var carried = runInventory != null ? runInventory.ClearAndExtractAll() : 0;
+        var kept = currencyManager == null ? 0
+            : IndrowseRules.KeptOnDefeat(carried, treeManager.Bonus(StatType.DefeatAmberShare));
+        if (kept > 0) currencyManager.AddCurrency(CurrencyType.SleepAmber, kept);
 
         CompleteRun(new RunResultData
         {
             endType = RunEndType.Defeat,
-            savedAmber = 0,
-            lostAmber = lost
+            savedAmber = kept,
+            lostAmber = carried - kept
         });
+        // [/INDROWSE-20]
     }
 
     private void CompleteRun(RunResultData result)
