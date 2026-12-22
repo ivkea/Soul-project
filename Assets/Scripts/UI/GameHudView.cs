@@ -17,6 +17,10 @@ public class GameHudView : MonoBehaviour
     [SerializeField] private TMP_Text pureLightText;
     [SerializeField] private TMP_Text statusMessageText;
 
+    [Header("Тексты статуса")]
+    [SerializeField] private string lobbyIdleMessage = "Островок (Лобби). Настройте луч Маяка, чтобы открыть портал.";
+    [SerializeField] private string runStartedMessage = "Вылазка началась! Соберите янтарь и дойдите до выхода.";
+
     [Header("Режим отображения (опционально)")]
     [SerializeField] private GameObject nightmareOnlyRoot;
 
@@ -33,8 +37,8 @@ public class GameHudView : MonoBehaviour
 
         if (loopManager != null)
         {
-            loopManager.OnStatusChanged += UpdateStatusUI;
-            loopManager.OnNightmareStateChanged += UpdateNightmareVisibility;
+            loopManager.OnNightmareStateChanged += HandleNightmareStateChanged;
+            loopManager.OnRunFinished += HandleRunFinished;
         }
 
         RefreshAll();
@@ -53,8 +57,8 @@ public class GameHudView : MonoBehaviour
 
         if (loopManager != null)
         {
-            loopManager.OnStatusChanged -= UpdateStatusUI;
-            loopManager.OnNightmareStateChanged -= UpdateNightmareVisibility;
+            loopManager.OnNightmareStateChanged -= HandleNightmareStateChanged;
+            loopManager.OnRunFinished -= HandleRunFinished;
         }
     }
 
@@ -74,8 +78,8 @@ public class GameHudView : MonoBehaviour
 
         if (loopManager != null)
         {
-            UpdateStatusUI(loopManager.CurrentStatusMessage);
             UpdateNightmareVisibility(loopManager.IsInNightmare);
+            RefreshStatusFromLoopState();
         }
     }
 
@@ -85,6 +89,44 @@ public class GameHudView : MonoBehaviour
             UpdateBankUI(balance);
         else if (type == CurrencyType.PureLight)
             UpdatePureLightUI(balance);
+    }
+
+    private void HandleNightmareStateChanged(bool isInNightmare)
+    {
+        UpdateNightmareVisibility(isInNightmare);
+
+        if (isInNightmare)
+            UpdateStatusUI(runStartedMessage);
+        else if (loopManager != null && !loopManager.HasLastRunResult)
+            UpdateStatusUI(lobbyIdleMessage);
+    }
+
+    private void HandleRunFinished(RunResultData result)
+    {
+        UpdateStatusUI(FormatRunResult(result));
+    }
+
+    private void RefreshStatusFromLoopState()
+    {
+        if (loopManager == null) return;
+
+        if (loopManager.IsInNightmare)
+            UpdateStatusUI(runStartedMessage);
+        else if (loopManager.HasLastRunResult)
+            UpdateStatusUI(FormatRunResult(loopManager.LastRunResult));
+        else
+            UpdateStatusUI(lobbyIdleMessage);
+    }
+
+    private static string FormatRunResult(RunResultData result)
+    {
+        return result.endType switch
+        {
+            RunEndType.MainExit => $"Основной выход! Вынесено Янтаря: +{result.savedAmber}",
+            RunEndType.EmergencyExit => $"Аварийный выход! Сохранено: +{result.savedAmber} (потеряно {result.lostAmber})",
+            RunEndType.Defeat => $"Поражение: погас фонарь! Потеряно Янтаря: {result.lostAmber}",
+            _ => string.Empty
+        };
     }
 
     private void UpdateOilUI(float current, float max)

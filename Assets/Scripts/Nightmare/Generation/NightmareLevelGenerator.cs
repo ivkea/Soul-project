@@ -23,6 +23,7 @@ public class NightmareLevelGenerator : MonoBehaviour
     private readonly NightmareGraphGenerator graphGenerator = new();
     private readonly List<NightmareRoom> spawnedRooms = new();
     private readonly List<AmberPickup> spawnedAmberPickups = new();
+    private readonly List<PortalTrigger> spawnedPortals = new();
     private readonly List<NightmareRoom> matchingPoolBuffer = new(8);
     private readonly List<AmberSpawnPoint> roomSpawnPointsBuffer = new(16);
     private readonly List<AmberCandidate> randomAmberCandidates = new(64);
@@ -35,12 +36,13 @@ public class NightmareLevelGenerator : MonoBehaviour
     public NightmareRoom RootRoom { get; private set; }
     public IReadOnlyList<NightmareRoom> SpawnedRooms => spawnedRooms;
     public IReadOnlyList<AmberPickup> SpawnedAmberPickups => spawnedAmberPickups;
+    public IReadOnlyList<PortalTrigger> SpawnedPortals => spawnedPortals;
     public bool HasGeneratedLevel => spawnedRooms.Count > 0;
 
     public Vector3 PlayerSpawnPosition =>
         PortalRoom != null ? PortalRoom.GetPlayerSpawnPosition() : RoomsRoot.position;
 
-    public bool GenerateLevel(NightmareLoopManager loopManager, int? seedOverride = null)
+    public bool GenerateLevel(int? seedOverride = null)
     {
         ClearLevel();
 
@@ -79,8 +81,7 @@ public class NightmareLevelGenerator : MonoBehaviour
             room.InitializeFromNode(node);
             room.ApplySharedBoundaries(GetExistingNeighbors(node));
 
-            BindRoomPortals(room, loopManager);
-
+            CollectRoomPortals(room);
             spawnedRooms.Add(room);
 
             if (node.Role == RoomRole.Portal)
@@ -101,19 +102,6 @@ public class NightmareLevelGenerator : MonoBehaviour
 
     public void ClearLevel()
     {
-        var root = RoomsRoot;
-        if (root != null)
-        {
-            var existingRooms = root.GetComponentsInChildren<NightmareRoom>(true);
-            for (var i = existingRooms.Length - 1; i >= 0; i--)
-            {
-                var room = existingRooms[i];
-                if (room == null || room.gameObject == gameObject) continue;
-
-                DestroyRoomObject(room.gameObject);
-            }
-        }
-
         for (var i = spawnedRooms.Count - 1; i >= 0; i--)
         {
             var room = spawnedRooms[i];
@@ -124,9 +112,35 @@ public class NightmareLevelGenerator : MonoBehaviour
 
         spawnedRooms.Clear();
         spawnedAmberPickups.Clear();
+        spawnedPortals.Clear();
         PortalRoom = null;
         RootRoom = null;
         CurrentGraph = null;
+
+        var root = RoomsRoot;
+        if (root == null) return;
+
+        var orphanRooms = root.GetComponentsInChildren<NightmareRoom>(true);
+        for (var i = orphanRooms.Length - 1; i >= 0; i--)
+        {
+            var room = orphanRooms[i];
+            if (room == null || room.gameObject == gameObject) continue;
+
+            DestroyRoomObject(room.gameObject);
+        }
+    }
+
+    private void CollectRoomPortals(NightmareRoom room)
+    {
+        if (room == null) return;
+
+        var roomPortals = room.GetComponentsInChildren<PortalTrigger>(true);
+        for (var i = 0; i < roomPortals.Length; i++)
+        {
+            var portal = roomPortals[i];
+            if (portal != null && !spawnedPortals.Contains(portal))
+                spawnedPortals.Add(portal);
+        }
     }
 
     private void SpawnAmberPickups(System.Random rng, out int manualSpawned, out int randomSpawned)
@@ -289,21 +303,6 @@ public class NightmareLevelGenerator : MonoBehaviour
         return mask;
     }
 
-    private static void BindRoomPortals(NightmareRoom room, NightmareLoopManager loopManager)
-    {
-        if (room == null || loopManager == null) return;
-
-        if (room.ExitPortalTrigger != null)
-            room.ExitPortalTrigger.Initialize(loopManager);
-
-        var allPortals = room.GetComponentsInChildren<PortalTrigger>(true);
-        for (var i = 0; i < allPortals.Length; i++)
-        {
-            if (allPortals[i] != null)
-                allPortals[i].Initialize(loopManager);
-        }
-    }
-
     private static void DestroyRoomObject(GameObject roomObject)
     {
         if (roomObject == null) return;
@@ -323,7 +322,7 @@ public class NightmareLevelGenerator : MonoBehaviour
     [ContextMenu("Debug: Сгенерировать уровень")]
     private void DebugGenerate()
     {
-        GenerateLevel(loopManager: null);
+        GenerateLevel();
     }
 
     [ContextMenu("Debug: Очистить уровень")]

@@ -24,35 +24,40 @@ public class NightmareLoopManager : MonoBehaviour
 
     private readonly List<AmberPickup> pickups = new();
     private readonly List<SimpleChaserMonster> monsters = new();
+    private readonly List<PortalTrigger> activePortals = new();
 
     public bool IsInNightmare { get; private set; }
-    public string CurrentStatusMessage { get; private set; } = string.Empty;
+    public bool HasLastRunResult { get; private set; }
+    public RunResultData LastRunResult { get; private set; }
 
     public event Action<bool> OnNightmareStateChanged;
-    public event Action<string> OnStatusChanged;
     public event Action<RunResultData> OnRunFinished;
 
     private void Awake()
     {
         if (levelGenerator == null && nightmareAreaRoot != null)
-            RefreshEntitiesFromRoot(nightmareAreaRoot.transform);
+            CollectStaticAreaEntities(nightmareAreaRoot.transform);
     }
 
     private void OnEnable()
     {
         if (playerOil != null)
             playerOil.OnOilDepleted += HandleDefeat;
+
+        SubscribePortals();
     }
 
     private void OnDisable()
     {
         if (playerOil != null)
             playerOil.OnOilDepleted -= HandleDefeat;
+
+        UnsubscribePortals();
     }
 
     private void Start()
     {
-        ReturnToLobby("Островок (Лобби). Настройте луч Маяка, чтобы открыть портал.");
+        ReturnToLobby();
     }
 
     public void StartNightmareRun()
@@ -65,13 +70,15 @@ public class NightmareLoopManager : MonoBehaviour
 
         if (levelGenerator != null)
         {
-            if (!levelGenerator.GenerateLevel(this))
+            UnsubscribePortals();
+
+            if (!levelGenerator.GenerateLevel())
             {
                 Debug.LogWarning("[NightmareLoopManager] Не удалось сгенерировать Кошмар — вход отменён.", this);
                 return;
             }
 
-            RefreshEntitiesFromRoot(levelGenerator.RoomsRoot);
+            BindGeneratedLevelEntities();
             spawnPosition = levelGenerator.PlayerSpawnPosition;
         }
 
@@ -86,18 +93,17 @@ public class NightmareLoopManager : MonoBehaviour
             playerOil.SetDraining(true);
         }
 
-        foreach (var pickup in pickups)
-            pickup.ResetPickup();
+        for (var i = 0; i < pickups.Count; i++)
+            pickups[i].ResetPickup();
 
-        foreach (var monster in monsters)
+        for (var i = 0; i < monsters.Count; i++)
         {
-            monster.ResetMonster();
-            monster.SetActiveChase(true);
+            monsters[i].ResetMonster();
+            monsters[i].SetActiveChase(true);
         }
 
         TeleportPlayer(spawnPosition);
         OnNightmareStateChanged?.Invoke(true);
-        SetStatus("Вылазка началась! Соберите янтарь и дойдите до выхода.");
     }
 
     public void FinishRunMainExit()
@@ -110,14 +116,12 @@ public class NightmareLoopManager : MonoBehaviour
         if (currencyManager != null)
             currencyManager.AddCurrency(CurrencyType.SleepAmber, finalReward);
 
-        var message = $"Основной выход! Вынесено Янтаря: +{finalReward}";
         CompleteRun(new RunResultData
         {
             endType = RunEndType.MainExit,
-            reasonText = message,
             savedAmber = finalReward,
             lostAmber = 0
-        }, message);
+        });
     }
 
     public void FinishRunEmergencyExit()
@@ -132,14 +136,25 @@ public class NightmareLoopManager : MonoBehaviour
         if (currencyManager != null)
             currencyManager.AddCurrency(CurrencyType.SleepAmber, finalReward);
 
-        var message = $"Аварийный выход! Сохранено: +{finalReward} (потеряно {lost})";
         CompleteRun(new RunResultData
         {
             endType = RunEndType.EmergencyExit,
-            reasonText = message,
             savedAmber = finalReward,
             lostAmber = lost
-        }, message);
+        });
+    }
+
+    private void HandlePortalTriggered(PortalType portalType)
+    {
+        switch (portalType)
+        {
+            case PortalType.MainExit:
+                FinishRunMainExit();
+                break;
+            case PortalType.EmergencyExit:
+                FinishRunEmergencyExit();
+                break;
+        }
     }
 
     private void HandleDefeat()
@@ -147,24 +162,25 @@ public class NightmareLoopManager : MonoBehaviour
         if (!IsInNightmare) return;
 
         var lost = runInventory != null ? runInventory.ClearAndExtractAll() : 0;
-        var message = $"Поражение: погас фонарь! Потеряно Янтаря: {lost}";
 
         CompleteRun(new RunResultData
         {
             endType = RunEndType.Defeat,
-            reasonText = message,
             savedAmber = 0,
             lostAmber = lost
-        }, message);
+        });
     }
 
-    private void CompleteRun(RunResultData result, string statusMessage)
+    private void CompleteRun(RunResultData result)
     {
-        ReturnToLobby(statusMessage);
+        HasLastRunResult = true;
+        LastRunResult = result;
+
+        ReturnToLobby();
         OnRunFinished?.Invoke(result);
     }
 
-    private void ReturnToLobby(string message)
+    private void ReturnToLobby()
     {
         IsInNightmare = false;
 
@@ -176,37 +192,94 @@ public class NightmareLoopManager : MonoBehaviour
 
         if (levelGenerator != null)
         {
+            UnsubscribePortals();
+            activePortals.Clear();
             pickups.Clear();
             monsters.Clear();
             levelGenerator.ClearLevel();
         }
         else
         {
-            foreach (var monster in monsters)
-                monster.ResetMonster();
+            for (var i = 0; i < monsters.Count; i++)
+                monsters[i].ResetMonster();
         }
 
         if (lobbySpawnPoint != null)
             TeleportPlayer(lobbySpawnPoint.position);
 
         OnNightmareStateChanged?.Invoke(false);
-        SetStatus(message);
     }
 
-    private void RefreshEntitiesFromRoot(Transform root)
+    private void BindGeneratedLevelEntities()
     {
         pickups.Clear();
         monsters.Clear();
+        activePortals.Clear();
+
+        var generatedPickups = levelGenerator.SpawnedAmberPickups;
+        for (var i = 0; i < generatedPickups.Count; i++)
+        {
+            if (generatedPickups[i] != null)
+                pickups.Add(generatedPickups[i]);
+        }
+
+        var generatedPortals = levelGenerator.SpawnedPortals;
+        for (var i = 0; i < generatedPortals.Count; i++)
+        {
+            if (generatedPortals[i] != null)
+                activePortals.Add(generatedPortals[i]);
+        }
+
+        if (activePortals.Count == 0)
+            Debug.LogWarning("[NightmareLoopManager] В сгенерированном уровне не найдено ни одного PortalTrigger.", this);
+
+        SubscribePortals();
+        CollectMonstersFromRoot(levelGenerator.RoomsRoot);
+    }
+
+    private void CollectStaticAreaEntities(Transform root)
+    {
+        pickups.Clear();
+        monsters.Clear();
+        activePortals.Clear();
 
         if (root == null) return;
 
         pickups.AddRange(root.GetComponentsInChildren<AmberPickup>(true));
+        activePortals.AddRange(root.GetComponentsInChildren<PortalTrigger>(true));
+        CollectMonstersFromRoot(root);
+    }
+
+    private void CollectMonstersFromRoot(Transform root)
+    {
+        if (root == null) return;
+
         monsters.AddRange(root.GetComponentsInChildren<SimpleChaserMonster>(true));
 
         if (playerController == null) return;
 
         for (var i = 0; i < monsters.Count; i++)
             monsters[i].Initialize(playerController.transform, playerOil);
+    }
+
+    private void SubscribePortals()
+    {
+        for (var i = 0; i < activePortals.Count; i++)
+        {
+            if (activePortals[i] == null) continue;
+
+            activePortals[i].OnPortalTriggered -= HandlePortalTriggered;
+            activePortals[i].OnPortalTriggered += HandlePortalTriggered;
+        }
+    }
+
+    private void UnsubscribePortals()
+    {
+        for (var i = 0; i < activePortals.Count; i++)
+        {
+            if (activePortals[i] != null)
+                activePortals[i].OnPortalTriggered -= HandlePortalTriggered;
+        }
     }
 
     private int ApplyResourceMultiplier(int baseAmount)
@@ -225,12 +298,5 @@ public class NightmareLoopManager : MonoBehaviour
 
         if (cameraManager != null)
             cameraManager.SnapToTarget();
-    }
-
-    private void SetStatus(string text)
-    {
-        CurrentStatusMessage = text;
-        Debug.Log($"[Цикл] {text}");
-        OnStatusChanged?.Invoke(text);
     }
 }
