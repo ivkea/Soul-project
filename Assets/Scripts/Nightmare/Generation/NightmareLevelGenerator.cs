@@ -77,6 +77,7 @@ public class NightmareLevelGenerator : MonoBehaviour
             var room = Instantiate(prefab, worldPos, Quaternion.identity, root);
             room.name = $"Room_{node.Role}_{node.GridCoords.x}_{node.GridCoords.y}";
             room.InitializeFromNode(node);
+            room.ApplySharedBoundaries(GetExistingNeighbors(node));
 
             BindRoomPortals(room, loopManager);
 
@@ -267,6 +268,25 @@ public class NightmareLevelGenerator : MonoBehaviour
         return matchingPoolBuffer.Count > 0
             ? matchingPoolBuffer[rng.Next(matchingPoolBuffer.Count)]
             : null;
+    }
+
+    private RoomDirection GetExistingNeighbors(NightmareRoomNode node)
+    {
+        if (CurrentGraph == null || node == null)
+            return RoomDirection.None;
+
+        var mask = RoomDirection.None;
+        var dirs = RoomDirectionUtility.CardinalDirections;
+
+        for (var i = 0; i < dirs.Length; i++)
+        {
+            var dir = dirs[i];
+            var neighborCoords = node.GridCoords + RoomDirectionUtility.ToGridOffset(dir);
+            if (CurrentGraph.TryGetNode(neighborCoords, out _))
+                mask |= dir;
+        }
+
+        return mask;
     }
 
     private static void BindRoomPortals(NightmareRoom room, NightmareLoopManager loopManager)

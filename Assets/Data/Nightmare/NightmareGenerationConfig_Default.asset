@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ab218763266653469b8e9f9de2c5bc3, type: 3}
   m_Name: NightmareGenerationConfig_Default
   m_EditorClassIdentifier: Assembly-CSharp::NightmareGenerationConfigSO
-  roomWorldSize: {x: 16, y: 12}
+  roomWorldSize: {x: 15, y: 10.5}
   portalRoomPrefabs:
   - {fileID: 3742449492248765293, guid: 24f7dfbb2e95d8a45a97f37e93d93e5a, type: 3}
   normalRoomPrefabs:
@@ -29,8 +29,8 @@ MonoBehaviour:
   allowLoopsIntoPortal: 0
   defaultAmberPrefab: {fileID: 9033493426450086152, guid: f7abe67c37b93fa468bdba19129f16c0, type: 3}
   minRandomAmberSpawns: 4
-  maxRandomAmberSpawns: 8
-  maxRandomAmberPerRoom: 2
+  maxRandomAmberSpawns: 12
+  maxRandomAmberPerRoom: 3
   skipRandomAmberInPortalRoom: 1
   useFixedSeed: 0
   fixedSeed: 12345

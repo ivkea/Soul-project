@@ -16,6 +16,10 @@ public class NightmareRoom : MonoBehaviour
     [SerializeField] private AmberSpawnPoint[] amberSpawnPoints;
     [SerializeField] private Transform[] enemySpawnPoints;
 
+    [Header("Общие границы (скрываются при наличии соседа)")]
+    [SerializeField] private GameObject[] northBoundaryObjects;
+    [SerializeField] private GameObject[] eastBoundaryObjects;
+
     [Header("Отладка габаритов (только Gizmos)")]
     [SerializeField] private Vector2 gizmoRoomSize = new(16f, 12f);
 
@@ -59,6 +63,29 @@ public class NightmareRoom : MonoBehaviour
 
             var shouldOpen = (openDirections & doorway.Direction) == doorway.Direction;
             doorway.SetOpen(shouldOpen);
+        }
+    }
+
+    public void ApplySharedBoundaries(RoomDirection existingNeighbors)
+    {
+        SetObjectsActive(northBoundaryObjects, true);
+        SetObjectsActive(eastBoundaryObjects, true);
+
+        if ((existingNeighbors & RoomDirection.North) != 0)
+            SetObjectsActive(northBoundaryObjects, false);
+
+        if ((existingNeighbors & RoomDirection.East) != 0)
+            SetObjectsActive(eastBoundaryObjects, false);
+    }
+
+    private static void SetObjectsActive(GameObject[] objects, bool active)
+    {
+        if (objects == null) return;
+
+        for (var i = 0; i < objects.Length; i++)
+        {
+            if (objects[i] != null && objects[i].activeSelf != active)
+                objects[i].SetActive(active);
         }
     }
 

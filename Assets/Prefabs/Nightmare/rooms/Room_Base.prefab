@@ -535,7 +535,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1}
+  m_Offset: {x: 0, y: 1.6}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -545,7 +545,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 3, y: 1.2}
+  m_Size: {x: 3, y: 2.1}
   m_EdgeRadius: 0
 --- !u!114 &5213791809734968899
 MonoBehaviour:
@@ -2654,7 +2654,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1}
+  m_Offset: {x: 0, y: 1.6}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -2664,7 +2664,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 6.5, y: 1.2}
+  m_Size: {x: 6.5, y: 2.1}
   m_EdgeRadius: 0
 --- !u!114 &1008549124637240053
 MonoBehaviour:
@@ -2682,7 +2682,6 @@ MonoBehaviour:
   targetRenderers:
   - {fileID: 2493186367136926098}
   - {fileID: 3854024714393431146}
-  - {fileID: 8122671241959563303}
   fadedAlphaMultiplier: 0.35
   fadeSpeed: 8
 --- !u!1 &4316157699118736576
@@ -4263,7 +4262,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1}
+  m_Offset: {x: 0, y: 1.6}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -4273,7 +4272,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 6.5, y: 1.2}
+  m_Size: {x: 6.5, y: 2.1}
   m_EdgeRadius: 0
 --- !u!114 &4506218733905693115
 MonoBehaviour:
@@ -4291,7 +4290,6 @@ MonoBehaviour:
   targetRenderers:
   - {fileID: 4830014736059268619}
   - {fileID: 7569205294763593751}
-  - {fileID: 607477236996823227}
   fadedAlphaMultiplier: 0.35
   fadeSpeed: 8
 --- !u!1 &6020770235142562096
@@ -4616,6 +4614,22 @@ MonoBehaviour:
   exitPortalTrigger: {fileID: 0}
   amberSpawnPoints: []
   enemySpawnPoints: []
+  northBoundaryObjects:
+  - {fileID: 2358258566787718507}
+  - {fileID: 2976256352570685967}
+  - {fileID: 5624339303776203571}
+  - {fileID: 3059952844781164957}
+  - {fileID: 1775658574525770018}
+  - {fileID: 5772544022419827846}
+  - {fileID: 705148167257587646}
+  eastBoundaryObjects:
+  - {fileID: 1359810699779915659}
+  - {fileID: 476377197514294324}
+  - {fileID: 2702965082033144264}
+  - {fileID: 3059952844781164957}
+  - {fileID: 5348468702625274072}
+  - {fileID: 7911405790238892715}
+  - {fileID: 270668948614317120}
   gizmoRoomSize: {x: 16, y: 12}
 --- !u!1 &6765096259644129318
 GameObject:
@@ -4812,8 +4826,8 @@ Transform:
   m_GameObject: {fileID: 6864410966025408924}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -0.75, z: 0}
+  m_LocalScale: {x: 0.94, y: 0.875, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8011494245070955294}
