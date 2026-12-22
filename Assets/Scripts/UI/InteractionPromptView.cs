@@ -11,22 +11,30 @@ public class InteractionPromptView : MonoBehaviour
     [SerializeField] private TMP_Text promptText;
 
     [Header("Оформление")]
-    [SerializeField] private Vector2 screenOffset = new(0f, 24f);
+    [SerializeField] private Vector2 canvasOffset = new(0f, 24f);
     [SerializeField] private Color activeColor = Color.white;
     [SerializeField] private Color lockedColor = new(0.8f, 0.55f, 0.55f, 1f);
 
     private IInteractable currentTarget;
+    private RectTransform parentRect;
+    private Canvas rootCanvas;
+    private string lastPromptText;
+    private bool hasCachedState;
+    private bool lastCanInteract;
 
     private void Awake()
     {
         if (worldCamera == null)
             worldCamera = Camera.main;
 
+        CacheCanvasRefs();
         SetVisible(false);
     }
 
     private void OnEnable()
     {
+        CacheCanvasRefs();
+
         if (playerInteractor != null)
         {
             playerInteractor.OnTargetChanged += HandleTargetChanged;
@@ -39,6 +47,7 @@ public class InteractionPromptView : MonoBehaviour
         if (playerInteractor != null)
             playerInteractor.OnTargetChanged -= HandleTargetChanged;
 
+        ResetTextCache();
         SetVisible(false);
     }
 
@@ -59,8 +68,9 @@ public class InteractionPromptView : MonoBehaviour
     private void HandleTargetChanged(IInteractable target)
     {
         currentTarget = target;
-        var hasTarget = currentTarget != null;
+        ResetTextCache();
 
+        var hasTarget = currentTarget != null;
         SetVisible(hasTarget);
         if (!hasTarget) return;
 
@@ -73,10 +83,20 @@ public class InteractionPromptView : MonoBehaviour
         if (promptText == null || currentTarget == null) return;
 
         var nextText = currentTarget.InteractionPrompt;
-        if (promptText.text != nextText)
+        if (!hasCachedState || !string.Equals(lastPromptText, nextText, System.StringComparison.Ordinal))
+        {
+            lastPromptText = nextText;
             promptText.text = nextText;
+        }
 
-        promptText.color = currentTarget.CanInteract ? activeColor : lockedColor;
+        var canInteract = currentTarget.CanInteract;
+        if (!hasCachedState || lastCanInteract != canInteract)
+        {
+            lastCanInteract = canInteract;
+            promptText.color = canInteract ? activeColor : lockedColor;
+        }
+
+        hasCachedState = true;
     }
 
     private void UpdateScreenPosition()
@@ -86,11 +106,40 @@ public class InteractionPromptView : MonoBehaviour
         var anchor = currentTarget.PromptAnchor;
         if (anchor == null) return;
 
+        if (parentRect == null)
+            CacheCanvasRefs();
+
         var screenPoint = worldCamera.WorldToScreenPoint(anchor.position);
-        promptRect.position = new Vector3(
-            screenPoint.x + screenOffset.x,
-            screenPoint.y + screenOffset.y,
-            0f);
+        var isInFront = screenPoint.z >= 0f;
+        SetVisible(isInFront);
+        if (!isInFront || parentRect == null) return;
+
+        var uiCamera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? rootCanvas.worldCamera
+            : null;
+
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                parentRect, screenPoint, uiCamera, out var localPoint))
+        {
+            promptRect.localPosition = new Vector3(
+                localPoint.x + canvasOffset.x,
+                localPoint.y + canvasOffset.y,
+                0f);
+        }
+    }
+
+    private void CacheCanvasRefs()
+    {
+        if (promptRect == null) return;
+
+        parentRect = promptRect.parent as RectTransform;
+        rootCanvas = promptRect.GetComponentInParent<Canvas>();
+    }
+
+    private void ResetTextCache()
+    {
+        lastPromptText = null;
+        hasCachedState = false;
     }
 
     private void SetVisible(bool visible)
