@@ -31,6 +31,20 @@ public class NightmareGenerationConfigSO : ScriptableObject
     [SerializeField] private bool allowLoopsIntoRoot = false;
     [SerializeField] private bool allowLoopsIntoPortal = false;
 
+    [Header("Спавн Янтаря")]
+    [SerializeField] private AmberPickup defaultAmberPrefab;
+    [Min(0)]
+    [Tooltip("Минимум дополнительных точек из RandomPool (сверх ручных GuaranteedManual).")]
+    [SerializeField] private int minRandomAmberSpawns = 4;
+    [Min(0)]
+    [Tooltip("Максимум дополнительных точек из RandomPool.")]
+    [SerializeField] private int maxRandomAmberSpawns = 8;
+    [Min(0)]
+    [Tooltip("Лимит случайных точек в одной комнате (0 = без ограничения).")]
+    [SerializeField] private int maxRandomAmberPerRoom = 2;
+    [Tooltip("Не использовать точки RandomPool в стартовой комнате с порталом (ручные всё равно сработают).")]
+    [SerializeField] private bool skipRandomAmberInPortalRoom = true;
+
     [Header("Сид генерации")]
     [SerializeField] private bool useFixedSeed = false;
     [SerializeField] private int fixedSeed = 12345;
@@ -47,6 +61,13 @@ public class NightmareGenerationConfigSO : ScriptableObject
     public int ExtraLoopCount => Mathf.Max(0, extraLoopCount);
     public bool AllowLoopsIntoRoot => allowLoopsIntoRoot;
     public bool AllowLoopsIntoPortal => allowLoopsIntoPortal;
+
+    public AmberPickup DefaultAmberPrefab => defaultAmberPrefab;
+    public int MinRandomAmberSpawns => Mathf.Max(0, minRandomAmberSpawns);
+    public int MaxRandomAmberSpawns => Mathf.Max(MinRandomAmberSpawns, maxRandomAmberSpawns);
+    public int MaxRandomAmberPerRoom => Mathf.Max(0, maxRandomAmberPerRoom);
+    public bool SkipRandomAmberInPortalRoom => skipRandomAmberInPortalRoom;
+
     public bool UseFixedSeed => useFixedSeed;
     public int FixedSeed => fixedSeed;
 
@@ -67,5 +88,8 @@ public class NightmareGenerationConfigSO : ScriptableObject
         minRoomCount = Mathf.Max(2, minRoomCount);
         maxRoomCount = Mathf.Max(minRoomCount, maxRoomCount);
         extraLoopCount = Mathf.Max(0, extraLoopCount);
+        minRandomAmberSpawns = Mathf.Max(0, minRandomAmberSpawns);
+        maxRandomAmberSpawns = Mathf.Max(minRandomAmberSpawns, maxRandomAmberSpawns);
+        maxRandomAmberPerRoom = Mathf.Max(0, maxRandomAmberPerRoom);
     }
 }

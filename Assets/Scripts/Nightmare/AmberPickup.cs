@@ -46,6 +46,13 @@ public class AmberPickup : MonoBehaviour
         UnsubscribeFromTree();
     }
 
+    public void ConfigureAmount(int amount)
+    {
+        if (amount <= 0) return;
+
+        amberAmount = amount;
+        remainingAmber = amberAmount;
+    }
     public void Initialize(Transform player, RunInventory inventory, UpgradeTreeManager tree)
     {
         UnsubscribeFromTree();
