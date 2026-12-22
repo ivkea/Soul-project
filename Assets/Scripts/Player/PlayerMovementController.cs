@@ -1,25 +1,37 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(PlayerInput))]
-public class PlayerMovementController : MonoBehaviour
+[RequireComponent(typeof(Rigidbody2D))]
+public class PlayerMovementController : MonoBehaviour, IPlayerActor
 {
     [Header("Компоненты")]
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private MovementLockController movementLock;
     [SerializeField] private UpgradeTreeManager treeManager;
 
+    [Header("Ввод (Input System)")]
+    [SerializeField] private InputActionReference moveAction;
+    [SerializeField] private InputActionReference sprintAction;
+    [SerializeField] private InputActionReference stealthAction;
+    [SerializeField] private bool toggleStealth = false;
+
     [Header("Настройки скорости")]
+    [Min(0.1f)]
     [SerializeField] private float baseWalkSpeed = 5f;
+    [Min(1f)]
     [SerializeField] private float sprintSpeedMultiplier = 1.6f;
+    [Range(0.1f, 1f)]
     [SerializeField] private float stealthSpeedMultiplier = 0.5f;
 
     [Header("Настройки радиуса шума")]
+    [Min(0f)]
     [SerializeField] private float baseWalkNoise = 4f;
+    [Min(1f)]
     [SerializeField] private float sprintNoiseMultiplier = 2f;
+    [Range(0f, 1f)]
     [SerializeField] private float stealthNoiseMultiplier = 0.35f;
-
-    [SerializeField] private bool toggleStealth = false;
+    [Min(0.05f)]
+    [SerializeField] private float noiseEmitInterval = 0.35f;
 
     private Vector2 moveInput;
     private bool isSprintPressed;
@@ -28,7 +40,9 @@ public class PlayerMovementController : MonoBehaviour
 
     private float bonusMoveSpeed;
     private float bonusNoiseReduction;
+    private float noiseEmitTimer;
 
+    public Transform Transform => transform;
     public MovementMode CurrentMode { get; private set; } = MovementMode.Walk;
     public float CurrentSpeed { get; private set; }
     public float CurrentNoiseRadius { get; private set; }
@@ -49,10 +63,15 @@ public class PlayerMovementController : MonoBehaviour
 
         if (movementLock == null)
             Debug.LogWarning("[PlayerMovementController] Не назначен MovementLockController — блокировка движения при открытых окнах не будет работать.", this);
+
+        if (moveAction == null || moveAction.action == null)
+            Debug.LogWarning("[PlayerMovementController] Не назначен Move Action.", this);
     }
 
     private void OnEnable()
     {
+        EnableInputActions();
+
         if (movementLock != null)
         {
             movementLock.OnLockStateChanged += HandleLockStateChanged;
@@ -68,50 +87,36 @@ public class PlayerMovementController : MonoBehaviour
 
     private void OnDisable()
     {
+        UnsubscribeInputActions();
+
         if (movementLock != null)
             movementLock.OnLockStateChanged -= HandleLockStateChanged;
 
         if (treeManager != null)
             treeManager.OnStatsRecalculated -= UpdateStatsFromTree;
-    }
 
-    private void OnMove(InputValue value)
-    {
-        moveInput = value.Get<Vector2>();
-        if (moveInput.sqrMagnitude > 1f)
-            moveInput.Normalize();
-    }
+        moveInput = Vector2.zero;
+        CurrentNoiseRadius = 0f;
+        noiseEmitTimer = 0f;
 
-    private void OnSprint(InputValue value)
-    {
-        isSprintPressed = value.isPressed;
-        if (isSprintPressed)
-            isStealthToggled = false;
-    }
-
-    private void OnStealth(InputValue value)
-    {
-        if (toggleStealth)
-        {
-            if (!IsMovementLocked && value.isPressed)
-                isStealthToggled = !isStealthToggled;
-        }
-        else
-        {
-            isStealthPressed = value.isPressed;
-        }
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
     }
 
     private void Update()
     {
         if (IsMovementLocked)
         {
+            moveInput = Vector2.zero;
             CurrentNoiseRadius = 0f;
+            noiseEmitTimer = 0f;
             return;
         }
 
+        ReadInput();
         UpdateMovementMode();
         CalculateCurrentParameters();
+        TickNoiseEmission();
     }
 
     private void FixedUpdate()
@@ -132,11 +137,57 @@ public class PlayerMovementController : MonoBehaviour
         transform.position = targetPosition;
     }
 
+    private void EnableInputActions()
+    {
+        if (moveAction != null && moveAction.action != null)
+            moveAction.action.Enable();
+
+        if (sprintAction != null && sprintAction.action != null)
+            sprintAction.action.Enable();
+
+        if (stealthAction != null && stealthAction.action != null)
+        {
+            stealthAction.action.Enable();
+            stealthAction.action.performed += HandleStealthPerformed;
+        }
+    }
+
+    private void UnsubscribeInputActions()
+    {
+        if (stealthAction != null && stealthAction.action != null)
+            stealthAction.action.performed -= HandleStealthPerformed;
+    }
+
+    private void HandleStealthPerformed(InputAction.CallbackContext _)
+    {
+        if (toggleStealth && !IsMovementLocked)
+            isStealthToggled = !isStealthToggled;
+    }
+
+    private void ReadInput()
+    {
+        moveInput = moveAction != null && moveAction.action != null
+            ? moveAction.action.ReadValue<Vector2>()
+            : Vector2.zero;
+
+        if (moveInput.sqrMagnitude > 1f)
+            moveInput.Normalize();
+
+        isSprintPressed = sprintAction != null && sprintAction.action != null && sprintAction.action.IsPressed();
+        if (isSprintPressed)
+            isStealthToggled = false;
+
+        isStealthPressed = stealthAction != null && stealthAction.action != null && stealthAction.action.IsPressed();
+    }
+
     private void HandleLockStateChanged(bool isLocked)
     {
         if (!isLocked) return;
 
+        moveInput = Vector2.zero;
         CurrentNoiseRadius = 0f;
+        noiseEmitTimer = 0f;
+
         if (rb != null)
             rb.linearVelocity = Vector2.zero;
     }
@@ -178,6 +229,21 @@ public class PlayerMovementController : MonoBehaviour
             MovementMode.Stealth => effectiveBaseNoise * stealthNoiseMultiplier,
             _ => effectiveBaseNoise
         };
+    }
+
+    private void TickNoiseEmission()
+    {
+        if (CurrentNoiseRadius <= 0f)
+        {
+            noiseEmitTimer = 0f;
+            return;
+        }
+
+        noiseEmitTimer -= Time.deltaTime;
+        if (noiseEmitTimer > 0f) return;
+
+        NoiseBus.Emit(transform.position, CurrentNoiseRadius);
+        noiseEmitTimer = noiseEmitInterval;
     }
 
     private void UpdateStatsFromTree()

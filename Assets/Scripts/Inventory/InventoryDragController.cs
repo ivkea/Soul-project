@@ -49,7 +49,8 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     [Header("Ввод (Input System)")]
     [SerializeField] private InputActionReference rotateClockwiseAction;
     [SerializeField] private InputActionReference rotateCounterClockwiseAction;
-    [SerializeField] private bool rotateWithRightClick = true;
+    [Tooltip("Опционально: например UI/RightClick для поворота правой кнопкой во время перетаскивания.")]
+    [SerializeField] private InputActionReference secondaryRotateAction;
 
     [Header("Параметры перетаскивания")]
     [Min(2f)]
@@ -62,6 +63,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private readonly List<Vector2Int> shapeBuffer = new(16);
     private readonly InventoryGridHighlightPresenter highlightPresenter = new();
 
+    private RotationInputBinding rotationInput;
     private Canvas rootCanvas;
 
     private InventoryItemInstance heldItem;
@@ -85,6 +87,12 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     {
         if (dragLayer != null)
             rootCanvas = dragLayer.GetComponentInParent<Canvas>();
+
+        rotationInput = new RotationInputBinding(
+            rotateClockwiseAction,
+            rotateCounterClockwiseAction,
+            RotateHeldItem,
+            secondaryRotateAction);
     }
 
     private void OnEnable()
@@ -92,14 +100,14 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
         if (windowManager != null)
             windowManager.RegisterCancelHandler(this);
 
-        SubscribeRotationInput();
+        rotationInput?.Enable();
     }
 
     private void OnDisable()
     {
         CancelActiveDrag();
         highlightPresenter.ResetPreview();
-        UnsubscribeRotationInput();
+        rotationInput?.Disable();
 
         if (windowManager != null)
             windowManager.UnregisterCancelHandler(this);
@@ -115,16 +123,6 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
             && (mousePos - pickupScreenPos).sqrMagnitude >= dragThresholdPixels * dragThresholdPixels)
         {
             hasDraggedPastThreshold = true;
-        }
-
-        if (rotateWithRightClick && Mouse.current.rightButton.wasPressedThisFrame)
-            RotateHeldItem(1);
-
-        if ((rotateClockwiseAction == null || rotateClockwiseAction.action == null)
-            && Keyboard.current != null
-            && Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            RotateHeldItem(1);
         }
 
         var eventCam = GetEventCamera();
@@ -605,34 +603,6 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
         highlightPresenter.ResetPreview();
     }
-
-    private void SubscribeRotationInput()
-    {
-        if (rotateClockwiseAction != null && rotateClockwiseAction.action != null)
-        {
-            rotateClockwiseAction.action.Enable();
-            rotateClockwiseAction.action.performed += HandleRotateClockwise;
-        }
-
-        if (rotateCounterClockwiseAction != null && rotateCounterClockwiseAction.action != null)
-        {
-            rotateCounterClockwiseAction.action.Enable();
-            rotateCounterClockwiseAction.action.performed += HandleRotateCounterClockwise;
-        }
-    }
-
-    private void UnsubscribeRotationInput()
-    {
-        if (rotateClockwiseAction != null && rotateClockwiseAction.action != null)
-            rotateClockwiseAction.action.performed -= HandleRotateClockwise;
-
-        if (rotateCounterClockwiseAction != null && rotateCounterClockwiseAction.action != null)
-            rotateCounterClockwiseAction.action.performed -= HandleRotateCounterClockwise;
-    }
-
-    private void HandleRotateClockwise(InputAction.CallbackContext _) => RotateHeldItem(1);
-
-    private void HandleRotateCounterClockwise(InputAction.CallbackContext _) => RotateHeldItem(-1);
 
     private Camera GetEventCamera()
     {

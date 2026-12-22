@@ -13,6 +13,7 @@ public class OpticalBoardController : MonoBehaviour
     [SerializeField] private InputActionReference rotateClockwiseAction;
     [SerializeField] private InputActionReference rotateCounterClockwiseAction;
 
+    private RotationInputBinding rotationInput;
     private HexModuleUI hoveredModule;
     private HexModuleUI activeDragPreview;
     private HexModuleUI dragSourceModule;
@@ -21,9 +22,17 @@ public class OpticalBoardController : MonoBehaviour
     private int dragRotationStep;
     private bool isDraggingFromInventory;
 
+    private void Awake()
+    {
+        rotationInput = new RotationInputBinding(
+            rotateClockwiseAction,
+            rotateCounterClockwiseAction,
+            RotateTargetModule);
+    }
+
     private void OnEnable()
     {
-        SubscribeRotationInput();
+        rotationInput?.Enable();
 
         if (boardManager != null)
             boardManager.OnBeforeSchemeMutation += HandleBeforeSchemeMutation;
@@ -41,7 +50,7 @@ public class OpticalBoardController : MonoBehaviour
 
     private void OnDisable()
     {
-        UnsubscribeRotationInput();
+        rotationInput?.Disable();
 
         if (boardManager != null)
             boardManager.OnBeforeSchemeMutation -= HandleBeforeSchemeMutation;
@@ -218,34 +227,6 @@ public class OpticalBoardController : MonoBehaviour
         if (dragSourceModule != module) return;
         FinishActiveDrag(eventData);
     }
-
-    private void SubscribeRotationInput()
-    {
-        if (rotateClockwiseAction != null && rotateClockwiseAction.action != null)
-        {
-            rotateClockwiseAction.action.Enable();
-            rotateClockwiseAction.action.performed += HandleRotateClockwise;
-        }
-
-        if (rotateCounterClockwiseAction != null && rotateCounterClockwiseAction.action != null)
-        {
-            rotateCounterClockwiseAction.action.Enable();
-            rotateCounterClockwiseAction.action.performed += HandleRotateCounterClockwise;
-        }
-    }
-
-    private void UnsubscribeRotationInput()
-    {
-        if (rotateClockwiseAction != null && rotateClockwiseAction.action != null)
-            rotateClockwiseAction.action.performed -= HandleRotateClockwise;
-
-        if (rotateCounterClockwiseAction != null && rotateCounterClockwiseAction.action != null)
-            rotateCounterClockwiseAction.action.performed -= HandleRotateCounterClockwise;
-    }
-
-    private void HandleRotateClockwise(InputAction.CallbackContext _) => RotateTargetModule(1);
-
-    private void HandleRotateCounterClockwise(InputAction.CallbackContext _) => RotateTargetModule(-1);
 
     private void RotateTargetModule(int stepDelta)
     {

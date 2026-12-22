@@ -9,7 +9,7 @@ public class InventoryHotbar : MonoBehaviour
     [SerializeField] private MovementLockController movementLock;
     [SerializeField] private InventoryDragController dragController;
 
-    [Header("Ввод (опционально — без привязки работают клавиши 1–3)")]
+    [Header("Ввод (Input System)")]
     [SerializeField] private InputActionReference[] slotActions;
 
     private ItemSO[] slots;
@@ -36,6 +36,13 @@ public class InventoryHotbar : MonoBehaviour
     private void Awake()
     {
         EnsureInitialized();
+
+        if (slotActions == null || slotActions.Length < slots.Length)
+        {
+            Debug.LogWarning(
+                $"[InventoryHotbar] Назначено {slotActions?.Length ?? 0} InputActionReference из {slots.Length} слотов хотбара.",
+                this);
+        }
     }
 
     private void OnEnable()
@@ -54,16 +61,6 @@ public class InventoryHotbar : MonoBehaviour
             backpackContainer.OnContainerChanged -= HandleBackpackChanged;
 
         UnsubscribeInputActions();
-    }
-
-    private void Update()
-    {
-        if (HasBoundInputActions() || Keyboard.current == null) return;
-        if (!CanUseHotkeys()) return;
-
-        if (Keyboard.current.digit1Key.wasPressedThisFrame) TryUseSlot(0);
-        else if (Keyboard.current.digit2Key.wasPressedThisFrame) TryUseSlot(1);
-        else if (Keyboard.current.digit3Key.wasPressedThisFrame) TryUseSlot(2);
     }
 
     public ItemSO GetSlotItem(int slotIndex)
@@ -145,19 +142,6 @@ public class InventoryHotbar : MonoBehaviour
             return false;
 
         return true;
-    }
-
-    private bool HasBoundInputActions()
-    {
-        if (slotActions == null || slotActions.Length == 0) return false;
-
-        for (var i = 0; i < slotActions.Length; i++)
-        {
-            if (slotActions[i] != null && slotActions[i].action != null)
-                return true;
-        }
-
-        return false;
     }
 
     private void SubscribeInputActions()
