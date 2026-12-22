@@ -68075,7 +68075,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PortalTrigger
   portalCollider: {fileID: 1701259404}
   portalType: 1
-  loopManager: {fileID: 0}
 --- !u!61 &1701259404
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -72088,6 +72087,12 @@ MonoBehaviour:
   bankAmberText: {fileID: 1088924080}
   pureLightText: {fileID: 889264231}
   statusMessageText: {fileID: 1216233140}
+  lobbyIdleMessage: "\u041E\u0441\u0442\u0440\u043E\u0432\u043E\u043A (\u041B\u043E\u0431\u0431\u0438).
+    \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u0442\u0435 \u043B\u0443\u0447 \u041C\u0430\u044F\u043A\u0430,
+    \u0447\u0442\u043E\u0431\u044B \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u043E\u0440\u0442\u0430\u043B."
+  runStartedMessage: "\u0412\u044B\u043B\u0430\u0437\u043A\u0430 \u043D\u0430\u0447\u0430\u043B\u0430\u0441\u044C!
+    \u0421\u043E\u0431\u0435\u0440\u0438\u0442\u0435 \u044F\u043D\u0442\u0430\u0440\u044C
+    \u0438 \u0434\u043E\u0439\u0434\u0438\u0442\u0435 \u0434\u043E \u0432\u044B\u0445\u043E\u0434\u0430."
   nightmareOnlyRoot: {fileID: 0}
 --- !u!1 &1788267641
 GameObject:
@@ -72102,6 +72107,7 @@ GameObject:
   - component: {fileID: 1788267643}
   - component: {fileID: 1788267642}
   - component: {fileID: 1788267647}
+  - component: {fileID: 1788267648}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -72123,6 +72129,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeTreeManager
   treeConfig: {fileID: 11400000, guid: 3e5a1314573161a4bb94e149e656c046, type: 2}
   currencyManager: {fileID: 1788267645}
+  saveService: {fileID: 1788267648}
   upgradeCurrency: 1
   useFogOfWar: 0
 --- !u!114 &1788267643
@@ -72160,6 +72167,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a6e859088c65c543964c7746c8a4f88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurrencyManager
+  saveService: {fileID: 1788267648}
+  persistBalances: 1
   startingSleepAmber: 100
   startingPureLight: 0
 --- !u!4 &1788267646
@@ -72189,6 +72198,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81b486661c1a47c46b185ba6238bc22c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Core::MovementLockController
+--- !u!114 &1788267648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1788267641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6847716005fc8fc4287640530a5fd8c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Core::GameSaveService
+  persistenceEnabled: 1
 --- !u!1 &1789163953
 GameObject:
   m_ObjectHideFlags: 0
