@@ -3,7 +3,9 @@ using UnityEngine;
 
 public class PlayerOilSystem : MonoBehaviour
 {
+    [Min(1f)]
     [SerializeField] private float maxOil = 100f;
+    [Min(0f)]
     [SerializeField] private float passiveDrainPerSecond = 1.5f;
 
     private float currentOil;
@@ -27,10 +29,19 @@ public class PlayerOilSystem : MonoBehaviour
     {
         if (!isDraining || isDepleted) return;
 
-        ConsumeOil(passiveDrainPerSecond * Time.deltaTime);
+        var drain = passiveDrainPerSecond * Time.deltaTime;
+        if (drain <= 0f) return;
+
+        ApplyOilDelta(-drain, out var depletedNow);
+        if (depletedNow)
+            OnOilDepleted?.Invoke();
     }
 
-    public void SetDraining(bool active) => isDraining = active;
+    public void SetDraining(bool active)
+    {
+        if (active && isDepleted) return;
+        isDraining = active;
+    }
 
     public void RefillFull()
     {
@@ -43,21 +54,25 @@ public class PlayerOilSystem : MonoBehaviour
     {
         if (oilLoss <= 0f || isDepleted || !isDraining) return;
 
-        ConsumeOil(oilLoss);
+        ApplyOilDelta(-oilLoss, out var depletedNow);
         OnDamageTaken?.Invoke(oilLoss);
-        Debug.Log($"[Масло] Получен удар, осталось {currentOil:F1}/{maxOil}");
+        Debug.Log($"[Масло] Получен удар, осталось {currentOil:F1}/{maxOil}", this);
+
+        if (depletedNow)
+            OnOilDepleted?.Invoke();
     }
 
-    private void ConsumeOil(float amount)
+    private void ApplyOilDelta(float delta, out bool depletedNow)
     {
-        currentOil = Mathf.Max(0f, currentOil - amount);
-        OnOilChanged?.Invoke(currentOil, maxOil);
+        currentOil = Mathf.Clamp(currentOil + delta, 0f, maxOil);
+        depletedNow = currentOil <= 0f && !isDepleted;
 
-        if (currentOil <= 0f && !isDepleted)
+        if (depletedNow)
         {
             isDepleted = true;
             isDraining = false;
-            OnOilDepleted?.Invoke();
         }
+
+        OnOilChanged?.Invoke(currentOil, maxOil);
     }
 }
