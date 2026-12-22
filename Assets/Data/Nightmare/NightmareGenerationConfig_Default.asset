@@ -13,6 +13,13 @@ MonoBehaviour:
   m_Name: NightmareGenerationConfig_Default
   m_EditorClassIdentifier: Assembly-CSharp::NightmareGenerationConfigSO
   roomWorldSize: {x: 16, y: 12}
+  portalRoomPrefabs:
+  - {fileID: 3742449492248765293, guid: 24f7dfbb2e95d8a45a97f37e93d93e5a, type: 3}
+  normalRoomPrefabs:
+  - {fileID: 8512021813033023142, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
+  - {fileID: 5518080257415206291, guid: 85a354a66a743ec47941409ed036caa9, type: 3}
+  rootRoomPrefabs:
+  - {fileID: 4574989559089189347, guid: 3fa06cd3797347547b23f26d220365fd, type: 3}
   minRoomCount: 11
   maxRoomCount: 15
   maxPortalExits: 2
