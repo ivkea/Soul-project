@@ -80,21 +80,47 @@ public class NightmareLevelGenerator : MonoBehaviour
 
     public void ClearLevel()
     {
+        var root = RoomsRoot;
+        if (root != null)
+        {
+            var existingRooms = root.GetComponentsInChildren<NightmareRoom>(true);
+            for (var i = existingRooms.Length - 1; i >= 0; i--)
+            {
+                var room = existingRooms[i];
+                if (room == null || room.gameObject == gameObject) continue;
+
+                DestroyRoomObject(room.gameObject);
+            }
+        }
+
         for (var i = spawnedRooms.Count - 1; i >= 0; i--)
         {
             var room = spawnedRooms[i];
             if (room == null) continue;
 
-            if (Application.isPlaying)
-                Destroy(room.gameObject);
-            else
-                DestroyImmediate(room.gameObject);
+            DestroyRoomObject(room.gameObject);
         }
 
         spawnedRooms.Clear();
         PortalRoom = null;
         RootRoom = null;
         CurrentGraph = null;
+    }
+
+    private static void DestroyRoomObject(GameObject roomObject)
+    {
+        if (roomObject == null) return;
+
+        if (Application.isPlaying)
+        {
+            roomObject.SetActive(false);
+            roomObject.transform.SetParent(null);
+            Destroy(roomObject);
+        }
+        else
+        {
+            DestroyImmediate(roomObject);
+        }
     }
 
     private NightmareRoom PickRoomPrefab(NightmareRoomNode node, System.Random rng)
