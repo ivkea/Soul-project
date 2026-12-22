@@ -139,6 +139,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2110451028705826303, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
+      propertyPath: spawnMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2781377442767557234, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.71
+      objectReference: {fileID: 0}
+    - target: {fileID: 2781377442767557234, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 5191391079233493012, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
+      propertyPath: spawnMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425603267043376152, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.71
+      objectReference: {fileID: 0}
+    - target: {fileID: 5425603267043376152, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.13
+      objectReference: {fileID: 0}
     - target: {fileID: 6678324148617329476, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
       propertyPath: m_Name
       value: Room_Root
@@ -148,7 +172,9 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 3432913492937479656, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
+    - {fileID: 4316157699118736576, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 3440792646948712462, guid: ac537bba32f6e1b40b459fa50df5de28, type: 3}
       insertIndex: -1
