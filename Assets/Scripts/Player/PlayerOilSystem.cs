@@ -62,6 +62,15 @@ public class PlayerOilSystem : MonoBehaviour
             OnOilDepleted?.Invoke();
     }
 
+    public void ConsumeOil(float amount)
+    {
+        if (amount <= 0f || isDepleted || !isDraining) return;
+
+        ApplyOilDelta(-amount, out var depletedNow);
+        if (depletedNow)
+            OnOilDepleted?.Invoke();
+    }
+
     private void ApplyOilDelta(float delta, out bool depletedNow)
     {
         currentOil = Mathf.Clamp(currentOil + delta, 0f, maxOil);

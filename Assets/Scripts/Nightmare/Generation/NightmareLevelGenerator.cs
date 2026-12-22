@@ -24,6 +24,7 @@ public class NightmareLevelGenerator : MonoBehaviour
     private readonly List<NightmareRoom> spawnedRooms = new();
     private readonly List<AmberPickup> spawnedAmberPickups = new();
     private readonly List<PortalTrigger> spawnedPortals = new();
+    private readonly List<NightmareRoot> spawnedRoots = new();
     private readonly List<NightmareRoom> matchingPoolBuffer = new(8);
     private readonly List<AmberSpawnPoint> roomSpawnPointsBuffer = new(16);
     private readonly List<AmberCandidate> randomAmberCandidates = new(64);
@@ -37,6 +38,7 @@ public class NightmareLevelGenerator : MonoBehaviour
     public IReadOnlyList<NightmareRoom> SpawnedRooms => spawnedRooms;
     public IReadOnlyList<AmberPickup> SpawnedAmberPickups => spawnedAmberPickups;
     public IReadOnlyList<PortalTrigger> SpawnedPortals => spawnedPortals;
+    public IReadOnlyList<NightmareRoot> SpawnedRoots => spawnedRoots;
     public bool HasGeneratedLevel => spawnedRooms.Count > 0;
 
     public Vector3 PlayerSpawnPosition =>
@@ -82,6 +84,7 @@ public class NightmareLevelGenerator : MonoBehaviour
             room.ApplySharedBoundaries(GetExistingNeighbors(node));
 
             CollectRoomPortals(room);
+            CollectRoomRoots(room);
             spawnedRooms.Add(room);
 
             if (node.Role == RoomRole.Portal)
@@ -113,6 +116,7 @@ public class NightmareLevelGenerator : MonoBehaviour
         spawnedRooms.Clear();
         spawnedAmberPickups.Clear();
         spawnedPortals.Clear();
+        spawnedRoots.Clear();
         PortalRoom = null;
         RootRoom = null;
         CurrentGraph = null;
@@ -140,6 +144,19 @@ public class NightmareLevelGenerator : MonoBehaviour
             var portal = roomPortals[i];
             if (portal != null && !spawnedPortals.Contains(portal))
                 spawnedPortals.Add(portal);
+        }
+    }
+
+    private void CollectRoomRoots(NightmareRoom room)
+    {
+        if (room == null) return;
+
+        var roomRoots = room.GetComponentsInChildren<NightmareRoot>(true);
+        for (var i = 0; i < roomRoots.Length; i++)
+        {
+            var root = roomRoots[i];
+            if (root != null && !spawnedRoots.Contains(root))
+                spawnedRoots.Add(root);
         }
     }
 

@@ -20,6 +20,7 @@ public class GameHudView : MonoBehaviour
     [Header("Тексты статуса")]
     [SerializeField] private string lobbyIdleMessage = "Островок (Лобби). Настройте луч Маяка, чтобы открыть портал.";
     [SerializeField] private string runStartedMessage = "Вылазка началась! Соберите янтарь и дойдите до выхода.";
+    [SerializeField] private string rootClearedMessage = "Корень выжжен! Возвращайтесь к порталу.";
 
     [Header("Режим отображения (опционально)")]
     [SerializeField] private GameObject nightmareOnlyRoot;
@@ -37,6 +38,7 @@ public class GameHudView : MonoBehaviour
 
         if (loopManager != null)
         {
+            loopManager.OnRootCleared += HandleRootCleared;
             loopManager.OnNightmareStateChanged += HandleNightmareStateChanged;
             loopManager.OnRunFinished += HandleRunFinished;
         }
@@ -57,6 +59,7 @@ public class GameHudView : MonoBehaviour
 
         if (loopManager != null)
         {
+            loopManager.OnRootCleared -= HandleRootCleared;
             loopManager.OnNightmareStateChanged -= HandleNightmareStateChanged;
             loopManager.OnRunFinished -= HandleRunFinished;
         }
@@ -106,12 +109,17 @@ public class GameHudView : MonoBehaviour
         UpdateStatusUI(FormatRunResult(result));
     }
 
+    private void HandleRootCleared()
+    {
+        UpdateStatusUI(rootClearedMessage);
+    }
+
     private void RefreshStatusFromLoopState()
     {
         if (loopManager == null) return;
 
         if (loopManager.IsInNightmare)
-            UpdateStatusUI(runStartedMessage);
+            UpdateStatusUI(loopManager.IsRootCleared ? rootClearedMessage : runStartedMessage);
         else if (loopManager.HasLastRunResult)
             UpdateStatusUI(FormatRunResult(loopManager.LastRunResult));
         else
@@ -120,10 +128,12 @@ public class GameHudView : MonoBehaviour
 
     private static string FormatRunResult(RunResultData result)
     {
+        var rootTag = result.rootCleared ? " [Корень очищен]" : string.Empty;
+
         return result.endType switch
         {
-            RunEndType.MainExit => $"Основной выход! Вынесено Янтаря: +{result.savedAmber}",
-            RunEndType.EmergencyExit => $"Аварийный выход! Сохранено: +{result.savedAmber} (потеряно {result.lostAmber})",
+            RunEndType.MainExit => $"Основной выход! Вынесено Янтаря: +{result.savedAmber}{rootTag}",
+            RunEndType.EmergencyExit => $"Аварийный выход! Сохранено: +{result.savedAmber} (потеряно {result.lostAmber}){rootTag}",
             RunEndType.Defeat => $"Поражение: погас фонарь! Потеряно Янтаря: {result.lostAmber}",
             _ => string.Empty
         };
