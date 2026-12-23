@@ -2,12 +2,14 @@
 
 public class GameAudioDirector : MonoBehaviour
 {
-    [Header("Ссылки систем")]
+    [Header("Сервис ядра")]
+    [SerializeField] private AudioService audioService;
+
+    [Header("Геймплейные источники событий")]
     [SerializeField] private NightmareLoopManager loopManager;
-    [SerializeField] private NightmareLevelGenerator levelGenerator;
     [SerializeField] private PlayerOilSystem playerOil;
 
-    [Header("Музыка и эмбиент (зацикленные)")]
+    [Header("Музыка и эмбиент")]
     [SerializeField] private AudioClip islandMusic;
     [SerializeField] private AudioClip nightmareMusic;
     [SerializeField] private AudioClip chaseMusic;
@@ -18,43 +20,20 @@ public class GameAudioDirector : MonoBehaviour
     [SerializeField] private AudioClip victorySfx;
     [SerializeField] private AudioClip defeatSfx;
 
-    [Header("Громкость и переходы")]
-    [Range(0f, 1f)]
-    [SerializeField] private float musicVolume = 0.6f;
-    [Range(0f, 1f)]
-    [SerializeField] private float sfxVolume = 0.85f;
+    [Header("Переходы")]
     [Min(0.2f)]
-    [SerializeField] private float crossfadeSpeed = 1.6f;
+    [SerializeField] private float musicFadeSpeed = 1.6f;
     [Min(0.2f)]
-    [Tooltip("Сколько секунд музыка погони держится после того, как враг потерял игрока.")]
+    [Tooltip("Сколько секунд музыка погони держится после того, как враги потеряли игрока.")]
     [SerializeField] private float chaseHoldDuration = 2.5f;
-    [Min(0.5f)]
-    [SerializeField] private float damageDropThreshold = 3f;
-
-    [Header("Источники (можно оставить пустыми — создадутся сами)")]
-    [SerializeField] private AudioSource islandSource;
-    [SerializeField] private AudioSource nightmareSource;
-    [SerializeField] private AudioSource chaseSource;
-    [SerializeField] private AudioSource sfxSource;
 
     private bool isInNightmare;
-    private bool hasLastOil;
-    private float lastOil;
+    private bool isChasing;
     private float chaseHoldTimer;
 
-    private void Awake()
+    private void Reset()
     {
-        islandSource = EnsureLoopSource(islandSource, islandMusic);
-        nightmareSource = EnsureLoopSource(nightmareSource, nightmareMusic);
-        chaseSource = EnsureLoopSource(chaseSource, chaseMusic);
-
-        if (sfxSource == null)
-        {
-            sfxSource = gameObject.AddComponent<AudioSource>();
-            sfxSource.playOnAwake = false;
-            sfxSource.loop = false;
-            sfxSource.spatialBlend = 0f;
-        }
+        audioService = GetComponent<AudioService>();
     }
 
     private void OnEnable()
@@ -62,17 +41,20 @@ public class GameAudioDirector : MonoBehaviour
         if (loopManager != null)
         {
             isInNightmare = loopManager.IsInNightmare;
+            isChasing = loopManager.IsAnyEnemyChasing;
             loopManager.OnNightmareStateChanged += HandleNightmareStateChanged;
+            loopManager.OnChaseStateChanged += HandleChaseStateChanged;
             loopManager.OnRootCleared += HandleRootCleared;
             loopManager.OnRunFinished += HandleRunFinished;
         }
 
         if (playerOil != null)
-        {
-            lastOil = playerOil.CurrentOil;
-            hasLastOil = true;
-            playerOil.OnOilChanged += HandleOilChanged;
-        }
+            playerOil.OnDamageTaken += HandleDamageTaken;
+    }
+
+    private void Start()
+    {
+        ApplyCurrentMusic();
     }
 
     private void OnDisable()
@@ -80,122 +62,89 @@ public class GameAudioDirector : MonoBehaviour
         if (loopManager != null)
         {
             loopManager.OnNightmareStateChanged -= HandleNightmareStateChanged;
+            loopManager.OnChaseStateChanged -= HandleChaseStateChanged;
             loopManager.OnRootCleared -= HandleRootCleared;
             loopManager.OnRunFinished -= HandleRunFinished;
         }
 
         if (playerOil != null)
-            playerOil.OnOilChanged -= HandleOilChanged;
+            playerOil.OnDamageTaken -= HandleDamageTaken;
     }
 
     private void Update()
     {
-        if (isInNightmare)
-        {
-            if (IsAnyEnemyChasing())
-                chaseHoldTimer = chaseHoldDuration;
-            else if (chaseHoldTimer > 0f)
-                chaseHoldTimer = Mathf.Max(0f, chaseHoldTimer - Time.unscaledDeltaTime);
-        }
-        else
+        if (chaseHoldTimer <= 0f) return;
+
+        chaseHoldTimer -= Time.unscaledDeltaTime;
+        if (chaseHoldTimer <= 0f)
         {
             chaseHoldTimer = 0f;
+            ApplyCurrentMusic();
         }
-
-        var useChase = isInNightmare && chaseHoldTimer > 0f && chaseMusic != null;
-        var islandTarget = !isInNightmare ? musicVolume : 0f;
-        var nightmareTarget = isInNightmare && !useChase ? musicVolume : 0f;
-        var chaseTarget = useChase ? musicVolume : 0f;
-
-        UpdateLoopSource(islandSource, islandTarget, pauseWhenSilent: false);
-        UpdateLoopSource(nightmareSource, nightmareTarget, pauseWhenSilent: true);
-        UpdateLoopSource(chaseSource, chaseTarget, pauseWhenSilent: false);
-    }
-
-    public void PlaySfx(AudioClip clip, float volumeScale = 1f, float pitchJitter = 0.06f)
-    {
-        if (clip == null || sfxSource == null) return;
-
-        sfxSource.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
-        sfxSource.PlayOneShot(clip, sfxVolume * volumeScale);
-    }
-
-    private bool IsAnyEnemyChasing()
-    {
-        if (levelGenerator == null) return false;
-
-        var enemies = levelGenerator.SpawnedEnemies;
-        for (var i = 0; i < enemies.Count; i++)
-        {
-            var enemy = enemies[i];
-            if (enemy == null || !enemy.gameObject.activeInHierarchy) continue;
-
-            var state = enemy.CurrentState;
-            if (state == EnemyState.Chase || state == EnemyState.Windup || state == EnemyState.Cooldown)
-                return true;
-        }
-
-        return false;
     }
 
     private void HandleNightmareStateChanged(bool inNightmare)
     {
         isInNightmare = inNightmare;
-        hasLastOil = false;
         if (!inNightmare)
+        {
+            isChasing = false;
             chaseHoldTimer = 0f;
+        }
+
+        ApplyCurrentMusic();
+    }
+
+    private void HandleChaseStateChanged(bool chasing)
+    {
+        isChasing = chasing;
+
+        if (!isInNightmare)
+            return;
+
+        if (chasing)
+        {
+            chaseHoldTimer = 0f;
+            ApplyCurrentMusic();
+        }
+        else
+        {
+            chaseHoldTimer = chaseHoldDuration;
+        }
+    }
+
+    private void HandleDamageTaken(float damage)
+    {
+        if (audioService != null)
+            audioService.PlaySfx(damageSfx, 1f, 0.08f);
     }
 
     private void HandleRootCleared()
     {
-        PlaySfx(rootClearedSfx, 1f, 0.03f);
+        if (audioService != null)
+            audioService.PlaySfx(rootClearedSfx, 1f, 0.03f);
     }
 
     private void HandleRunFinished(RunResultData result)
     {
-        PlaySfx(result.endType == RunEndType.Defeat ? defeatSfx : victorySfx, 1f, 0.02f);
+        if (audioService == null) return;
+
+        var clip = result.endType == RunEndType.Defeat ? defeatSfx : victorySfx;
+        audioService.PlaySfx(clip, 1f, 0.02f);
     }
 
-    private void HandleOilChanged(float current, float max)
+    private void ApplyCurrentMusic()
     {
-        if (isInNightmare && hasLastOil && (lastOil - current) >= damageDropThreshold)
-            PlaySfx(damageSfx, 1f, 0.08f);
+        if (audioService == null) return;
 
-        lastOil = current;
-        hasLastOil = true;
-    }
+        AudioClip targetClip;
+        if (!isInNightmare)
+            targetClip = islandMusic;
+        else if ((isChasing || chaseHoldTimer > 0f) && chaseMusic != null)
+            targetClip = chaseMusic;
+        else
+            targetClip = nightmareMusic;
 
-    private AudioSource EnsureLoopSource(AudioSource existing, AudioClip clip)
-    {
-        var source = existing != null ? existing : gameObject.AddComponent<AudioSource>();
-        source.playOnAwake = false;
-        source.loop = true;
-        source.spatialBlend = 0f;
-        source.volume = 0f;
-        source.clip = clip;
-        return source;
-    }
-
-    private void UpdateLoopSource(AudioSource source, float targetVolume, bool pauseWhenSilent)
-    {
-        if (source == null || source.clip == null) return;
-
-        if (targetVolume > 0.001f && !source.isPlaying)
-        {
-            if (pauseWhenSilent && source.time > 0f)
-                source.UnPause();
-            else
-                source.Play();
-        }
-
-        source.volume = Mathf.MoveTowards(source.volume, targetVolume, crossfadeSpeed * Time.unscaledDeltaTime);
-
-        if (targetVolume <= 0.001f && source.volume <= 0.001f && source.isPlaying)
-        {
-            if (pauseWhenSilent)
-                source.Pause();
-            else
-                source.Stop();
-        }
+        audioService.PlayMusic(targetClip, musicFadeSpeed);
     }
 }
