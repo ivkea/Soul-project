@@ -10,9 +10,6 @@ public class DamageFeedbackUI : MonoBehaviour
 
     [Header("Вспышка при ударе")]
     [SerializeField] private Color damageColor = new(0.82f, 0.08f, 0.08f, 1f);
-    [Min(0.5f)]
-    [Tooltip("Минимальная разовая потеря масла, считающаяся ударом (отсекает пассивный расход).")]
-    [SerializeField] private float damageDropThreshold = 3f;
     [Range(0f, 0.8f)]
     [SerializeField] private float hitFlashAlpha = 0.42f;
     [Min(0.5f)]
@@ -27,10 +24,13 @@ public class DamageFeedbackUI : MonoBehaviour
     [SerializeField] private float pulseSpeed = 3.5f;
 
     private bool isInNightmare;
-    private bool hasLastOil;
-    private float lastOil;
     private float normalizedOil = 1f;
     private float flashAlpha;
+
+    private void Reset()
+    {
+        overlayImage = GetComponent<Image>();
+    }
 
     private void Awake()
     {
@@ -45,10 +45,9 @@ public class DamageFeedbackUI : MonoBehaviour
     {
         if (playerOil != null)
         {
-            lastOil = playerOil.CurrentOil;
             normalizedOil = playerOil.NormalizedOil;
-            hasLastOil = true;
             playerOil.OnOilChanged += HandleOilChanged;
+            playerOil.OnDamageTaken += HandleDamageTaken;
         }
 
         if (loopManager != null)
@@ -61,7 +60,10 @@ public class DamageFeedbackUI : MonoBehaviour
     private void OnDisable()
     {
         if (playerOil != null)
+        {
             playerOil.OnOilChanged -= HandleOilChanged;
+            playerOil.OnDamageTaken -= HandleDamageTaken;
+        }
 
         if (loopManager != null)
             loopManager.OnNightmareStateChanged -= HandleNightmareStateChanged;
@@ -90,7 +92,6 @@ public class DamageFeedbackUI : MonoBehaviour
     private void HandleNightmareStateChanged(bool inNightmare)
     {
         isInNightmare = inNightmare;
-        hasLastOil = false;
 
         if (!inNightmare)
         {
@@ -102,12 +103,12 @@ public class DamageFeedbackUI : MonoBehaviour
     private void HandleOilChanged(float current, float max)
     {
         normalizedOil = max > 0f ? current / max : 0f;
+    }
 
-        if (isInNightmare && hasLastOil && (lastOil - current) >= damageDropThreshold)
-            flashAlpha = hitFlashAlpha;
-
-        lastOil = current;
-        hasLastOil = true;
+    private void HandleDamageTaken(float damage)
+    {
+        if (!isInNightmare || damage <= 0f) return;
+        flashAlpha = hitFlashAlpha;
     }
 
     private void SetOverlayAlpha(float alpha)
