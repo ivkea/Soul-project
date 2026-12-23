@@ -129,9 +129,8 @@ public class NightmareLevelGenerator : MonoBehaviour
         for (var i = spawnedRooms.Count - 1; i >= 0; i--)
         {
             var room = spawnedRooms[i];
-            if (room == null) continue;
-
-            DestroyRoomObject(room.gameObject);
+            if (room != null)
+                DestroyRoomObject(room.gameObject);
         }
 
         spawnedRooms.Clear();
@@ -143,6 +142,9 @@ public class NightmareLevelGenerator : MonoBehaviour
         RootRoom = null;
         CurrentGraph = null;
 
+        if (Application.isPlaying)
+            return;
+
         var root = RoomsRoot;
         if (root == null) return;
 
@@ -150,9 +152,8 @@ public class NightmareLevelGenerator : MonoBehaviour
         for (var i = orphanRooms.Length - 1; i >= 0; i--)
         {
             var room = orphanRooms[i];
-            if (room == null || room.gameObject == gameObject) continue;
-
-            DestroyRoomObject(room.gameObject);
+            if (room != null && room.gameObject != gameObject)
+                DestroyRoomObject(room.gameObject);
         }
     }
 
@@ -231,7 +232,6 @@ public class NightmareLevelGenerator : MonoBehaviour
             }
             else if (room.RoomRole == RoomRole.Normal)
             {
-                // Запасная точка в центре комнаты, если EnemySpawnPoints ещё не размечены в префабе
                 enemyCandidates.Add(new EnemyCandidate(room, room.transform));
             }
         }

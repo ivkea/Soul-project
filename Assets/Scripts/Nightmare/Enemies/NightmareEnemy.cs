@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class NightmareEnemy : MonoBehaviour
@@ -11,7 +12,7 @@ public class NightmareEnemy : MonoBehaviour
 
     [Header("Органы восприятия")]
     [SerializeField] private EnemySenseType senses = EnemySenseType.Vision | EnemySenseType.Hearing;
-    [Tooltip("Слои непрозрачных стен, блокирующих зрение и движение (коллайдеры врага и игрока игнорируются автоматически).")]
+    [Tooltip("Слои непрозрачных стен, блокирующих зрение и движение (коллайдеры врага и игрока игнорируются).")]
     [SerializeField] private LayerMask obstacleLayerMask = 0;
 
     [Header("Зрение (зависит от керосинового фонаря)")]
@@ -20,19 +21,16 @@ public class NightmareEnemy : MonoBehaviour
     [Range(20f, 180f)]
     [SerializeField] private float visionHalfAngle = 75f;
     [Min(0.2f)]
-    [Tooltip("Ближняя зона 360°, в которой враг заметит игрока вплотную (работает даже для слепых Hearing-врагов).")]
+    [Tooltip("Ближняя зона 360°, в которой враг заметит игрока вплотную (работает и для Hearing-врагов).")]
     [SerializeField] private float closeAwarenessRadius = 1.9f;
     [Range(0.2f, 1f)]
-    [Tooltip("Множитель дальности зрения, когда фитиль приглушён (F) или погашен.")]
     [SerializeField] private float dimmedLanternVisionMultiplier = 0.45f;
     [Range(1f, 2f)]
-    [Tooltip("Множитель дальности зрения, когда игрок раздувает пламя (ПКМ).")]
     [SerializeField] private float flaredLanternVisionMultiplier = 1.45f;
 
     [Header("Слух (NoiseBus)")]
     [Min(0.2f)]
-    [Tooltip("Множитель чуткости к радиусу шума игрока и Корня.")]
-    [SerializeField] private float hearingSensitivity = 1.15f;
+    [SerializeField] private float hearingSensitivity = 0.7f;
 
     [Header("Движение и патруль")]
     [Min(0.2f)]
@@ -40,7 +38,7 @@ public class NightmareEnemy : MonoBehaviour
     [Min(0.2f)]
     [SerializeField] private float investigateSpeed = 2.3f;
     [Min(0.2f)]
-    [SerializeField] private float chaseSpeed = 3.4f;
+    [SerializeField] private float chaseSpeed = 3.0f;
     [Min(0.5f)]
     [SerializeField] private float patrolRadius = 3.2f;
     [Min(0.2f)]
@@ -101,6 +99,14 @@ public class NightmareEnemy : MonoBehaviour
 
     public EnemyState CurrentState => currentState;
     public bool IsEnraged => isEnraged;
+    public bool IsChasing =>
+        currentState == EnemyState.Chase
+        || currentState == EnemyState.Windup
+        || currentState == EnemyState.Cooldown;
+
+    public event Action<NightmareEnemy, EnemyState> OnStateChanged;
+
+    private Vector2 Position => rb != null ? rb.position : (Vector2)transform.position;
 
     private void Reset()
     {
@@ -165,7 +171,6 @@ public class NightmareEnemy : MonoBehaviour
     {
         isActive = false;
         isEnraged = false;
-        currentState = EnemyState.Patrol;
         hasPatrolPoint = false;
         stateTimer = 0.25f;
         loseSightTimer = 0f;
@@ -179,6 +184,7 @@ public class NightmareEnemy : MonoBehaviour
         }
 
         transform.position = spawnPosition;
+        SetState(EnemyState.Patrol);
         ApplyVisualFeedback();
     }
 
@@ -195,8 +201,6 @@ public class NightmareEnemy : MonoBehaviour
 
         ApplyVisualFeedback();
     }
-
-    private Vector2 Position => rb != null ? rb.position : (Vector2)transform.position;
 
     private void Update()
     {
@@ -356,9 +360,9 @@ public class NightmareEnemy : MonoBehaviour
         if (toPlayer.sqrMagnitude <= attackHitRange * attackHitRange && playerOil != null)
             playerOil.TakeDamage(oilDamage);
 
-        currentState = EnemyState.Cooldown;
         stateTimer = attackCooldownDuration;
         transform.localScale = baseLocalScale;
+        SetState(EnemyState.Cooldown);
     }
 
     private void UpdateCooldown(bool canDetectPlayer)
@@ -486,8 +490,15 @@ public class NightmareEnemy : MonoBehaviour
         if (playerTransform != null && (hitTransform == playerTransform || hitTransform.IsChildOf(playerTransform)))
             return true;
 
-        if (col.GetComponentInParent<NightmareEnemy>() != null)
-            return true;
+        var attachedRb = col.attachedRigidbody;
+        if (attachedRb != null)
+        {
+            if (attachedRb == rb)
+                return true;
+
+            if (attachedRb.TryGetComponent<NightmareEnemy>(out _))
+                return true;
+        }
 
         return false;
     }
@@ -498,7 +509,7 @@ public class NightmareEnemy : MonoBehaviour
 
         for (var attempt = 0; attempt < 6; attempt++)
         {
-            var candidate = center + Random.insideUnitCircle * patrolRadius;
+            var candidate = center + UnityEngine.Random.insideUnitCircle * patrolRadius;
             if (HasLineOfSight(Position, candidate))
                 return candidate;
         }
@@ -508,33 +519,41 @@ public class NightmareEnemy : MonoBehaviour
 
     private void EnterPatrol()
     {
-        currentState = EnemyState.Patrol;
         hasPatrolPoint = false;
         stateTimer = patrolWaitDuration * 0.5f;
         transform.localScale = baseLocalScale;
+        SetState(EnemyState.Patrol);
     }
 
     private void EnterInvestigate(Vector2 point)
     {
-        currentState = EnemyState.Investigate;
         moveTarget = point;
         stateTimer = investigateWaitDuration;
         transform.localScale = baseLocalScale;
+        SetState(EnemyState.Investigate);
     }
 
     private void EnterChase()
     {
-        currentState = EnemyState.Chase;
         moveTarget = playerTransform != null ? (Vector2)playerTransform.position : Position;
         loseSightTimer = loseSightDuration;
         transform.localScale = baseLocalScale;
+        SetState(EnemyState.Chase);
     }
 
     private void EnterWindup()
     {
-        currentState = EnemyState.Windup;
         stateTimer = attackWindupDuration;
         desiredVelocity = Vector2.zero;
+        SetState(EnemyState.Windup);
+    }
+
+    private void SetState(EnemyState nextState)
+    {
+        if (currentState == nextState) return;
+
+        currentState = nextState;
+        OnStateChanged?.Invoke(this, currentState);
     }
 
     private void ApplyVisualFeedback()
