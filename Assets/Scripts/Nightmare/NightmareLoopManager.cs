@@ -30,18 +30,20 @@ public class NightmareLoopManager : MonoBehaviour
 
     private readonly List<AmberPickup> pickups = new();
     private readonly List<NightmareEnemy> enemies = new();
-    private readonly List<SimpleChaserMonster> legacyMonsters = new();
     private readonly List<PortalTrigger> activePortals = new();
     private readonly List<NightmareRoot> activeRoots = new();
+    private readonly HashSet<NightmareEnemy> chasingEnemies = new();
 
     public bool IsInNightmare { get; private set; }
     public bool IsRootCleared { get; private set; }
     public int BurnedRootsCount { get; private set; }
     public int TotalRootsCount => activeRoots.Count;
+    public bool IsAnyEnemyChasing => chasingEnemies.Count > 0;
     public bool HasLastRunResult { get; private set; }
     public RunResultData LastRunResult { get; private set; }
 
     public event Action<bool> OnNightmareStateChanged;
+    public event Action<bool> OnChaseStateChanged;
     public event Action OnRootCleared;
     public event Action<RunResultData> OnRunFinished;
 
@@ -58,6 +60,7 @@ public class NightmareLoopManager : MonoBehaviour
 
         SubscribePortals();
         SubscribeRoots();
+        SubscribeEnemies();
     }
 
     private void OnDisable()
@@ -67,6 +70,7 @@ public class NightmareLoopManager : MonoBehaviour
 
         UnsubscribePortals();
         UnsubscribeRoots();
+        UnsubscribeEnemies();
     }
 
     private void Start()
@@ -86,6 +90,7 @@ public class NightmareLoopManager : MonoBehaviour
         {
             UnsubscribePortals();
             UnsubscribeRoots();
+            UnsubscribeEnemies();
 
             if (!levelGenerator.GenerateLevel())
             {
@@ -100,6 +105,7 @@ public class NightmareLoopManager : MonoBehaviour
         IsInNightmare = true;
         IsRootCleared = false;
         BurnedRootsCount = 0;
+        ClearChaseTracking(notify: false);
 
         if (playerOil != null)
         {
@@ -117,12 +123,6 @@ public class NightmareLoopManager : MonoBehaviour
         {
             enemies[i].ResetEnemy();
             enemies[i].SetActiveAI(true);
-        }
-
-        for (var i = 0; i < legacyMonsters.Count; i++)
-        {
-            legacyMonsters[i].ResetMonster();
-            legacyMonsters[i].SetActiveChase(true);
         }
 
         TeleportPlayer(spawnPosition);
@@ -205,6 +205,20 @@ public class NightmareLoopManager : MonoBehaviour
         OnRootCleared?.Invoke();
     }
 
+    private void HandleEnemyStateChanged(NightmareEnemy enemy, EnemyState state)
+    {
+        if (enemy == null || !IsInNightmare) return;
+
+        var wasChasing = IsAnyEnemyChasing;
+        if (enemy.IsChasing)
+            chasingEnemies.Add(enemy);
+        else
+            chasingEnemies.Remove(enemy);
+
+        if (wasChasing != IsAnyEnemyChasing)
+            OnChaseStateChanged?.Invoke(IsAnyEnemyChasing);
+    }
+
     private void HandleDefeat()
     {
         if (!IsInNightmare) return;
@@ -238,6 +252,7 @@ public class NightmareLoopManager : MonoBehaviour
         IsInNightmare = false;
         IsRootCleared = false;
         BurnedRootsCount = 0;
+        ClearChaseTracking(notify: true);
 
         if (playerOil != null)
         {
@@ -249,20 +264,17 @@ public class NightmareLoopManager : MonoBehaviour
         {
             UnsubscribePortals();
             UnsubscribeRoots();
+            UnsubscribeEnemies();
             activePortals.Clear();
             activeRoots.Clear();
             pickups.Clear();
             enemies.Clear();
-            legacyMonsters.Clear();
             levelGenerator.ClearLevel();
         }
         else
         {
             for (var i = 0; i < enemies.Count; i++)
                 enemies[i].ResetEnemy();
-
-            for (var i = 0; i < legacyMonsters.Count; i++)
-                legacyMonsters[i].ResetMonster();
 
             for (var i = 0; i < activeRoots.Count; i++)
                 activeRoots[i].ResetRoot();
@@ -278,7 +290,6 @@ public class NightmareLoopManager : MonoBehaviour
     {
         pickups.Clear();
         enemies.Clear();
-        legacyMonsters.Clear();
         activePortals.Clear();
         activeRoots.Clear();
 
@@ -316,14 +327,13 @@ public class NightmareLoopManager : MonoBehaviour
         SubscribePortals();
         SubscribeRoots();
         InitializeEnemies();
-        CollectLegacyMonstersFromRoot(levelGenerator.RoomsRoot);
+        SubscribeEnemies();
     }
 
     private void CollectStaticAreaEntities(Transform root)
     {
         pickups.Clear();
         enemies.Clear();
-        legacyMonsters.Clear();
         activePortals.Clear();
         activeRoots.Clear();
 
@@ -334,7 +344,6 @@ public class NightmareLoopManager : MonoBehaviour
         activeRoots.AddRange(root.GetComponentsInChildren<NightmareRoot>(true));
         enemies.AddRange(root.GetComponentsInChildren<NightmareEnemy>(true));
         InitializeEnemies();
-        CollectLegacyMonstersFromRoot(root);
     }
 
     private void InitializeEnemies()
@@ -343,18 +352,6 @@ public class NightmareLoopManager : MonoBehaviour
 
         for (var i = 0; i < enemies.Count; i++)
             enemies[i].Initialize(playerController.transform, playerOil, playerLantern);
-    }
-
-    private void CollectLegacyMonstersFromRoot(Transform root)
-    {
-        if (root == null) return;
-
-        legacyMonsters.AddRange(root.GetComponentsInChildren<SimpleChaserMonster>(true));
-
-        if (playerController == null) return;
-
-        for (var i = 0; i < legacyMonsters.Count; i++)
-            legacyMonsters[i].Initialize(playerController.transform, playerOil);
     }
 
     private void SubscribePortals()
@@ -395,6 +392,35 @@ public class NightmareLoopManager : MonoBehaviour
             if (activeRoots[i] != null)
                 activeRoots[i].OnRootBurned -= HandleRootBurned;
         }
+    }
+
+    private void SubscribeEnemies()
+    {
+        for (var i = 0; i < enemies.Count; i++)
+        {
+            if (enemies[i] == null) continue;
+
+            enemies[i].OnStateChanged -= HandleEnemyStateChanged;
+            enemies[i].OnStateChanged += HandleEnemyStateChanged;
+        }
+    }
+
+    private void UnsubscribeEnemies()
+    {
+        for (var i = 0; i < enemies.Count; i++)
+        {
+            if (enemies[i] != null)
+                enemies[i].OnStateChanged -= HandleEnemyStateChanged;
+        }
+    }
+
+    private void ClearChaseTracking(bool notify)
+    {
+        var wasChasing = IsAnyEnemyChasing;
+        chasingEnemies.Clear();
+
+        if (notify && wasChasing)
+            OnChaseStateChanged?.Invoke(false);
     }
 
     private void CancelActiveInventoryDrag()
