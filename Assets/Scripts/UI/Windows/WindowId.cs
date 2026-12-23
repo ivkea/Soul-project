@@ -4,5 +4,6 @@
     UpgradeTree,
     PlayerInventory,
     Shop,
-    Storage
+    Storage,
+    RunResult
 }

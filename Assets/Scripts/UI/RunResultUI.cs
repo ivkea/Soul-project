@@ -7,17 +7,14 @@ public class RunResultUI : MonoBehaviour
 {
     [Header("Ссылки систем")]
     [SerializeField] private NightmareLoopManager loopManager;
+    [SerializeField] private UIWindowManager windowManager;
+    [SerializeField] private WindowId resultWindowId = WindowId.RunResult;
 
     [Header("Элементы окна")]
-    [SerializeField] private GameObject panelRoot;
     [SerializeField] private Image accentImage;
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text subtitleText;
     [SerializeField] private TMP_Text statsText;
-    [SerializeField] private Button continueButton;
-
-    [Header("Настройки")]
-    [SerializeField] private bool pauseTimeWhileOpen = true;
 
     [Header("Цвета исходов")]
     [SerializeField] private Color clearedColor = new(0.95f, 0.78f, 0.28f, 1f);
@@ -26,16 +23,6 @@ public class RunResultUI : MonoBehaviour
     [SerializeField] private Color defeatColor = new(0.88f, 0.25f, 0.25f, 1f);
 
     private readonly StringBuilder statsBuilder = new(128);
-    private bool hasPausedTime;
-
-    private void Awake()
-    {
-        if (continueButton != null)
-            continueButton.onClick.AddListener(Close);
-
-        if (panelRoot != null)
-            panelRoot.SetActive(false);
-    }
 
     private void OnEnable()
     {
@@ -47,36 +34,14 @@ public class RunResultUI : MonoBehaviour
     {
         if (loopManager != null)
             loopManager.OnRunFinished -= HandleRunFinished;
-
-        RestoreTimeScale();
-    }
-
-    private void OnDestroy()
-    {
-        if (continueButton != null)
-            continueButton.onClick.RemoveListener(Close);
     }
 
     private void HandleRunFinished(RunResultData result)
     {
         ApplyContent(result);
 
-        if (panelRoot != null)
-            panelRoot.SetActive(true);
-
-        if (pauseTimeWhileOpen)
-        {
-            Time.timeScale = 0f;
-            hasPausedTime = true;
-        }
-    }
-
-    public void Close()
-    {
-        if (panelRoot != null)
-            panelRoot.SetActive(false);
-
-        RestoreTimeScale();
+        if (windowManager != null)
+            windowManager.Open(resultWindowId);
     }
 
     private void ApplyContent(RunResultData result)
@@ -138,13 +103,5 @@ public class RunResultUI : MonoBehaviour
 
             statsText.text = statsBuilder.ToString();
         }
-    }
-
-    private void RestoreTimeScale()
-    {
-        if (!hasPausedTime) return;
-
-        Time.timeScale = 1f;
-        hasPausedTime = false;
     }
 }
