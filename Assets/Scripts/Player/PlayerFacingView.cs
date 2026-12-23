@@ -3,30 +3,30 @@ using UnityEngine.InputSystem;
 
 public class PlayerFacingView : MonoBehaviour
 {
-    public enum FacingDirection
-    {
-        Down,
-        Up,
-        Left,
-        Right
-    }
-
     [Header("Ссылки")]
     [SerializeField] private SpriteRenderer targetRenderer;
     [SerializeField] private MovementLockController movementLock;
     [SerializeField] private Camera worldCamera;
 
+    [Header("Ввод (InputActionReference)")]
+    [SerializeField] private InputActionReference moveAction;
+    [SerializeField] private InputActionReference pointerPositionAction;
+    [Tooltip("Опционально: экшен раздутия фонаря (ПКМ), чтобы в этот момент смотреть на курсор.")]
+    [SerializeField] private InputActionReference aimModifierAction;
+
     [Header("Спрайты 4 сторон")]
-    [SerializeField] private Sprite frontSprite; // Вниз (на камеру)
-    [SerializeField] private Sprite backSprite;  // Вверх (от камеры)
-    [SerializeField] private Sprite rightSprite; // Вправо (влево отзеркалится автоматически)
+    [SerializeField] private Sprite frontSprite;
+    [SerializeField] private Sprite backSprite;
+    [SerializeField] private Sprite rightSprite;
     [Tooltip("Опционально: отдельный спрайт влево. Если пусто — отзеркалит rightSprite по X.")]
     [SerializeField] private Sprite leftSprite;
 
-    [Header("Источник направления")]
+    [Header("Режим")]
     [SerializeField] private bool followCursor = false;
-    [Tooltip("Если movementInput пуст, при зажатой ПКМ поворачивать к курсору.")]
-    [SerializeField] private bool lookAtCursorOnRightClick = true;
+
+    private bool enabledMoveHere;
+    private bool enabledPointerHere;
+    private bool enabledAimModifierHere;
 
     public FacingDirection CurrentFacing { get; private set; } = FacingDirection.Down;
 
@@ -38,10 +38,21 @@ public class PlayerFacingView : MonoBehaviour
 
     private void Awake()
     {
-        if (worldCamera == null)
-            worldCamera = Camera.main;
-
         ApplyFacing(CurrentFacing);
+    }
+
+    private void OnEnable()
+    {
+        enabledMoveHere = EnableIfNeeded(moveAction);
+        enabledPointerHere = EnableIfNeeded(pointerPositionAction);
+        enabledAimModifierHere = EnableIfNeeded(aimModifierAction);
+    }
+
+    private void OnDisable()
+    {
+        DisableIfOwned(moveAction, ref enabledMoveHere);
+        DisableIfOwned(pointerPositionAction, ref enabledPointerHere);
+        DisableIfOwned(aimModifierAction, ref enabledAimModifierHere);
     }
 
     private void Update()
@@ -49,7 +60,11 @@ public class PlayerFacingView : MonoBehaviour
         if (movementLock != null && movementLock.IsLocked)
             return;
 
-        if (followCursor || (lookAtCursorOnRightClick && Mouse.current != null && Mouse.current.rightButton.isPressed))
+        var aimPressed = aimModifierAction != null
+            && aimModifierAction.action != null
+            && aimModifierAction.action.IsPressed();
+
+        if (followCursor || aimPressed)
         {
             UpdateFromCursor();
             return;
@@ -60,28 +75,21 @@ public class PlayerFacingView : MonoBehaviour
 
     private void UpdateFromMovement()
     {
-        if (Keyboard.current == null) return;
+        if (moveAction == null || moveAction.action == null) return;
 
-        var kb = Keyboard.current;
-        var x = 0f;
-        var y = 0f;
-
-        if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) x -= 1f;
-        if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) x += 1f;
-        if (kb.sKey.isPressed || kb.downArrowKey.isPressed) y -= 1f;
-        if (kb.wKey.isPressed || kb.upArrowKey.isPressed) y += 1f;
-
-        if (Mathf.Abs(x) < 0.01f && Mathf.Abs(y) < 0.01f)
+        var move = moveAction.action.ReadValue<Vector2>();
+        if (move.sqrMagnitude < 0.01f)
             return;
 
-        ApplyVector(new Vector2(x, y));
+        ApplyVector(move);
     }
 
     private void UpdateFromCursor()
     {
-        if (Mouse.current == null || worldCamera == null) return;
+        if (worldCamera == null || pointerPositionAction == null || pointerPositionAction.action == null)
+            return;
 
-        var screenPos = Mouse.current.position.ReadValue();
+        var screenPos = pointerPositionAction.action.ReadValue<Vector2>();
         var worldPos = worldCamera.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -worldCamera.transform.position.z));
         var dir = (Vector2)(worldPos - transform.position);
 
@@ -138,5 +146,24 @@ public class PlayerFacingView : MonoBehaviour
                 }
                 break;
         }
+    }
+
+    private static bool EnableIfNeeded(InputActionReference actionRef)
+    {
+        if (actionRef == null || actionRef.action == null || actionRef.action.enabled)
+            return false;
+
+        actionRef.action.Enable();
+        return true;
+    }
+
+    private static void DisableIfOwned(InputActionReference actionRef, ref bool owned)
+    {
+        if (!owned) return;
+
+        if (actionRef != null && actionRef.action != null)
+            actionRef.action.Disable();
+
+        owned = false;
     }
 }
