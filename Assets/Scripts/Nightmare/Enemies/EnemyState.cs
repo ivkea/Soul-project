@@ -4,5 +4,6 @@
     Investigate,
     Chase,
     Windup,
-    Cooldown
+    Cooldown,
+    Stunned
 }

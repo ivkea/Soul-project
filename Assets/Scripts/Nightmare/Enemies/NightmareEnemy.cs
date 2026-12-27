@@ -9,6 +9,7 @@ public class NightmareEnemy : MonoBehaviour
     [Header("Компоненты")]
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private SpriteRenderer bodyRenderer;
+    [SerializeField] private EnemyTrailEffect trailEffect;
 
     [Header("Органы восприятия")]
     [SerializeField] private EnemySenseType senses = EnemySenseType.Vision | EnemySenseType.Hearing;
@@ -27,6 +28,19 @@ public class NightmareEnemy : MonoBehaviour
     [SerializeField] private float dimmedLanternVisionMultiplier = 0.45f;
     [Range(1f, 2f)]
     [SerializeField] private float flaredLanternVisionMultiplier = 1.45f;
+
+    [Header("Шкала обнаружения")]
+    [Min(0.1f)]
+    [Tooltip("Сколько секунд враг заполняет шкалу обнаружения в конусе зрения.")]
+    [SerializeField] private float detectionFillDuration = 0.75f;
+    [Min(1f)]
+    [Tooltip("Ускорение заполнения шкалы, если игрок вплотную (в зоне closeAwarenessRadius).")]
+    [SerializeField] private float closeDetectionSpeedMultiplier = 2.5f;
+    [Min(0.1f)]
+    [Tooltip("За сколько секунд шкала спадает с 1 до 0, когда враг не видит игрока.")]
+    [SerializeField] private float detectionDecayDuration = 1.4f;
+    [SerializeField] private GameObject detectionBarRoot;
+    [SerializeField] private Transform detectionFillTransform;
 
     [Header("Слух (NoiseBus)")]
     [Min(0.2f)]
@@ -75,6 +89,7 @@ public class NightmareEnemy : MonoBehaviour
     [SerializeField] private Color investigateColor = new(0.95f, 0.78f, 0.25f, 1f);
     [SerializeField] private Color chaseColor = new(0.95f, 0.32f, 0.28f, 1f);
     [SerializeField] private Color windupColor = new(1f, 0.92f, 0.85f, 1f);
+    [SerializeField] private Color stunnedColor = new(0.75f, 0.94f, 1f, 1f);
 
     private readonly RaycastHit2D[] losHitBuffer = new RaycastHit2D[8];
     private readonly RaycastHit2D[] steerHitBuffer = new RaycastHit2D[8];
@@ -83,6 +98,7 @@ public class NightmareEnemy : MonoBehaviour
     private Transform playerTransform;
     private PlayerOilSystem playerOil;
     private PlayerLanternController playerLantern;
+    private UpgradeTreeManager treeManager;
 
     private Vector3 spawnPosition;
     private Vector3 baseLocalScale;
@@ -96,9 +112,15 @@ public class NightmareEnemy : MonoBehaviour
     private bool hasPatrolPoint;
     private float stateTimer;
     private float loseSightTimer;
+    private float detectionProgress;
+
+    private float detectionRateReduction;
+    private float searchDurationReduction;
 
     public EnemyState CurrentState => currentState;
     public bool IsEnraged => isEnraged;
+    public bool IsStunned => currentState == EnemyState.Stunned;
+    public float DetectionProgress => detectionProgress;
     public bool IsChasing =>
         currentState == EnemyState.Chase
         || currentState == EnemyState.Windup
@@ -107,11 +129,14 @@ public class NightmareEnemy : MonoBehaviour
     public event Action<NightmareEnemy, EnemyState> OnStateChanged;
 
     private Vector2 Position => rb != null ? rb.position : (Vector2)transform.position;
+    private float EffectiveInvestigateWait => investigateWaitDuration * Mathf.Max(0.15f, 1f - searchDurationReduction);
+    private float EffectiveLoseSightDuration => loseSightDuration * Mathf.Max(0.15f, 1f - searchDurationReduction);
 
     private void Reset()
     {
         rb = GetComponent<Rigidbody2D>();
         bodyRenderer = GetComponentInChildren<SpriteRenderer>();
+        trailEffect = GetComponentInChildren<EnemyTrailEffect>(true);
     }
 
     private void Awake()
@@ -131,11 +156,21 @@ public class NightmareEnemy : MonoBehaviour
     private void OnEnable()
     {
         NoiseBus.OnNoiseEmitted += HandleNoiseEmitted;
+
+        if (treeManager != null)
+        {
+            treeManager.OnStatsRecalculated -= RefreshStatsFromTree;
+            treeManager.OnStatsRecalculated += RefreshStatsFromTree;
+            RefreshStatsFromTree();
+        }
     }
 
     private void OnDisable()
     {
         NoiseBus.OnNoiseEmitted -= HandleNoiseEmitted;
+
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated -= RefreshStatsFromTree;
     }
 
     private void OnValidate()
@@ -143,22 +178,39 @@ public class NightmareEnemy : MonoBehaviour
         baseVisionRange = Mathf.Max(0.5f, baseVisionRange);
         closeAwarenessRadius = Mathf.Max(0.2f, closeAwarenessRadius);
         attackHitRange = Mathf.Max(attackStartRange, attackHitRange);
+        detectionFillDuration = Mathf.Max(0.1f, detectionFillDuration);
+        detectionDecayDuration = Mathf.Max(0.1f, detectionDecayDuration);
         RebuildFilter();
     }
 
     public void Initialize(
         Transform player,
         PlayerOilSystem oilSystem,
-        PlayerLanternController lanternController = null)
+        PlayerLanternController lanternController = null,
+        UpgradeTreeManager upgradeTree = null)
     {
         playerTransform = player;
         playerOil = oilSystem;
         playerLantern = lanternController;
+
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated -= RefreshStatsFromTree;
+
+        treeManager = upgradeTree;
+
+        if (treeManager != null && isActiveAndEnabled)
+            treeManager.OnStatsRecalculated += RefreshStatsFromTree;
+
+        RefreshStatsFromTree();
     }
 
     public void SetActiveAI(bool active)
     {
         isActive = active;
+
+        if (trailEffect != null)
+            trailEffect.SetEmittingAllowed(active);
+
         if (!active)
         {
             desiredVelocity = Vector2.zero;
@@ -174,6 +226,7 @@ public class NightmareEnemy : MonoBehaviour
         hasPatrolPoint = false;
         stateTimer = 0.25f;
         loseSightTimer = 0f;
+        detectionProgress = 0f;
         desiredVelocity = Vector2.zero;
         transform.localScale = baseLocalScale;
 
@@ -184,6 +237,13 @@ public class NightmareEnemy : MonoBehaviour
         }
 
         transform.position = spawnPosition;
+
+        if (trailEffect != null)
+        {
+            trailEffect.SetEmittingAllowed(false);
+            trailEffect.ClearTrail();
+        }
+
         SetState(EnemyState.Patrol);
         ApplyVisualFeedback();
     }
@@ -202,6 +262,25 @@ public class NightmareEnemy : MonoBehaviour
         ApplyVisualFeedback();
     }
 
+    public void ApplyStun(float duration)
+    {
+        if (!isActive || duration <= 0f) return;
+
+        stateTimer = currentState == EnemyState.Stunned
+            ? Mathf.Max(stateTimer, duration)
+            : duration;
+
+        detectionProgress = 0f;
+        desiredVelocity = Vector2.zero;
+        transform.localScale = baseLocalScale;
+
+        if (rb != null)
+            rb.linearVelocity = Vector2.zero;
+
+        SetState(EnemyState.Stunned);
+        ApplyVisualFeedback();
+    }
+
     private void Update()
     {
         if (!isActive || playerTransform == null)
@@ -210,15 +289,22 @@ public class NightmareEnemy : MonoBehaviour
             return;
         }
 
-        var canDetectPlayer = CanDetectPlayer();
+        if (currentState == EnemyState.Stunned)
+        {
+            UpdateStunned();
+            ApplyVisualFeedback();
+            return;
+        }
+
+        var canDetectPlayer = CanDetectPlayer(out var isCloseAwareness);
 
         switch (currentState)
         {
             case EnemyState.Patrol:
-                UpdatePatrol(canDetectPlayer);
+                UpdatePatrol(canDetectPlayer, isCloseAwareness);
                 break;
             case EnemyState.Investigate:
-                UpdateInvestigate(canDetectPlayer);
+                UpdateInvestigate(canDetectPlayer, isCloseAwareness);
                 break;
             case EnemyState.Chase:
                 UpdateChase(canDetectPlayer);
@@ -238,7 +324,7 @@ public class NightmareEnemy : MonoBehaviour
     {
         if (rb == null) return;
 
-        if (!isActive || desiredVelocity.sqrMagnitude < 0.0001f)
+        if (!isActive || currentState == EnemyState.Stunned || desiredVelocity.sqrMagnitude < 0.0001f)
         {
             rb.linearVelocity = Vector2.zero;
             return;
@@ -252,13 +338,22 @@ public class NightmareEnemy : MonoBehaviour
             facingDirection = steeredDir;
     }
 
-    private void UpdatePatrol(bool canDetectPlayer)
+    private void UpdatePatrol(bool canDetectPlayer, bool isCloseAwareness)
     {
         if (canDetectPlayer)
         {
-            EnterChase();
+            desiredVelocity = Vector2.zero;
+            var toPlayer = (Vector2)playerTransform.position - Position;
+            if (toPlayer.sqrMagnitude > 0.001f)
+                facingDirection = toPlayer.normalized;
+
+            if (AdvanceDetection(isCloseAwareness))
+                EnterChase();
+
             return;
         }
+
+        DecayDetection();
 
         if (!hasPatrolPoint)
         {
@@ -285,12 +380,22 @@ public class NightmareEnemy : MonoBehaviour
         desiredVelocity = toPoint.normalized * speed;
     }
 
-    private void UpdateInvestigate(bool canDetectPlayer)
+    private void UpdateInvestigate(bool canDetectPlayer, bool isCloseAwareness)
     {
         if (canDetectPlayer)
         {
-            EnterChase();
-            return;
+            moveTarget = (Vector2)playerTransform.position;
+            stateTimer = EffectiveInvestigateWait;
+
+            if (AdvanceDetection(isCloseAwareness))
+            {
+                EnterChase();
+                return;
+            }
+        }
+        else
+        {
+            DecayDetection();
         }
 
         var toTarget = moveTarget - Position;
@@ -312,18 +417,19 @@ public class NightmareEnemy : MonoBehaviour
     private void UpdateChase(bool canDetectPlayer)
     {
         var playerPos = (Vector2)playerTransform.position;
+        detectionProgress = 1f;
 
         if (canDetectPlayer)
         {
             moveTarget = playerPos;
-            loseSightTimer = loseSightDuration;
+            loseSightTimer = EffectiveLoseSightDuration;
         }
         else
         {
             loseSightTimer -= Time.deltaTime;
             if (loseSightTimer <= 0f)
             {
-                EnterInvestigate(moveTarget);
+                EnterInvestigate(moveTarget, initialDetection: 0.6f);
                 return;
             }
         }
@@ -338,7 +444,7 @@ public class NightmareEnemy : MonoBehaviour
         var toTarget = moveTarget - Position;
         if (toTarget.sqrMagnitude <= 0.04f)
         {
-            EnterInvestigate(moveTarget);
+            EnterInvestigate(moveTarget, initialDetection: 0.6f);
             return;
         }
 
@@ -375,13 +481,51 @@ public class NightmareEnemy : MonoBehaviour
         if (canDetectPlayer)
             EnterChase();
         else
-            EnterInvestigate(moveTarget);
+            EnterInvestigate(moveTarget, initialDetection: 0.6f);
+    }
+
+    private void UpdateStunned()
+    {
+        desiredVelocity = Vector2.zero;
+
+        stateTimer -= Time.deltaTime;
+        if (stateTimer > 0f) return;
+
+        EnterPatrol();
+    }
+
+    private bool AdvanceDetection(bool isCloseAwareness)
+    {
+        var baseRate = 1f / Mathf.Max(0.1f, detectionFillDuration);
+        var closeMult = isCloseAwareness ? closeDetectionSpeedMultiplier : 1f;
+        var enragedMult = isEnraged ? enragedSenseMultiplier : 1f;
+        var stealthMult = Mathf.Max(0.15f, 1f - detectionRateReduction);
+
+        detectionProgress = Mathf.MoveTowards(
+            detectionProgress,
+            1f,
+            baseRate * closeMult * enragedMult * stealthMult * Time.deltaTime);
+
+        return detectionProgress >= 1f;
+    }
+
+    private void DecayDetection()
+    {
+        if (detectionProgress <= 0f) return;
+
+        var decayRate = 1f / Mathf.Max(0.1f, detectionDecayDuration);
+        detectionProgress = Mathf.MoveTowards(detectionProgress, 0f, decayRate * Time.deltaTime);
     }
 
     private void HandleNoiseEmitted(Vector2 noisePosition, float noiseRadius)
     {
         if (!isActive || (senses & EnemySenseType.Hearing) == 0) return;
-        if (currentState == EnemyState.Windup || currentState == EnemyState.Cooldown) return;
+        if (currentState == EnemyState.Windup
+            || currentState == EnemyState.Cooldown
+            || currentState == EnemyState.Stunned)
+        {
+            return;
+        }
 
         var effectiveRadius = noiseRadius * hearingSensitivity * (isEnraged ? enragedSenseMultiplier : 1f);
         if ((noisePosition - Position).sqrMagnitude > effectiveRadius * effectiveRadius)
@@ -390,15 +534,16 @@ public class NightmareEnemy : MonoBehaviour
         if (currentState == EnemyState.Chase)
         {
             moveTarget = noisePosition;
-            loseSightTimer = Mathf.Max(loseSightTimer, loseSightDuration * 0.6f);
+            loseSightTimer = Mathf.Max(loseSightTimer, EffectiveLoseSightDuration * 0.6f);
             return;
         }
 
         EnterInvestigate(noisePosition);
     }
 
-    private bool CanDetectPlayer()
+    private bool CanDetectPlayer(out bool isCloseAwareness)
     {
+        isCloseAwareness = false;
         if (playerTransform == null)
             return false;
 
@@ -411,7 +556,15 @@ public class NightmareEnemy : MonoBehaviour
         var effectiveCloseRadius = closeAwarenessRadius * senseMult;
 
         if (distSqr <= effectiveCloseRadius * effectiveCloseRadius)
-            return HasLineOfSight(origin, targetPos);
+        {
+            if (HasLineOfSight(origin, targetPos))
+            {
+                isCloseAwareness = true;
+                return true;
+            }
+
+            return false;
+        }
 
         if ((senses & EnemySenseType.Vision) == 0)
             return false;
@@ -525,10 +678,13 @@ public class NightmareEnemy : MonoBehaviour
         SetState(EnemyState.Patrol);
     }
 
-    private void EnterInvestigate(Vector2 point)
+    private void EnterInvestigate(Vector2 point, float initialDetection = -1f)
     {
         moveTarget = point;
-        stateTimer = investigateWaitDuration;
+        stateTimer = EffectiveInvestigateWait;
+        if (initialDetection >= 0f)
+            detectionProgress = Mathf.Clamp01(initialDetection);
+
         transform.localScale = baseLocalScale;
         SetState(EnemyState.Investigate);
     }
@@ -536,7 +692,8 @@ public class NightmareEnemy : MonoBehaviour
     private void EnterChase()
     {
         moveTarget = playerTransform != null ? (Vector2)playerTransform.position : Position;
-        loseSightTimer = loseSightDuration;
+        loseSightTimer = EffectiveLoseSightDuration;
+        detectionProgress = 1f;
         transform.localScale = baseLocalScale;
         SetState(EnemyState.Chase);
     }
@@ -556,22 +713,54 @@ public class NightmareEnemy : MonoBehaviour
         OnStateChanged?.Invoke(this, currentState);
     }
 
+    private void RefreshStatsFromTree()
+    {
+        detectionRateReduction = treeManager != null
+            ? Mathf.Clamp(treeManager.GetTotalStatBonus(StatType.EnemyDetectionRateReduction), 0f, 0.85f)
+            : 0f;
+
+        searchDurationReduction = treeManager != null
+            ? Mathf.Clamp(treeManager.GetTotalStatBonus(StatType.EnemySearchDurationReduction), 0f, 0.8f)
+            : 0f;
+
+        if (trailEffect != null)
+        {
+            var trailDuration = treeManager != null
+                ? Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.EnemyTrailDuration))
+                : 0f;
+            trailEffect.SetTrailDuration(trailDuration);
+        }
+    }
+
     private void ApplyVisualFeedback()
     {
         if (bodyRenderer != null)
         {
-            var stateColor = currentState switch
+            Color stateColor;
+            if (currentState == EnemyState.Stunned)
             {
-                EnemyState.Investigate => investigateColor,
-                EnemyState.Chase => chaseColor,
-                EnemyState.Cooldown => chaseColor,
-                EnemyState.Windup => Color.Lerp(chaseColor, windupColor, Mathf.PingPong(Time.time * 16f, 1f)),
-                _ => patrolColor
-            };
+                stateColor = Color.Lerp(patrolColor, stunnedColor, 0.55f + 0.45f * Mathf.PingPong(Time.time * 10f, 1f));
+            }
+            else if (currentState == EnemyState.Windup)
+            {
+                stateColor = Color.Lerp(chaseColor, windupColor, Mathf.PingPong(Time.time * 16f, 1f));
+            }
+            else if (currentState == EnemyState.Chase || currentState == EnemyState.Cooldown)
+            {
+                stateColor = chaseColor;
+            }
+            else
+            {
+                var baseColor = currentState == EnemyState.Investigate ? investigateColor : patrolColor;
+                if (isEnraged && currentState == EnemyState.Patrol)
+                    baseColor = Color.Lerp(baseColor, chaseColor, 0.45f);
 
-            bodyRenderer.color = isEnraged && currentState == EnemyState.Patrol
-                ? Color.Lerp(stateColor, chaseColor, 0.45f)
-                : stateColor;
+                stateColor = detectionProgress > 0.01f
+                    ? Color.Lerp(baseColor, chaseColor, detectionProgress * 0.85f)
+                    : baseColor;
+            }
+
+            bodyRenderer.color = stateColor;
 
             if (Mathf.Abs(facingDirection.x) > 0.15f)
                 bodyRenderer.flipX = facingDirection.x < 0f;
@@ -581,6 +770,20 @@ public class NightmareEnemy : MonoBehaviour
         {
             var pulse = 1f + 0.14f * Mathf.Sin(Time.time * 24f);
             transform.localScale = baseLocalScale * pulse;
+        }
+
+        if (detectionBarRoot != null)
+        {
+            var showBar = !IsChasing && currentState != EnemyState.Stunned && detectionProgress > 0.01f;
+            if (detectionBarRoot.activeSelf != showBar)
+                detectionBarRoot.SetActive(showBar);
+        }
+
+        if (detectionFillTransform != null)
+        {
+            var scale = detectionFillTransform.localScale;
+            scale.x = detectionProgress;
+            detectionFillTransform.localScale = scale;
         }
     }
 

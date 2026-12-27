@@ -28,11 +28,25 @@ public class NightmareLoopManager : MonoBehaviour
     [Min(0f)]
     [SerializeField] private float rootClearedShakeDuration = 0.3f;
 
+    [Header("Световой импульс (узел 16)")]
+    [Range(0.05f, 0.5f)]
+    [SerializeField] private float lightPulseOilThreshold = 0.15f;
+    [Range(0.1f, 0.8f)]
+    [Tooltip("Порог масла, выше которого импульс снова готов к срабатыванию (например, после флакона).")]
+    [SerializeField] private float lightPulseRearmThreshold = 0.25f;
+    [Min(0f)]
+    [SerializeField] private float lightPulseShakeIntensity = 0.3f;
+    [Min(0f)]
+    [SerializeField] private float lightPulseShakeDuration = 0.22f;
+
     private readonly List<AmberPickup> pickups = new();
     private readonly List<NightmareEnemy> enemies = new();
     private readonly List<PortalTrigger> activePortals = new();
     private readonly List<NightmareRoot> activeRoots = new();
     private readonly HashSet<NightmareEnemy> chasingEnemies = new();
+
+    private float lightPulseStunDuration;
+    private bool lightPulseReady;
 
     public bool IsInNightmare { get; private set; }
     public bool IsRootCleared { get; private set; }
@@ -45,6 +59,7 @@ public class NightmareLoopManager : MonoBehaviour
     public event Action<bool> OnNightmareStateChanged;
     public event Action<bool> OnChaseStateChanged;
     public event Action OnRootCleared;
+    public event Action OnLightPulseTriggered;
     public event Action<RunResultData> OnRunFinished;
 
     private void Awake()
@@ -56,8 +71,15 @@ public class NightmareLoopManager : MonoBehaviour
     private void OnEnable()
     {
         if (playerOil != null)
+        {
             playerOil.OnOilDepleted += HandleDefeat;
+            playerOil.OnOilChanged += HandleOilChanged;
+        }
 
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated += RefreshStatsFromTree;
+
+        RefreshStatsFromTree();
         SubscribePortals();
         SubscribeRoots();
         SubscribeEnemies();
@@ -66,7 +88,13 @@ public class NightmareLoopManager : MonoBehaviour
     private void OnDisable()
     {
         if (playerOil != null)
+        {
             playerOil.OnOilDepleted -= HandleDefeat;
+            playerOil.OnOilChanged -= HandleOilChanged;
+        }
+
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated -= RefreshStatsFromTree;
 
         UnsubscribePortals();
         UnsubscribeRoots();
@@ -105,6 +133,7 @@ public class NightmareLoopManager : MonoBehaviour
         IsInNightmare = true;
         IsRootCleared = false;
         BurnedRootsCount = 0;
+        lightPulseReady = true;
         ClearChaseTracking(notify: false);
 
         if (playerOil != null)
@@ -217,6 +246,63 @@ public class NightmareLoopManager : MonoBehaviour
 
         if (wasChasing != IsAnyEnemyChasing)
             OnChaseStateChanged?.Invoke(IsAnyEnemyChasing);
+
+        if (IsAnyEnemyChasing && playerOil != null && playerOil.CurrentOil > 0f && playerOil.NormalizedOil <= lightPulseOilThreshold)
+            TryTriggerLightPulse();
+    }
+
+    private void HandleOilChanged(float current, float max)
+    {
+        if (!IsInNightmare || max <= 0f) return;
+
+        var normalized = current / max;
+        if (!lightPulseReady)
+        {
+            if (normalized >= lightPulseRearmThreshold)
+                lightPulseReady = true;
+            return;
+        }
+
+        if (lightPulseStunDuration <= 0f || !IsAnyEnemyChasing || current <= 0f || normalized > lightPulseOilThreshold)
+            return;
+
+        TryTriggerLightPulse();
+    }
+
+    private void TryTriggerLightPulse()
+    {
+        if (!lightPulseReady || lightPulseStunDuration <= 0f || !IsInNightmare || !IsAnyEnemyChasing)
+            return;
+
+        if (playerLantern == null || playerLantern.CurrentLightRadius <= 0.01f)
+            return;
+
+        var origin = playerLantern.LanternOrigin;
+        var radiusSqr = playerLantern.CurrentLightRadius * playerLantern.CurrentLightRadius;
+        var stunnedCount = 0;
+
+        for (var i = 0; i < enemies.Count; i++)
+        {
+            var enemy = enemies[i];
+            if (enemy == null || !enemy.gameObject.activeInHierarchy) continue;
+
+            if (((Vector2)enemy.transform.position - origin).sqrMagnitude <= radiusSqr)
+            {
+                enemy.ApplyStun(lightPulseStunDuration);
+                stunnedCount++;
+            }
+        }
+
+        //не тратим импульс впустую если рядом никого нет в круге света
+        if (stunnedCount == 0) return;
+
+        lightPulseReady = false;
+        playerLantern.TriggerPulseFlash();
+
+        if (cameraManager != null)
+            cameraManager.TriggerShake(lightPulseShakeIntensity, lightPulseShakeDuration);
+
+        OnLightPulseTriggered?.Invoke();
     }
 
     private void HandleDefeat()
@@ -262,6 +348,7 @@ public class NightmareLoopManager : MonoBehaviour
         IsInNightmare = false;
         IsRootCleared = false;
         BurnedRootsCount = 0;
+        lightPulseReady = false;
         ClearChaseTracking(notify: true);
 
         if (playerOil != null)
@@ -336,6 +423,7 @@ public class NightmareLoopManager : MonoBehaviour
 
         SubscribePortals();
         SubscribeRoots();
+        InitializePickups();
         InitializeEnemies();
         SubscribeEnemies();
     }
@@ -353,7 +441,14 @@ public class NightmareLoopManager : MonoBehaviour
         activePortals.AddRange(root.GetComponentsInChildren<PortalTrigger>(true));
         activeRoots.AddRange(root.GetComponentsInChildren<NightmareRoot>(true));
         enemies.AddRange(root.GetComponentsInChildren<NightmareEnemy>(true));
+        InitializePickups();
         InitializeEnemies();
+    }
+
+    private void InitializePickups()
+    {
+        for (var i = 0; i < pickups.Count; i++)
+            pickups[i].InitializeSense(playerLantern, treeManager);
     }
 
     private void InitializeEnemies()
@@ -361,7 +456,14 @@ public class NightmareLoopManager : MonoBehaviour
         if (playerController == null) return;
 
         for (var i = 0; i < enemies.Count; i++)
-            enemies[i].Initialize(playerController.transform, playerOil, playerLantern);
+            enemies[i].Initialize(playerController.transform, playerOil, playerLantern, treeManager);
+    }
+
+    private void RefreshStatsFromTree()
+    {
+        lightPulseStunDuration = treeManager != null
+            ? Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.LowOilPulseStunDuration))
+            : 0f;
     }
 
     private void SubscribePortals()

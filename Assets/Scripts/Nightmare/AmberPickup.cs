@@ -7,6 +7,7 @@ public class AmberPickup : MonoBehaviour
     [Header("Компоненты")]
     [SerializeField] private Collider2D pickupCollider;
     [SerializeField] private Rigidbody2D rb;
+    [SerializeField] private AmberSenseIndicator senseIndicator;
 
     [Header("Предмет добычи")]
     [SerializeField] private ItemSO itemData;
@@ -30,6 +31,7 @@ public class AmberPickup : MonoBehaviour
 
         rb = GetComponent<Rigidbody2D>();
         ConfigureRigidbody();
+        senseIndicator = GetComponentInChildren<AmberSenseIndicator>(true);
     }
 
     private void Awake()
@@ -69,6 +71,12 @@ public class AmberPickup : MonoBehaviour
 
         itemCount = amount;
         remainingCount = itemCount;
+    }
+
+    public void InitializeSense(PlayerLanternController lantern, UpgradeTreeManager treeManager)
+    {
+        if (senseIndicator != null)
+            senseIndicator.Initialize(lantern, treeManager);
     }
 
     public Vector2 MoveTowards(Vector2 targetPosition, float maxDistanceDelta)

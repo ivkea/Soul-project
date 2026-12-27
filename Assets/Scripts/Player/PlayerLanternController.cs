@@ -96,6 +96,8 @@ public class PlayerLanternController : MonoBehaviour
     private float visionRadiusBonus;
     private float burnRangeBonus;
     private float flareEfficiencyBonus;
+    private float pulseFlashTimer;
+    private float pulseFlashDuration = 0.35f;
 
     public LanternMode CurrentMode { get; private set; } = LanternMode.Off;
     public float CurrentLightRadius { get; private set; }
@@ -163,6 +165,9 @@ public class PlayerLanternController : MonoBehaviour
             playerOil.ConsumeOil(effectiveFlareDrain * Time.deltaTime);
         }
 
+        if (pulseFlashTimer > 0f)
+            pulseFlashTimer = Mathf.Max(0f, pulseFlashTimer - Time.deltaTime);
+
         UpdateLightVisual(Time.deltaTime, instant: false);
 
         var burnPower = GetCurrentBurnPower();
@@ -187,6 +192,12 @@ public class PlayerLanternController : MonoBehaviour
     {
         if (isDimmed == dimmed) return;
         isDimmed = dimmed;
+    }
+
+    public void TriggerPulseFlash(float duration = 0.35f)
+    {
+        pulseFlashDuration = Mathf.Max(0.05f, duration);
+        pulseFlashTimer = pulseFlashDuration;
     }
 
     private void RefreshStatsFromTree()
@@ -275,9 +286,13 @@ public class PlayerLanternController : MonoBehaviour
 
         EvaluateFlameModifiers(out var intensityMult, out var radiusOffset);
 
-        var finalOuter = Mathf.Max(0.1f, smoothedOuterRadius + radiusOffset);
-        var finalInner = Mathf.Clamp(smoothedInnerRadius + radiusOffset * 0.35f, 0f, finalOuter);
-        var finalIntensity = Mathf.Max(0.05f, smoothedIntensity * intensityMult);
+        var flashFactor = pulseFlashTimer > 0f && pulseFlashDuration > 0f
+            ? pulseFlashTimer / pulseFlashDuration
+            : 0f;
+
+        var finalOuter = Mathf.Max(0.1f, smoothedOuterRadius + radiusOffset + flashFactor * 1.4f);
+        var finalInner = Mathf.Clamp(smoothedInnerRadius + radiusOffset * 0.35f + flashFactor * 0.8f, 0f, finalOuter);
+        var finalIntensity = Mathf.Max(0.05f, smoothedIntensity * intensityMult + flashFactor * 1.8f);
 
         CurrentLightRadius = finalOuter;
 
