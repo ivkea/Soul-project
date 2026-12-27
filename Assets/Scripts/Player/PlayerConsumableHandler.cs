@@ -5,9 +5,12 @@ public class PlayerConsumableHandler : MonoBehaviour
     [Header("Ссылки")]
     [SerializeField] private InventoryHotbar hotbar;
     [SerializeField] private PlayerOilSystem playerOil;
+    [SerializeField] private UpgradeTreeManager treeManager;
 
     [Header("Правила")]
     [SerializeField] private bool allowOilRestoreInLobby = false;
+
+    private float oilRestoreBonus;
 
     private void Reset()
     {
@@ -17,18 +20,28 @@ public class PlayerConsumableHandler : MonoBehaviour
 
     private void OnEnable()
     {
-        if (hotbar == null) return;
+        if (hotbar != null)
+        {
+            hotbar.RegisterUseValidator(CanUseItem);
+            hotbar.OnItemUsed += HandleItemUsed;
+        }
 
-        hotbar.RegisterUseValidator(CanUseItem);
-        hotbar.OnItemUsed += HandleItemUsed;
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated += RefreshStatsFromTree;
+
+        RefreshStatsFromTree();
     }
 
     private void OnDisable()
     {
-        if (hotbar == null) return;
+        if (hotbar != null)
+        {
+            hotbar.UnregisterUseValidator(CanUseItem);
+            hotbar.OnItemUsed -= HandleItemUsed;
+        }
 
-        hotbar.UnregisterUseValidator(CanUseItem);
-        hotbar.OnItemUsed -= HandleItemUsed;
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated -= RefreshStatsFromTree;
     }
 
     private bool CanUseItem(ItemSO item)
@@ -52,6 +65,16 @@ public class PlayerConsumableHandler : MonoBehaviour
         if (item == null) return;
 
         if (item.OilRestoreAmount > 0f && playerOil != null)
-            playerOil.TryRestoreOil(item.OilRestoreAmount);
+        {
+            var finalRestore = item.OilRestoreAmount * (1f + oilRestoreBonus);
+            playerOil.TryRestoreOil(finalRestore);
+        }
+    }
+
+    private void RefreshStatsFromTree()
+    {
+        oilRestoreBonus = treeManager != null
+            ? Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.ConsumableOilRestoreBonus))
+            : 0f;
     }
 }

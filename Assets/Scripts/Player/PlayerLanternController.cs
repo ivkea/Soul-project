@@ -9,6 +9,7 @@ public class PlayerLanternController : MonoBehaviour
     [Header("Ссылки")]
     [SerializeField] private MovementLockController movementLock;
     [SerializeField] private PlayerOilSystem playerOil;
+    [SerializeField] private UpgradeTreeManager treeManager;
     [SerializeField] private Light2D lanternLight;
 
     [Header("Ввод (Input System)")]
@@ -92,6 +93,9 @@ public class PlayerLanternController : MonoBehaviour
     private float smoothedOuterRadius;
     private float smoothedInnerRadius;
     private float smoothedIntensity;
+    private float visionRadiusBonus;
+    private float burnRangeBonus;
+    private float flareEfficiencyBonus;
 
     public LanternMode CurrentMode { get; private set; } = LanternMode.Off;
     public float CurrentLightRadius { get; private set; }
@@ -121,6 +125,10 @@ public class PlayerLanternController : MonoBehaviour
         if (flareAction != null && flareAction.action != null)
             flareAction.action.Enable();
 
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated += RefreshStatsFromTree;
+
+        RefreshStatsFromTree();
         ApplyModeImmediate();
     }
 
@@ -128,6 +136,9 @@ public class PlayerLanternController : MonoBehaviour
     {
         if (toggleDimAction != null && toggleDimAction.action != null)
             toggleDimAction.action.performed -= HandleToggleDimPerformed;
+
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated -= RefreshStatsFromTree;
     }
 
     private void OnValidate()
@@ -147,13 +158,19 @@ public class PlayerLanternController : MonoBehaviour
         SetCurrentMode(nextMode);
 
         if (CurrentMode == LanternMode.Flared && flareExtraOilDrainPerSecond > 0f && playerOil != null)
-            playerOil.ConsumeOil(flareExtraOilDrainPerSecond * Time.deltaTime);
+        {
+            var effectiveFlareDrain = flareExtraOilDrainPerSecond * Mathf.Max(0.1f, 1f - flareEfficiencyBonus);
+            playerOil.ConsumeOil(effectiveFlareDrain * Time.deltaTime);
+        }
 
         UpdateLightVisual(Time.deltaTime, instant: false);
 
         var burnPower = GetCurrentBurnPower();
         if (burnPower > 0f && CurrentLightRadius > 0.01f)
-            BurnTargetsInRadius(CurrentLightRadius * burnRadiusFactor, burnPower * Time.deltaTime);
+        {
+            var effectiveBurnRadius = CurrentLightRadius * burnRadiusFactor * (1f + burnRangeBonus);
+            BurnTargetsInRadius(effectiveBurnRadius, burnPower * Time.deltaTime);
+        }
     }
 
     public void SetLanternEnabled(bool enabled, bool resetToNormal = true)
@@ -170,6 +187,21 @@ public class PlayerLanternController : MonoBehaviour
     {
         if (isDimmed == dimmed) return;
         isDimmed = dimmed;
+    }
+
+    private void RefreshStatsFromTree()
+    {
+        visionRadiusBonus = treeManager != null
+            ? Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.VisionRadiusBonus))
+            : 0f;
+
+        burnRangeBonus = treeManager != null
+            ? Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.RootBurnRange))
+            : 0f;
+
+        flareEfficiencyBonus = treeManager != null
+            ? Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.RootBurnOilCost))
+            : 0f;
     }
 
     private void HandleToggleDimPerformed(InputAction.CallbackContext _)
@@ -261,21 +293,23 @@ public class PlayerLanternController : MonoBehaviour
 
     private void GetModeTargets(LanternMode mode, out float outerRadius, out float innerRadius, out float intensity)
     {
+        var visionMult = 1f + visionRadiusBonus;
+
         switch (mode)
         {
             case LanternMode.Dimmed:
-                outerRadius = dimmedOuterRadius;
-                innerRadius = dimmedInnerRadius;
+                outerRadius = dimmedOuterRadius * visionMult;
+                innerRadius = dimmedInnerRadius * visionMult;
                 intensity = dimmedIntensity;
                 break;
             case LanternMode.Normal:
-                outerRadius = normalOuterRadius;
-                innerRadius = normalInnerRadius;
+                outerRadius = normalOuterRadius * visionMult;
+                innerRadius = normalInnerRadius * visionMult;
                 intensity = normalIntensity;
                 break;
             case LanternMode.Flared:
-                outerRadius = flaredOuterRadius;
-                innerRadius = flaredInnerRadius;
+                outerRadius = flaredOuterRadius * visionMult;
+                innerRadius = flaredInnerRadius * visionMult;
                 intensity = flaredIntensity;
                 break;
             default:
@@ -310,7 +344,7 @@ public class PlayerLanternController : MonoBehaviour
         return CurrentMode switch
         {
             LanternMode.Normal => normalBurnPower,
-            LanternMode.Flared => flaredBurnPower,
+            LanternMode.Flared => flaredBurnPower * (1f + flareEfficiencyBonus),
             _ => 0f
         };
     }
@@ -376,11 +410,12 @@ public class PlayerLanternController : MonoBehaviour
     {
         var origin = LanternOrigin;
         var lightRadius = Application.isPlaying ? CurrentLightRadius : normalOuterRadius;
+        var burnMult = Application.isPlaying ? 1f + burnRangeBonus : 1f;
 
         Gizmos.color = new Color(1f, 0.85f, 0.35f, 0.55f);
         Gizmos.DrawWireSphere(origin, lightRadius);
 
         Gizmos.color = new Color(1f, 0.52f, 0.15f, 0.75f);
-        Gizmos.DrawWireSphere(origin, lightRadius * burnRadiusFactor);
+        Gizmos.DrawWireSphere(origin, lightRadius * burnRadiusFactor * burnMult);
     }
 }

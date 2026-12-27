@@ -102,11 +102,11 @@ public class PlayerLootCollector : MonoBehaviour
 
     private void RefreshMagnetRadius()
     {
-        var bonusRadius = treeManager != null
-            ? treeManager.GetTotalStatBonus(StatType.CollectRadius)
+        var bonusPercent = treeManager != null
+            ? Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.CollectRadius))
             : 0f;
 
-        totalMagnetRadius = Mathf.Max(collectDistance, baseMagnetRadius + bonusRadius);
+        totalMagnetRadius = Mathf.Max(collectDistance, baseMagnetRadius * (1f + bonusPercent));
     }
 
     private void RebuildFilter()

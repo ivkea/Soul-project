@@ -40,6 +40,8 @@ public class PlayerMovementController : MonoBehaviour, IPlayerActor
 
     private float bonusMoveSpeed;
     private float bonusNoiseReduction;
+    private float bonusCrouchSpeed;
+    private float bonusCrouchNoiseReduction;
     private float noiseEmitTimer;
 
     public Transform Transform => transform;
@@ -206,12 +208,12 @@ public class PlayerMovementController : MonoBehaviour, IPlayerActor
 
     private void CalculateCurrentParameters()
     {
-        var effectiveBaseSpeed = baseWalkSpeed + bonusMoveSpeed;
+        var effectiveBaseSpeed = baseWalkSpeed * (1f + bonusMoveSpeed);
 
         CurrentSpeed = CurrentMode switch
         {
             MovementMode.Sprint => effectiveBaseSpeed * sprintSpeedMultiplier,
-            MovementMode.Stealth => effectiveBaseSpeed * stealthSpeedMultiplier,
+            MovementMode.Stealth => effectiveBaseSpeed * stealthSpeedMultiplier * (1f + bonusCrouchSpeed),
             _ => effectiveBaseSpeed
         };
 
@@ -221,12 +223,12 @@ public class PlayerMovementController : MonoBehaviour, IPlayerActor
             return;
         }
 
-        var effectiveBaseNoise = Mathf.Max(0.5f, baseWalkNoise - bonusNoiseReduction);
+        var effectiveBaseNoise = baseWalkNoise * Mathf.Max(0.1f, 1f - bonusNoiseReduction);
 
         CurrentNoiseRadius = CurrentMode switch
         {
             MovementMode.Sprint => effectiveBaseNoise * sprintNoiseMultiplier,
-            MovementMode.Stealth => effectiveBaseNoise * stealthNoiseMultiplier,
+            MovementMode.Stealth => effectiveBaseNoise * stealthNoiseMultiplier * Mathf.Max(0.1f, 1f - bonusCrouchNoiseReduction),
             _ => effectiveBaseNoise
         };
     }
@@ -250,8 +252,10 @@ public class PlayerMovementController : MonoBehaviour, IPlayerActor
     {
         if (treeManager == null) return;
 
-        bonusMoveSpeed = treeManager.GetTotalStatBonus(StatType.MoveSpeed);
-        bonusNoiseReduction = treeManager.GetTotalStatBonus(StatType.StealthNoiseReduction);
+        bonusMoveSpeed = Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.MoveSpeed));
+        bonusNoiseReduction = Mathf.Clamp(treeManager.GetTotalStatBonus(StatType.StealthNoiseReduction), 0f, 0.9f);
+        bonusCrouchSpeed = Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.CrouchSpeedBonus));
+        bonusCrouchNoiseReduction = Mathf.Clamp(treeManager.GetTotalStatBonus(StatType.CrouchNoiseReduction), 0f, 0.9f);
         CalculateCurrentParameters();
     }
 

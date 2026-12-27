@@ -17,7 +17,7 @@ public class UpgradeNodeSO : ScriptableObject
     [Header("Параметры прокачки и цена")]
     [Min(1)]
     [SerializeField] private int maxLevel = 1;
-    [SerializeField] private CurrencyType costCurrency = CurrencyType.SleepAmber;
+    [SerializeField] private CurrencyType costCurrency = CurrencyType.PureLight;
     [Min(0)]
     [SerializeField] private int baseCost = 10;
     [Min(1f)]
@@ -34,7 +34,7 @@ public class UpgradeNodeSO : ScriptableObject
     [SerializeField] private List<UpgradeRequirement> requirements = new();
 
     public string Id => string.IsNullOrEmpty(id) ? name : id;
-    public string Title => string.IsNullOrEmpty(title) ? name : title;
+    public string Title => string.IsNullOrEmpty(title) ? Id : title;
     public string Description => description;
     public UpgradeBranchType Branch => branch;
     public Sprite Icon => icon;
@@ -136,6 +136,18 @@ public class UpgradeNodeSO : ScriptableObject
         maxLevel = Mathf.Max(1, maxLevel);
         baseCost = Mathf.Max(0, baseCost);
         costMultiplier = Mathf.Max(1f, costMultiplier);
+
+        if (requirements == null) return;
+
+        for (var i = 0; i < requirements.Count; i++)
+        {
+            var req = requirements[i];
+            if (req.requiredLevel < 1)
+            {
+                req.requiredLevel = 1;
+                requirements[i] = req;
+            }
+        }
     }
 
     private static string GetDefaultStatLabel(StatType statType)

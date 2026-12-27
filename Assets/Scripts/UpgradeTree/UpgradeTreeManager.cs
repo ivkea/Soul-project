@@ -18,6 +18,7 @@ public class UpgradeTreeManager : MonoBehaviour
     private readonly Dictionary<string, UpgradeNodeSO> nodesById = new();
     private readonly Dictionary<string, int> playerProgress = new();
     private readonly Dictionary<StatType, float> cachedStats = new();
+    private readonly PlayerPrefsSaveService fallbackSaveService = new();
 
     private ISaveService activeSaveService;
     private bool isInitialized;
@@ -65,7 +66,7 @@ public class UpgradeTreeManager : MonoBehaviour
     public CurrencyType GetNodeCostCurrency(string nodeId)
     {
         var node = GetNode(nodeId);
-        return node != null ? node.CostCurrency : CurrencyType.SleepAmber;
+        return node != null ? node.CostCurrency : CurrencyType.PureLight;
     }
 
     public NodeState GetNodeState(string nodeId)
@@ -79,12 +80,11 @@ public class UpgradeTreeManager : MonoBehaviour
     public bool CanAffordNode(string nodeId)
     {
         var node = GetNode(nodeId);
-        if (node == null) return false;
+        if (node == null || currencyManager == null) return false;
 
         var currentLevel = GetNodeLevel(nodeId);
         if (currentLevel >= node.MaxLevel) return false;
 
-        if (currencyManager == null) return true;
         return currencyManager.CanAfford(node.CostCurrency, node.GetCostForLevel(currentLevel));
     }
 
@@ -113,6 +113,12 @@ public class UpgradeTreeManager : MonoBehaviour
         var node = GetNode(nodeId);
         if (node == null) return false;
 
+        if (currencyManager == null)
+        {
+            Debug.LogWarning("[UpgradeTreeManager] Не назначен CurrencyManager — улучшение отменено.", this);
+            return false;
+        }
+
         var state = UpgradeTreeEvaluator.EvaluateNodeState(node, playerProgress, useFogOfWar);
         if (state != NodeState.Available) return false;
 
@@ -120,7 +126,7 @@ public class UpgradeTreeManager : MonoBehaviour
         if (currentLevel >= node.MaxLevel) return false;
 
         var cost = node.GetCostForLevel(currentLevel);
-        if (currencyManager != null && !currencyManager.TrySpend(node.CostCurrency, cost))
+        if (!currencyManager.TrySpend(node.CostCurrency, cost))
             return false;
 
         playerProgress[nodeId] = currentLevel + 1;
@@ -132,8 +138,9 @@ public class UpgradeTreeManager : MonoBehaviour
 
     public void SaveProgress()
     {
-        var service = ResolveSaveService();
-        if (!persistProgress || service == null) return;
+        if (!persistProgress) return;
+
+        EnsureInitialized();
 
         var version = treeConfig != null ? treeConfig.TreeVersion : 1;
         var saveData = new TreeSaveData { treeVersion = version };
@@ -144,7 +151,7 @@ public class UpgradeTreeManager : MonoBehaviour
                 saveData.entries.Add(new NodeProgressEntry(pair.Key, pair.Value));
         }
 
-        service.Save(SaveKey, saveData);
+        ResolveSaveService().Save(SaveKey, saveData);
     }
 
     public void LoadProgress()
@@ -152,9 +159,8 @@ public class UpgradeTreeManager : MonoBehaviour
         RebuildNodeIndex();
         playerProgress.Clear();
 
-        var service = ResolveSaveService();
-        if (persistProgress && service != null
-            && service.TryLoad<TreeSaveData>(SaveKey, out var saveData)
+        if (persistProgress
+            && ResolveSaveService().TryLoad<TreeSaveData>(SaveKey, out var saveData)
             && saveData != null)
         {
             var expectedVersion = treeConfig != null ? treeConfig.TreeVersion : 1;
@@ -188,7 +194,7 @@ public class UpgradeTreeManager : MonoBehaviour
     {
         EnsureInitialized();
         playerProgress.Clear();
-        ResolveSaveService()?.Delete(SaveKey);
+        ResolveSaveService().Delete(SaveKey);
         RecalculateStats();
         OnTreeRefreshed?.Invoke();
     }
@@ -212,8 +218,8 @@ public class UpgradeTreeManager : MonoBehaviour
             var node = allNodes[i];
             if (node == null) continue;
 
-            if (!nodesById.ContainsKey(node.Id))
-                nodesById.Add(node.Id, node);
+            if (!nodesById.TryAdd(node.Id, node))
+                Debug.LogError($"[UpgradeTreeManager] Пропущен дубликат узла с Id '{node.Id}' (ассет '{node.name}').", this);
         }
     }
 
@@ -260,6 +266,7 @@ public class UpgradeTreeManager : MonoBehaviour
     private ISaveService ResolveSaveService()
     {
         if (activeSaveService != null) return activeSaveService;
-        return saveService != null ? saveService : null;
+        if (saveService != null) return saveService;
+        return fallbackSaveService;
     }
 }

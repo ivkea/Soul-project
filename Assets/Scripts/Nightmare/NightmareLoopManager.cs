@@ -225,14 +225,24 @@ public class NightmareLoopManager : MonoBehaviour
 
         CancelActiveInventoryDrag();
 
-        var lost = playerBackpack != null ? playerBackpack.GetTotalAmberValue(unprotectedOnly: true) : 0;
+        var unprotectedAmber = playerBackpack != null ? playerBackpack.GetTotalAmberValue(unprotectedOnly: true) : 0;
+        var keepRatio = treeManager != null
+            ? Mathf.Clamp01(treeManager.GetTotalStatBonus(StatType.DeathAmberKeepRatio))
+            : 0f;
+
+        var saved = Mathf.RoundToInt(unprotectedAmber * keepRatio);
+        var lost = Mathf.Max(0, unprotectedAmber - saved);
+
         if (playerBackpack != null)
             playerBackpack.ClearUnprotectedGrids();
+
+        if (saved > 0 && currencyManager != null)
+            currencyManager.AddCurrency(CurrencyType.SleepAmber, saved);
 
         CompleteRun(new RunResultData
         {
             endType = RunEndType.Defeat,
-            savedAmber = 0,
+            savedAmber = saved,
             lostAmber = lost,
             rootCleared = IsRootCleared
         });

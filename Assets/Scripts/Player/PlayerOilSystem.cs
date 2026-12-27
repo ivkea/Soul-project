@@ -3,21 +3,28 @@ using UnityEngine;
 
 public class PlayerOilSystem : MonoBehaviour
 {
+    [Header("Ссылки")]
+    [SerializeField] private UpgradeTreeManager treeManager;
+
+    [Header("Базовые параметры")]
     [Min(1f)]
     [SerializeField] private float maxOil = 100f;
     [Min(0f)]
     [SerializeField] private float passiveDrainPerSecond = 1.5f;
 
+    private float effectiveMaxOil;
+    private float effectivePassiveDrain;
+    private float damageReductionPercent;
     private float currentOil;
     private bool isDraining;
     private bool isDepleted;
 
-    public float MaxOil => maxOil;
+    public float MaxOil => effectiveMaxOil;
     public float CurrentOil => currentOil;
-    public float NormalizedOil => maxOil > 0f ? currentOil / maxOil : 0f;
+    public float NormalizedOil => effectiveMaxOil > 0f ? currentOil / effectiveMaxOil : 0f;
 
     public bool IsDraining => isDraining;
-    public bool CanRestoreOil => !isDepleted && currentOil < maxOil - 0.01f;
+    public bool CanRestoreOil => !isDepleted && currentOil < effectiveMaxOil - 0.01f;
 
     public event Action<float> OnOilRestored;
     public event Action<float, float> OnOilChanged;
@@ -26,14 +33,30 @@ public class PlayerOilSystem : MonoBehaviour
 
     private void Awake()
     {
+        effectiveMaxOil = Mathf.Max(1f, maxOil);
+        effectivePassiveDrain = Mathf.Max(0f, passiveDrainPerSecond);
         RefillFull();
+    }
+
+    private void OnEnable()
+    {
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated += RefreshStatsFromTree;
+
+        RefreshStatsFromTree();
+    }
+
+    private void OnDisable()
+    {
+        if (treeManager != null)
+            treeManager.OnStatsRecalculated -= RefreshStatsFromTree;
     }
 
     private void Update()
     {
         if (!isDraining || isDepleted) return;
 
-        var drain = passiveDrainPerSecond * Time.deltaTime;
+        var drain = effectivePassiveDrain * Time.deltaTime;
         if (drain <= 0f) return;
 
         ApplyOilDelta(-drain, out var depletedNow);
@@ -49,18 +72,19 @@ public class PlayerOilSystem : MonoBehaviour
 
     public void RefillFull()
     {
-        currentOil = maxOil;
+        currentOil = effectiveMaxOil;
         isDepleted = false;
-        OnOilChanged?.Invoke(currentOil, maxOil);
+        OnOilChanged?.Invoke(currentOil, effectiveMaxOil);
     }
 
     public void TakeDamage(float oilLoss)
     {
         if (oilLoss <= 0f || isDepleted || !isDraining) return;
 
-        ApplyOilDelta(-oilLoss, out var depletedNow);
-        OnDamageTaken?.Invoke(oilLoss);
-        Debug.Log($"[Масло] Получен удар, осталось {currentOil:F1}/{maxOil}", this);
+        var finalLoss = oilLoss * (1f - damageReductionPercent);
+        ApplyOilDelta(-finalLoss, out var depletedNow);
+        OnDamageTaken?.Invoke(finalLoss);
+        Debug.Log($"[Масло] Получен удар (-{finalLoss:F1}), осталось {currentOil:F1}/{effectiveMaxOil}", this);
 
         if (depletedNow)
             OnOilDepleted?.Invoke();
@@ -77,7 +101,7 @@ public class PlayerOilSystem : MonoBehaviour
         if (restored <= 0f) return false;
 
         OnOilRestored?.Invoke(restored);
-        Debug.Log($"[Масло] Пополнено +{restored:F1} ({currentOil:F1}/{maxOil})", this);
+        Debug.Log($"[Масло] Пополнено +{restored:F1} ({currentOil:F1}/{effectiveMaxOil})", this);
         return true;
     }
 
@@ -90,9 +114,34 @@ public class PlayerOilSystem : MonoBehaviour
             OnOilDepleted?.Invoke();
     }
 
+    private void RefreshStatsFromTree()
+    {
+        var previousMax = effectiveMaxOil;
+
+        var bonusMaxOil = treeManager != null ? treeManager.GetTotalStatBonus(StatType.MaxOil) : 0f;
+        var drainReduction = treeManager != null ? treeManager.GetTotalStatBonus(StatType.OilDrainReduction) : 0f;
+        var damageReduction = treeManager != null ? treeManager.GetTotalStatBonus(StatType.OilDamageReduction) : 0f;
+
+        effectiveMaxOil = Mathf.Max(1f, maxOil + bonusMaxOil);
+        effectivePassiveDrain = passiveDrainPerSecond * Mathf.Max(0.1f, 1f - drainReduction);
+        damageReductionPercent = Mathf.Clamp(damageReduction, 0f, 0.9f);
+
+        if (!isDraining && !isDepleted)
+        {
+            currentOil = effectiveMaxOil;
+        }
+        else
+        {
+            var delta = effectiveMaxOil - previousMax;
+            currentOil = Mathf.Clamp(currentOil + Mathf.Max(0f, delta), 0f, effectiveMaxOil);
+        }
+
+        OnOilChanged?.Invoke(currentOil, effectiveMaxOil);
+    }
+
     private void ApplyOilDelta(float delta, out bool depletedNow)
     {
-        currentOil = Mathf.Clamp(currentOil + delta, 0f, maxOil);
+        currentOil = Mathf.Clamp(currentOil + delta, 0f, effectiveMaxOil);
         depletedNow = currentOil <= 0f && !isDepleted;
 
         if (depletedNow)
@@ -101,6 +150,6 @@ public class PlayerOilSystem : MonoBehaviour
             isDraining = false;
         }
 
-        OnOilChanged?.Invoke(currentOil, maxOil);
+        OnOilChanged?.Invoke(currentOil, effectiveMaxOil);
     }
 }
