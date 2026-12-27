@@ -2774,7 +2774,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -25.000183}
+  m_AnchoredPosition: {x: 0, y: -25.000244}
   m_SizeDelta: {x: 0, y: -50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &372922522
@@ -5867,6 +5867,7 @@ GameObject:
   - component: {fileID: 768632431}
   - component: {fileID: 768632432}
   - component: {fileID: 768632433}
+  - component: {fileID: 768632434}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -6015,6 +6016,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d819c4f0304b1141bfccb8ec6fc61c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerOilSystem
+  treeManager: {fileID: 1788267642}
   maxOil: 100
   passiveDrainPerSecond: 1.5
 --- !u!70 &768632425
@@ -6170,6 +6172,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLanternController
   movementLock: {fileID: 1788267647}
   playerOil: {fileID: 768632424}
+  treeManager: {fileID: 1788267642}
   lanternLight: {fileID: 834454634}
   toggleDimAction: {fileID: 3500583412022473030, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   flareAction: {fileID: -5822686284483468615, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
@@ -6224,6 +6227,22 @@ MonoBehaviour:
   rightSprite: {fileID: 6762365949365035362, guid: 0108c3e4492d7c841984079a4618f151, type: 3}
   leftSprite: {fileID: 4573098688234302397, guid: 0108c3e4492d7c841984079a4618f151, type: 3}
   followCursor: 0
+--- !u!114 &768632434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 768632417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e12665d29a61284e97943eeb589e8aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerConsumableHandler
+  hotbar: {fileID: 768632428}
+  playerOil: {fileID: 768632424}
+  treeManager: {fileID: 1788267642}
+  allowOilRestoreInLobby: 1
 --- !u!1 &805989136
 GameObject:
   m_ObjectHideFlags: 0
@@ -7149,7 +7168,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &891559557
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11960,13 +11979,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamageFeedbackUI
   playerOil: {fileID: 768632424}
   loopManager: {fileID: 1788267643}
+  treeManager: {fileID: 1788267642}
   overlayImage: {fileID: 851203261}
+  sixthSenseOverlayImage: {fileID: 851203261}
   damageColor: {r: 0.16981131, g: 0.042452827, b: 0.042452827, a: 1}
   hitFlashAlpha: 0.42
   flashFadeSpeed: 1.6
   lowOilThreshold: 0.3
   lowOilMaxAlpha: 0.24
   pulseSpeed: 3.5
+  sixthSenseColor: {r: 0.95, g: 0.14, b: 0.18, a: 1}
+  sixthSensePeakAlpha: 0.52
+  sixthSenseWaveDuration: 0.9
+  sixthSenseCooldown: 1.8
 --- !u!1 &1788267641
 GameObject:
   m_ObjectHideFlags: 0
@@ -12004,8 +12029,8 @@ MonoBehaviour:
   treeConfig: {fileID: 11400000, guid: 3e5a1314573161a4bb94e149e656c046, type: 2}
   currencyManager: {fileID: 1788267645}
   saveService: {fileID: 1788267648}
-  upgradeCurrency: 1
   useFogOfWar: 0
+  persistProgress: 1
 --- !u!114 &1788267643
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12033,6 +12058,10 @@ MonoBehaviour:
   emergencyKeepRatio: 0.5
   rootClearedShakeIntensity: 0.35
   rootClearedShakeDuration: 0.3
+  lightPulseOilThreshold: 0.15
+  lightPulseRearmThreshold: 0.25
+  lightPulseShakeIntensity: 0.3
+  lightPulseShakeDuration: 0.22
 --- !u!114 &1788267645
 MonoBehaviour:
   m_ObjectHideFlags: 0
