@@ -1,0 +1,1703 @@
+fileFormatVersion: 2
+guid: ec68eb9179e4e4d4d99061daa593f3fc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 242755082642325675
+    second: DST_DreamStars_0
+  - first:
+      213: -8157292895766851372
+    second: DST_DreamStars_1
+  - first:
+      213: 516211559202061693
+    second: DST_DreamStars_2
+  - first:
+      213: 1699642194626143749
+    second: DST_DreamStars_3
+  - first:
+      213: 5645584119871525677
+    second: DST_DreamStars_4
+  - first:
+      213: -1511811933246562629
+    second: DST_DreamStars_5
+  - first:
+      213: 4733910663517862241
+    second: DST_DreamStars_6
+  - first:
+      213: -4458604658799868657
+    second: DST_DreamStars_7
+  - first:
+      213: 1961667351846869554
+    second: DST_DreamStars_8
+  - first:
+      213: 4256643301009169171
+    second: DST_DreamStars_9
+  - first:
+      213: 2647400317762982113
+    second: DST_DreamStars_10
+  - first:
+      213: 3647543865582276234
+    second: DST_DreamStars_11
+  - first:
+      213: 7457574676997151765
+    second: DST_DreamStars_12
+  - first:
+      213: -2739750163662128371
+    second: DST_DreamStars_13
+  - first:
+      213: 3816846666097556480
+    second: DST_DreamStars_14
+  - first:
+      213: -8551081969032812107
+    second: DST_DreamStars_15
+  - first:
+      213: 1994597143360965283
+    second: DST_DreamStars_16
+  - first:
+      213: 2847857678666235494
+    second: DST_DreamStars_17
+  - first:
+      213: -7267541004974377812
+    second: DST_DreamStars_18
+  - first:
+      213: 2375399586690310737
+    second: DST_DreamStars_19
+  - first:
+      213: 4835726263720526498
+    second: DST_DreamStars_20
+  - first:
+      213: -4564934760843854072
+    second: DST_DreamStars_21
+  - first:
+      213: 2035276744010173396
+    second: DST_DreamStars_22
+  - first:
+      213: 3691411392087322092
+    second: DST_DreamStars_23
+  - first:
+      213: -5816070554624393457
+    second: DST_DreamStars_24
+  - first:
+      213: 4462354758354211642
+    second: DST_DreamStars_25
+  - first:
+      213: 7934215323667920387
+    second: DST_DreamStars_26
+  - first:
+      213: -8112882694560868187
+    second: DST_DreamStars_27
+  - first:
+      213: -291084738125089680
+    second: DST_DreamStars_28
+  - first:
+      213: -4477207854824498597
+    second: DST_DreamStars_29
+  - first:
+      213: -514057688782108306
+    second: DST_DreamStars_30
+  - first:
+      213: -2080231726012117721
+    second: DST_DreamStars_31
+  - first:
+      213: 1137810618443875440
+    second: DST_DreamStars_32
+  - first:
+      213: 6110295567953135246
+    second: DST_DreamStars_33
+  - first:
+      213: -9054795107029294519
+    second: DST_DreamStars_34
+  - first:
+      213: -8107684746727267227
+    second: DST_DreamStars_35
+  - first:
+      213: 1584299568544665523
+    second: DST_DreamStars_36
+  - first:
+      213: 4285752973251115874
+    second: DST_DreamStars_37
+  - first:
+      213: -7924974014820189678
+    second: DST_DreamStars_38
+  - first:
+      213: 5610948424581854121
+    second: DST_DreamStars_39
+  - first:
+      213: 2631677930614910051
+    second: DST_DreamStars_40
+  - first:
+      213: 4890762878320036691
+    second: DST_DreamStars_41
+  - first:
+      213: -5669282172122450402
+    second: DST_DreamStars_42
+  - first:
+      213: -5655204461286887394
+    second: DST_DreamStars_43
+  - first:
+      213: 8211101926273244871
+    second: DST_DreamStars_44
+  - first:
+      213: 2120424898534497563
+    second: DST_DreamStars_45
+  - first:
+      213: -4545386657879394435
+    second: DST_DreamStars_46
+  - first:
+      213: 8942938483963182823
+    second: DST_DreamStars_47
+  - first:
+      213: -5341392507485785648
+    second: DST_DreamStars_48
+  - first:
+      213: -7480472382011749110
+    second: DST_DreamStars_49
+  - first:
+      213: -5957424802892389594
+    second: DST_DreamStars_50
+  - first:
+      213: 9147808774224159832
+    second: DST_DreamStars_51
+  - first:
+      213: -6011436937211641621
+    second: DST_DreamStars_52
+  - first:
+      213: 8365550758636587809
+    second: DST_DreamStars_53
+  - first:
+      213: -1222978842047748116
+    second: DST_DreamStars_54
+  - first:
+      213: -4029185469174581928
+    second: DST_DreamStars_55
+  - first:
+      213: -7796632513095198173
+    second: DST_DreamStars_56
+  - first:
+      213: 7258594696705186905
+    second: DST_DreamStars_57
+  - first:
+      213: 6067190804299763199
+    second: DST_DreamStars_58
+  - first:
+      213: -5404540101452416376
+    second: DST_DreamStars_59
+  - first:
+      213: 6186738369839305440
+    second: DST_DreamStars_60
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: DST_DreamStars_0
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 488
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba0015426707e5300800000000000000
+      internalID: 242755082642325675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_1
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 459
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d0dffa94597bce80800000000000000
+      internalID: -8157292895766851372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_2
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 453
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7d70379da3f92700800000000000000
+      internalID: 516211559202061693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_3
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 461
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 506e4f72297569710800000000000000
+      internalID: 1699642194626143749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_4
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 438
+        width: 65
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d23578e68d4295e40800000000000000
+      internalID: 5645584119871525677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_5
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 437
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbe54af7e07f40be0800000000000000
+      internalID: -1511811933246562629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_6
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 389
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1697a69caaa32b140800000000000000
+      internalID: 4733910663517862241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_7
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 397
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f05055e7faadf12c0800000000000000
+      internalID: -4458604658799868657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_8
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 368
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23a505a201e393b10800000000000000
+      internalID: 1961667351846869554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_9
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 367
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31b92349782a21b30800000000000000
+      internalID: 4256643301009169171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_10
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 373
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e0d48eff847db420800000000000000
+      internalID: 2647400317762982113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_11
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 369
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8ecfaaf1ddae9230800000000000000
+      internalID: 3647543865582276234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_12
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 356
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51c1d5428a0ae7760800000000000000
+      internalID: 7457574676997151765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_13
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 351
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0bb991fdb37af9d0800000000000000
+      internalID: -2739750163662128371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_14
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 349
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00cf0eef1d928f430800000000000000
+      internalID: 3816846666097556480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_15
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 347
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b92d863144745980800000000000000
+      internalID: -8551081969032812107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_16
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 351
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3aa0a08b88b3eab10800000000000000
+      internalID: 1994597143360965283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_17
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 339
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66ef4cb587f958720800000000000000
+      internalID: 2847857678666235494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_18
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 325
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca4bae706f1842b90800000000000000
+      internalID: -7267541004974377812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_19
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 329
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1522944b65d17f020800000000000000
+      internalID: 2375399586690310737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_20
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 317
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a2c6148a63fb1340800000000000000
+      internalID: 4835726263720526498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_21
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 316
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80fb115650816a0c0800000000000000
+      internalID: -4564934760843854072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_22
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 298
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4db07525a61ce3c10800000000000000
+      internalID: 2035276744010173396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_23
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 298
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cede1396a178a3330800000000000000
+      internalID: 3691411392087322092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_24
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 286
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0ff00b35aa294fa0800000000000000
+      internalID: -5816070554624393457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_25
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 287
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a331a7992087ded30800000000000000
+      internalID: 4462354758354211642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_26
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 282
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 306ffa2bccefb1e60800000000000000
+      internalID: 7934215323667920387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_27
+      rect:
+        serializedVersion: 2
+        x: 383
+        y: 287
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a819465c20496f80800000000000000
+      internalID: -8112882694560868187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_28
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 269
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 074348019fbd5fbf0800000000000000
+      internalID: -291084738125089680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_29
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 271
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5ad8936d23cdd1c0800000000000000
+      internalID: -4477207854824498597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_30
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 259
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6985127143bdd8f0800000000000000
+      internalID: -514057688782108306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_31
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 252
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72dcc8844488123e0800000000000000
+      internalID: -2080231726012117721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_32
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 259
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 074c306aab05acf00800000000000000
+      internalID: 1137810618443875440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_33
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 249
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e868d7002712cc450800000000000000
+      internalID: 6110295567953135246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_34
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 237
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 942e29313d7e65280800000000000000
+      internalID: -9054795107029294519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_35
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 222
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 564e770eda7bb7f80800000000000000
+      internalID: -8107684746727267227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_36
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 212
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bfc8e840109cf510800000000000000
+      internalID: 1584299568544665523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_37
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 211
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26bf4bd4f9d0a7b30800000000000000
+      internalID: 4285752973251115874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_38
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 205
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21af0703f16d40290800000000000000
+      internalID: -7924974014820189678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_39
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 208
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a33d343dd71edd40800000000000000
+      internalID: 5610948424581854121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_40
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 214
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36c69897229958420800000000000000
+      internalID: 2631677930614910051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_41
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 161
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35bceeaecea7fd340800000000000000
+      internalID: 4890762878320036691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_42
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 147
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e16bf2fc6e9a251b0800000000000000
+      internalID: -5669282172122450402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_43
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 172
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e107ac8418da481b0800000000000000
+      internalID: -5655204461286887394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_44
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 148
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ceda0a92b1b3f170800000000000000
+      internalID: 8211101926273244871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_45
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 150
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1dda02f5334d6d10800000000000000
+      internalID: 2120424898534497563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_46
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 181
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d777c4acaea8be0c0800000000000000
+      internalID: -4545386657879394435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_47
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 158
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7eebbc06b23bb1c70800000000000000
+      internalID: 8942938483963182823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_48
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 200
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d1706970df8fd5b0800000000000000
+      internalID: -5341392507485785648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_49
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 196
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0dc1167006003890800000000000000
+      internalID: -7480472382011749110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_50
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 154
+        width: 28
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6236f7f94b9f25da0800000000000000
+      internalID: -5957424802892389594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_51
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 153
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85425dcec9b83fe70800000000000000
+      internalID: 9147808774224159832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_52
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 182
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be086df94f5139ca0800000000000000
+      internalID: -6011436937211641621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_53
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 129
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12b8807a718681470800000000000000
+      internalID: 8365550758636587809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_54
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 94
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce7ece7093b170fe0800000000000000
+      internalID: -1222978842047748116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_55
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 104
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 855feafc9257518c0800000000000000
+      internalID: -4029185469174581928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_56
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 80
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32a13b4a90cccc390800000000000000
+      internalID: -7796632513095198173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_57
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 55
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95c95a14b65bbb460800000000000000
+      internalID: 7258594696705186905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_58
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 45
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffdcdc224edf23450800000000000000
+      internalID: 6067190804299763199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_59
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 25
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88a339689673ff4b0800000000000000
+      internalID: -5404540101452416376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DST_DreamStars_60
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 21
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e21d84c4c5bbd550800000000000000
+      internalID: 6186738369839305440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      DST_DreamStars_0: 242755082642325675
+      DST_DreamStars_1: -8157292895766851372
+      DST_DreamStars_10: 2647400317762982113
+      DST_DreamStars_11: 3647543865582276234
+      DST_DreamStars_12: 7457574676997151765
+      DST_DreamStars_13: -2739750163662128371
+      DST_DreamStars_14: 3816846666097556480
+      DST_DreamStars_15: -8551081969032812107
+      DST_DreamStars_16: 1994597143360965283
+      DST_DreamStars_17: 2847857678666235494
+      DST_DreamStars_18: -7267541004974377812
+      DST_DreamStars_19: 2375399586690310737
+      DST_DreamStars_2: 516211559202061693
+      DST_DreamStars_20: 4835726263720526498
+      DST_DreamStars_21: -4564934760843854072
+      DST_DreamStars_22: 2035276744010173396
+      DST_DreamStars_23: 3691411392087322092
+      DST_DreamStars_24: -5816070554624393457
+      DST_DreamStars_25: 4462354758354211642
+      DST_DreamStars_26: 7934215323667920387
+      DST_DreamStars_27: -8112882694560868187
+      DST_DreamStars_28: -291084738125089680
+      DST_DreamStars_29: -4477207854824498597
+      DST_DreamStars_3: 1699642194626143749
+      DST_DreamStars_30: -514057688782108306
+      DST_DreamStars_31: -2080231726012117721
+      DST_DreamStars_32: 1137810618443875440
+      DST_DreamStars_33: 6110295567953135246
+      DST_DreamStars_34: -9054795107029294519
+      DST_DreamStars_35: -8107684746727267227
+      DST_DreamStars_36: 1584299568544665523
+      DST_DreamStars_37: 4285752973251115874
+      DST_DreamStars_38: -7924974014820189678
+      DST_DreamStars_39: 5610948424581854121
+      DST_DreamStars_4: 5645584119871525677
+      DST_DreamStars_40: 2631677930614910051
+      DST_DreamStars_41: 4890762878320036691
+      DST_DreamStars_42: -5669282172122450402
+      DST_DreamStars_43: -5655204461286887394
+      DST_DreamStars_44: 8211101926273244871
+      DST_DreamStars_45: 2120424898534497563
+      DST_DreamStars_46: -4545386657879394435
+      DST_DreamStars_47: 8942938483963182823
+      DST_DreamStars_48: -5341392507485785648
+      DST_DreamStars_49: -7480472382011749110
+      DST_DreamStars_5: -1511811933246562629
+      DST_DreamStars_50: -5957424802892389594
+      DST_DreamStars_51: 9147808774224159832
+      DST_DreamStars_52: -6011436937211641621
+      DST_DreamStars_53: 8365550758636587809
+      DST_DreamStars_54: -1222978842047748116
+      DST_DreamStars_55: -4029185469174581928
+      DST_DreamStars_56: -7796632513095198173
+      DST_DreamStars_57: 7258594696705186905
+      DST_DreamStars_58: 6067190804299763199
+      DST_DreamStars_59: -5404540101452416376
+      DST_DreamStars_6: 4733910663517862241
+      DST_DreamStars_60: 6186738369839305440
+      DST_DreamStars_7: -4458604658799868657
+      DST_DreamStars_8: 1961667351846869554
+      DST_DreamStars_9: 4256643301009169171
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
