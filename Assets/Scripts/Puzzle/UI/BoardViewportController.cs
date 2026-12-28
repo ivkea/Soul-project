@@ -27,6 +27,12 @@ public class BoardViewportController : MonoBehaviour,
         viewportRect = GetComponent<RectTransform>();
     }
 
+    private void Awake()
+    {
+        if (boardContent != null)
+            currentZoom = Mathf.Clamp(boardContent.localScale.x, minZoom, maxZoom);
+    }
+
     public void ResetView()
     {
         currentZoom = 1f;

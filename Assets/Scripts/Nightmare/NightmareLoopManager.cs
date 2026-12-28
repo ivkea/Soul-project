@@ -24,7 +24,9 @@ public class NightmareLoopManager : MonoBehaviour
 
     [Header("Выработка Чистого света и фидбек Корня")]
     [Min(1)]
-    [Tooltip("Сколько ценности янтаря нужно собрать за забег для 100% выработки Маяка (защита от пустого спринта).")]
+    [Tooltip("Сколько Кошмаров нужно очистить (выжечь Корень и выйти), чтобы завершить Слой I.")]
+    [SerializeField] private int targetNightmaresToClear = 3;
+    [Min(1)]
     [SerializeField] private int fullYieldAmberQuota = 50;
     [Min(1f)]
     [SerializeField] private float rootClearedLightMultiplier = 1.5f;
@@ -51,15 +53,20 @@ public class NightmareLoopManager : MonoBehaviour
     private readonly List<PortalTrigger> activePortals = new();
     private readonly List<NightmareRoot> activeRoots = new();
     private readonly HashSet<NightmareEnemy> chasingEnemies = new();
-
     private float lightPulseStunDuration;
     private bool lightPulseReady;
     private int collectedAmberValueInRun;
+    private bool hasActiveNightmareSeed;
+    private int activeNightmareSeed;
+    private readonly HashSet<int> collectedPickupIndices = new();
 
     public bool IsInNightmare { get; private set; }
     public bool IsRootCleared { get; private set; }
     public int BurnedRootsCount { get; private set; }
     public int TotalRootsCount => activeRoots.Count;
+    public int ClearedNightmaresCount { get; private set; }
+    public int TargetNightmaresToClear => Mathf.Max(1, targetNightmaresToClear);
+    public bool IsLayerCompleted => ClearedNightmaresCount >= TargetNightmaresToClear;
     public bool IsAnyEnemyChasing => chasingEnemies.Count > 0;
     public bool HasLastRunResult { get; private set; }
     public RunResultData LastRunResult { get; private set; }
@@ -68,6 +75,7 @@ public class NightmareLoopManager : MonoBehaviour
     public event Action<bool> OnChaseStateChanged;
     public event Action OnRootCleared;
     public event Action OnLightPulseTriggered;
+    public event Action<int, int> OnLayerProgressChanged;
     public event Action<RunResultData> OnRunFinished;
 
     private void Awake()
@@ -117,6 +125,7 @@ public class NightmareLoopManager : MonoBehaviour
 
     private void Start()
     {
+        SyncBoardProgression();
         ReturnToLobby();
     }
 
@@ -134,10 +143,18 @@ public class NightmareLoopManager : MonoBehaviour
             UnsubscribeRoots();
             UnsubscribeEnemies();
 
-            if (!levelGenerator.GenerateLevel())
+            int? seedToUse = hasActiveNightmareSeed ? activeNightmareSeed : null;
+            if (!levelGenerator.GenerateLevel(seedToUse))
             {
                 Debug.LogWarning("[NightmareLoopManager] Не удалось сгенерировать Кошмар — вход отменён.", this);
                 return;
+            }
+
+            if (!hasActiveNightmareSeed && levelGenerator.CurrentGraph != null)
+            {
+                activeNightmareSeed = levelGenerator.CurrentGraph.Seed;
+                hasActiveNightmareSeed = true;
+                collectedPickupIndices.Clear();
             }
 
             BindGeneratedLevelEntities();
@@ -161,7 +178,12 @@ public class NightmareLoopManager : MonoBehaviour
         }
 
         for (var i = 0; i < pickups.Count; i++)
-            pickups[i].ResetPickup();
+        {
+            if (collectedPickupIndices.Contains(i))
+                pickups[i].gameObject.SetActive(false);
+            else
+                pickups[i].ResetPickup();
+        }
 
         for (var i = 0; i < activeRoots.Count; i++)
             activeRoots[i].ResetRoot();
@@ -380,11 +402,38 @@ public class NightmareLoopManager : MonoBehaviour
 
     private void CompleteRun(RunResultData result)
     {
+        //запоминаем собранные точки добычи если Кошмар ещё не очищен
+        if (result.rootCleared && result.endType != RunEndType.Defeat)
+        {
+            ClearedNightmaresCount++;
+            hasActiveNightmareSeed = false;
+            collectedPickupIndices.Clear();
+            SyncBoardProgression();
+            OnLayerProgressChanged?.Invoke(ClearedNightmaresCount, TargetNightmaresToClear);
+        }
+        else if (hasActiveNightmareSeed)
+        {
+            for (var i = 0; i < pickups.Count; i++)
+            {
+                if (pickups[i] == null || !pickups[i].HasLoot)
+                    collectedPickupIndices.Add(i);
+            }
+        }
+
         HasLastRunResult = true;
         LastRunResult = result;
 
         ReturnToLobby();
         OnRunFinished?.Invoke(result);
+    }
+
+    private void SyncBoardProgression()
+    {
+        if (boardManager == null) return;
+
+        var emitters = Mathf.Clamp(1 + ClearedNightmaresCount, 1, 4);
+        boardManager.SetUnlockedEmittersCount(emitters);
+        boardManager.SetClearedRootsCount(ClearedNightmaresCount);
     }
 
     private void ReturnToLobby()
