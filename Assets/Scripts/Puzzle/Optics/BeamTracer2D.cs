@@ -8,6 +8,7 @@ public class BeamTracer2D
         None,
         Module,
         Wall,
+        Overgrown,
         Target,
         Crossing
     }
@@ -33,12 +34,16 @@ public class BeamTracer2D
         public Vector2 Start { get; }
         public Vector2 End { get; }
         public int ParentIndex { get; }
+        public bool HasModuleHit { get; }
+        public HexCoords HitModuleCoords { get; }
 
-        public TracedSegment(Vector2 start, Vector2 end, int parentIndex)
+        public TracedSegment(Vector2 start, Vector2 end, int parentIndex, bool hasModuleHit, HexCoords hitModuleCoords)
         {
             Start = start;
             End = end;
             ParentIndex = parentIndex;
+            HasModuleHit = hasModuleHit;
+            HitModuleCoords = hitModuleCoords;
         }
     }
 
@@ -47,7 +52,9 @@ public class BeamTracer2D
     private const float CrossingBlockerRadius = 0.0125f;
     private const float SharedEndpointSqrEpsilon = 0.0012f;
     private const float SegmentInteriorEpsilon = 0.01f;
-    private const int MaxCrossingPasses = 8;
+    private const float OvergrownBlockerRadius = 0.52f;
+    private const float BridgeExemptRadiusRatio = 0.45f;
+    private const int MaxCrossingPasses = 10;
 
     private readonly List<QueuedRay> rayQueue = new(32);
     private readonly List<EmittedRay> emittedBuffer = new(8);
@@ -56,11 +63,12 @@ public class BeamTracer2D
 
     public void Trace(
         Vector2 corePosition,
-        float coreAngleDegrees,
+        IReadOnlyList<float> coreEmitterAnglesDegrees,
         float corePower,
         float outerBoundaryRadius,
         IReadOnlyList<PlacedModuleState> modules,
         IReadOnlyList<WallSegmentObstacle> walls,
+        IReadOnlyList<Vector2> overgrownBlockers,
         IReadOnlyList<TargetZone> targets,
         BeamTraceResult result,
         int maxBounces = 24,
@@ -76,18 +84,19 @@ public class BeamTracer2D
         {
             TraceSinglePass(
                 corePosition,
-                coreAngleDegrees,
+                coreEmitterAnglesDegrees,
                 corePower,
                 outerBoundaryRadius,
                 modules,
                 walls,
+                overgrownBlockers,
                 targets,
                 result,
                 maxBounces,
                 stopOnBeamCrossing);
 
             if (!stopOnBeamCrossing) break;
-            if (!TryFindBranchCrossing(out var crossingPoint)) break;
+            if (!TryFindBranchCrossing(modules, out var crossingPoint)) break;
 
             crossingBlockers.Add(crossingPoint);
         }
@@ -95,11 +104,12 @@ public class BeamTracer2D
 
     private void TraceSinglePass(
         Vector2 corePosition,
-        float coreAngleDegrees,
+        IReadOnlyList<float> coreEmitterAnglesDegrees,
         float corePower,
         float outerBoundaryRadius,
         IReadOnlyList<PlacedModuleState> modules,
         IReadOnlyList<WallSegmentObstacle> walls,
+        IReadOnlyList<Vector2> overgrownBlockers,
         IReadOnlyList<TargetZone> targets,
         BeamTraceResult result,
         int maxBounces,
@@ -109,13 +119,18 @@ public class BeamTracer2D
         rayQueue.Clear();
         tracedSegments.Clear();
 
-        var angleRad = coreAngleDegrees * Mathf.Deg2Rad;
-        var startDir = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad));
-
-        rayQueue.Add(new QueuedRay(corePosition, startDir, corePower, parentSegmentIndex: -1));
+        if (coreEmitterAnglesDegrees != null)
+        {
+            for (var i = 0; i < coreEmitterAnglesDegrees.Count; i++)
+            {
+                var angleRad = coreEmitterAnglesDegrees[i] * Mathf.Deg2Rad;
+                var startDir = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad));
+                rayQueue.Add(new QueuedRay(corePosition, startDir, corePower, parentSegmentIndex: -1));
+            }
+        }
 
         var cursor = 0;
-        var totalSegmentsLimit = Mathf.Max(1, maxBounces + 1);
+        var totalSegmentsLimit = Mathf.Max(1, maxBounces + Mathf.Max(1, rayQueue.Count));
         var maxSearchDistance = Mathf.Max(1f, outerBoundaryRadius * 2.5f);
 
         while (cursor < rayQueue.Count && tracedSegments.Count < totalSegmentsLimit)
@@ -153,7 +168,8 @@ public class BeamTracer2D
                     {
                         var anc = tracedSegments[ancestorIdx];
                         if (OpticsMath2D.TryIntersectRaySegment(ray.Origin, dir, anc.Start, anc.End, MinHitDistance, SegmentInteriorEpsilon, out var dist, out var point)
-                            && dist < bestDist)
+                            && dist < bestDist
+                            && !IsInsideBridge(point, modules))
                         {
                             bestDist = dist;
                             bestPoint = point;
@@ -202,6 +218,20 @@ public class BeamTracer2D
                 }
             }
 
+            if (overgrownBlockers != null)
+            {
+                for (var i = 0; i < overgrownBlockers.Count; i++)
+                {
+                    if (OpticsMath2D.TryIntersectRayCircle(ray.Origin, dir, overgrownBlockers[i], OvergrownBlockerRadius, MinHitDistance, out var dist)
+                        && dist < bestDist)
+                    {
+                        bestDist = dist;
+                        bestPoint = ray.Origin + dir * dist;
+                        hitKind = HitKind.Overgrown;
+                    }
+                }
+            }
+
             if (targets != null)
             {
                 for (var i = 0; i < targets.Count; i++)
@@ -232,7 +262,8 @@ public class BeamTracer2D
             }
 
             var currentSegmentIndex = tracedSegments.Count;
-            tracedSegments.Add(new TracedSegment(ray.Origin, bestPoint, ray.ParentSegmentIndex));
+            var hitModFlag = hitKind == HitKind.Module;
+            tracedSegments.Add(new TracedSegment(ray.Origin, bestPoint, ray.ParentSegmentIndex, hitModFlag, hitModFlag ? hitModule.Coords : default));
             result.Segments.Add(new BeamSegment(ray.Origin, bestPoint, ray.Power));
 
             if (hitKind == HitKind.Target && !string.IsNullOrEmpty(hitTarget.TargetId))
@@ -241,8 +272,11 @@ public class BeamTracer2D
             }
             else if (hitKind == HitKind.Module)
             {
+                var allowBoost = !hitModule.ModuleData.PreventRepeatAmplification
+                    || !HasAncestorPassedModule(ray.ParentSegmentIndex, hitModule.Coords);
+
                 emittedBuffer.Clear();
-                hitModule.ModuleData.ResolveHit(hitModule, dir, ray.Power, moduleHit, emittedBuffer);
+                hitModule.ModuleData.ResolveHit(hitModule, dir, ray.Power, moduleHit, emittedBuffer, allowBoost);
 
                 for (var i = 0; i < emittedBuffer.Count; i++)
                 {
@@ -255,7 +289,22 @@ public class BeamTracer2D
         }
     }
 
-    private bool TryFindBranchCrossing(out Vector2 crossingPoint)
+    private bool HasAncestorPassedModule(int startSegmentIndex, HexCoords moduleCoords)
+    {
+        var current = startSegmentIndex;
+        while (current >= 0)
+        {
+            var seg = tracedSegments[current];
+            if (seg.HasModuleHit && seg.HitModuleCoords == moduleCoords)
+                return true;
+
+            current = seg.ParentIndex;
+        }
+
+        return false;
+    }
+
+    private bool TryFindBranchCrossing(IReadOnlyList<PlacedModuleState> modules, out Vector2 crossingPoint)
     {
         for (var i = 0; i < tracedSegments.Count; i++)
         {
@@ -269,7 +318,8 @@ public class BeamTracer2D
                 if (ShareEndpoint(segA, segB)) continue;
 
                 if (OpticsMath2D.TryIntersectSegmentsInterior(
-                        segA.Start, segA.End, segB.Start, segB.End, SegmentInteriorEpsilon, out crossingPoint))
+                        segA.Start, segA.End, segB.Start, segB.End, SegmentInteriorEpsilon, out crossingPoint)
+                    && !IsInsideBridge(crossingPoint, modules))
                 {
                     return true;
                 }
@@ -277,6 +327,23 @@ public class BeamTracer2D
         }
 
         crossingPoint = Vector2.zero;
+        return false;
+    }
+
+    private static bool IsInsideBridge(Vector2 point, IReadOnlyList<PlacedModuleState> modules)
+    {
+        if (modules == null) return false;
+
+        for (var i = 0; i < modules.Count; i++)
+        {
+            var mod = modules[i];
+            if (mod.ModuleData == null || !mod.ModuleData.AllowsBeamCrossing) continue;
+
+            var radius = mod.HexRadius * BridgeExemptRadiusRatio;
+            if ((point - mod.Center).sqrMagnitude <= radius * radius)
+                return true;
+        }
+
         return false;
     }
 
