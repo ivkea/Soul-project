@@ -20,6 +20,11 @@ public struct HexCoords : IEquatable<HexCoords>
         this.r = r;
     }
 
+    public int DistanceTo(HexCoords other) =>
+        (Mathf.Abs(q - other.q) + Mathf.Abs(r - other.r) + Mathf.Abs(S - other.S)) / 2;
+
+    public bool IsAdjacentTo(HexCoords other) => DistanceTo(other) == 1;
+
     public Vector2 ToLocalPosition(float hexRadius)
     {
         var x = hexRadius * Sqrt3 * (q + r * 0.5f);
