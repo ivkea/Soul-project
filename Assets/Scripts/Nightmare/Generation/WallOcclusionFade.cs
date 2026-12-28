@@ -6,17 +6,21 @@ public class WallOcclusionFade : MonoBehaviour
     [Header("Ссылки")]
     [SerializeField] private Collider2D occlusionTrigger;
     [SerializeField] private SpriteRenderer[] targetRenderers;
+    [Tooltip("Опционально: корень/фундамент объекта. Если задан — прозрачность включается только когда игрок выше по Y (за объектом).")]
+    [SerializeField] private Transform sortPivot;
 
     [Header("Параметры прозрачности")]
     [Range(0.1f, 0.9f)]
-    [SerializeField] private float fadedAlphaMultiplier = 0.35f;
+    [SerializeField] private float fadedAlphaMultiplier = 0.42f;
     [Min(1f)]
     [SerializeField] private float fadeSpeed = 8f;
+    [SerializeField] private float behindYOffset = 0.05f;
 
     private float[] baseAlphas;
     private float currentMultiplier = 1f;
     private float targetMultiplier = 1f;
     private int overlapCount;
+    private Transform trackedPlayer;
 
     private void Reset()
     {
@@ -38,6 +42,7 @@ public class WallOcclusionFade : MonoBehaviour
     private void OnDisable()
     {
         overlapCount = 0;
+        trackedPlayer = null;
         targetMultiplier = 1f;
         currentMultiplier = 1f;
         ApplyAlpha(1f);
@@ -45,6 +50,17 @@ public class WallOcclusionFade : MonoBehaviour
 
     private void Update()
     {
+        if (overlapCount > 0)
+        {
+            var shouldFade = sortPivot == null
+                || (trackedPlayer != null && trackedPlayer.position.y > sortPivot.position.y + behindYOffset);
+            targetMultiplier = shouldFade ? fadedAlphaMultiplier : 1f;
+        }
+        else
+        {
+            targetMultiplier = 1f;
+        }
+
         if (Mathf.Approximately(currentMultiplier, targetMultiplier)) return;
 
         currentMultiplier = Mathf.MoveTowards(currentMultiplier, targetMultiplier, fadeSpeed * Time.deltaTime);
@@ -54,10 +70,10 @@ public class WallOcclusionFade : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.isTrigger) return;
-        if (!other.TryGetComponent(out IPlayerActor _)) return;
+        if (!other.TryGetComponent(out IPlayerActor player)) return;
 
+        trackedPlayer = player.Transform;
         overlapCount++;
-        targetMultiplier = fadedAlphaMultiplier;
     }
 
     private void OnTriggerExit2D(Collider2D other)
@@ -67,7 +83,10 @@ public class WallOcclusionFade : MonoBehaviour
 
         overlapCount = Mathf.Max(0, overlapCount - 1);
         if (overlapCount == 0)
+        {
+            trackedPlayer = null;
             targetMultiplier = 1f;
+        }
     }
 
     private void CacheBaseAlphas()
