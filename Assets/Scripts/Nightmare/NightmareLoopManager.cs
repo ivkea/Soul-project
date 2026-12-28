@@ -151,6 +151,9 @@ public class NightmareLoopManager : MonoBehaviour
         lightPulseReady = true;
         ClearChaseTracking(notify: false);
 
+        if (dragController != null)
+            dragController.AllowDiscardOutside = true;
+
         if (playerOil != null)
         {
             playerOil.RefillFull();
@@ -392,6 +395,9 @@ public class NightmareLoopManager : MonoBehaviour
         collectedAmberValueInRun = 0;
         lightPulseReady = false;
         ClearChaseTracking(notify: true);
+
+        if (dragController != null)
+            dragController.AllowDiscardOutside = false;
 
         if (playerOil != null)
         {

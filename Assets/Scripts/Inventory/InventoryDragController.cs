@@ -51,6 +51,8 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     [SerializeField] private InputActionReference rotateCounterClockwiseAction;
     [Tooltip("Опционально: например UI/RightClick для поворота правой кнопкой во время перетаскивания.")]
     [SerializeField] private InputActionReference secondaryRotateAction;
+    [Tooltip("Модификатор быстрого переноса/продажи (например, Player/Sprint — Left Shift).")]
+    [SerializeField] private InputActionReference quickTransferModifierAction;
 
     [Header("Параметры перетаскивания")]
     [Min(2f)]
@@ -59,6 +61,7 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     private readonly List<InventoryGridView> registeredViews = new();
     private readonly Dictionary<InventoryGridView, InventoryContainer> viewOwners = new();
     private readonly List<IInventoryDropTarget> externalDropTargets = new();
+    private readonly List<IInventoryQuickActionHandler> quickActionHandlers = new();
     private readonly Stack<SwapRecord> swapHistory = new();
     private readonly List<Vector2Int> shapeBuffer = new(16);
     private readonly InventoryGridHighlightPresenter highlightPresenter = new();
@@ -80,8 +83,10 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
     public bool IsHoldingItem => heldItem != null;
     public InventoryItemInstance HeldItem => heldItem;
+    public bool AllowDiscardOutside { get; set; }
 
     public event Action<ItemSO, int> OnItemOverflowed;
+    public event Action<ItemSO, int> OnItemDiscarded;
 
     private void Awake()
     {
@@ -99,6 +104,9 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
     {
         if (windowManager != null)
             windowManager.RegisterCancelHandler(this);
+
+        if (quickTransferModifierAction != null && quickTransferModifierAction.action != null)
+            quickTransferModifierAction.action.Enable();
 
         rotationInput?.Enable();
     }
@@ -179,6 +187,28 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
             externalDropTargets.Remove(target);
     }
 
+    public void RegisterQuickActionHandler(IInventoryQuickActionHandler handler)
+    {
+        if (handler != null && !quickActionHandlers.Contains(handler))
+            quickActionHandlers.Add(handler);
+    }
+
+    public void UnregisterQuickActionHandler(IInventoryQuickActionHandler handler)
+    {
+        if (handler != null)
+            quickActionHandlers.Remove(handler);
+    }
+
+    public InventoryItemInstance ConsumeHeldItem()
+    {
+        if (!IsHoldingItem) return null;
+
+        var consumed = heldItem;
+        swapHistory.Clear();
+        ClearHeldState();
+        return consumed;
+    }
+
     public bool TryConsumeCancel()
     {
         if (!IsHoldingItem) return false;
@@ -254,6 +284,9 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
 
         if (!IsHoldingItem)
         {
+            if (IsQuickTransferHeld() && TryQuickTransfer(view, cell, eventData.position, eventData.pressEventCamera))
+                return;
+
             TryPickUpItem(view, cell, eventData.position, eventData.pressEventCamera);
             return;
         }
@@ -288,9 +321,105 @@ public class InventoryDragController : MonoBehaviour, ICancelHandler
                 ClearHeldState();
                 return;
             }
+
+            if (externalResult == InventoryDropResult.NotHandled
+                && AllowDiscardOutside
+                && swapHistory.Count == 0
+                && !IsPointerOverAnyRegisteredViewPanel(eventData.position, eventCam))
+            {
+                var discarded = heldItem;
+                ClearHeldState();
+                if (discarded != null && discarded.ItemData != null)
+                {
+                    Debug.Log($"[Инвентарь] Выброшен предмет: {discarded.ItemData.DisplayName} x{discarded.StackCount}", this);
+                    OnItemDiscarded?.Invoke(discarded.ItemData, discarded.StackCount);
+                }
+
+                return;
+            }
         }
 
         CancelActiveDrag();
+    }
+
+    private bool IsQuickTransferHeld() =>
+        quickTransferModifierAction != null
+        && quickTransferModifierAction.action != null
+        && quickTransferModifierAction.action.IsPressed();
+
+    private bool TryQuickTransfer(
+        InventoryGridView view,
+        Vector2Int cell,
+        Vector2 screenPos,
+        Camera eventCamera)
+    {
+        var grid = view.Grid;
+        if (grid == null || !grid.IsCellActive(cell.x, cell.y)) return false;
+
+        var item = grid.GetItemAt(cell.x, cell.y);
+        if (item == null || item.ItemData == null) return false;
+
+        viewOwners.TryGetValue(view, out var sourceContainer);
+
+        for (var i = quickActionHandlers.Count - 1; i >= 0; i--)
+        {
+            if (quickActionHandlers[i].TryHandleQuickAction(sourceContainer, grid, item))
+            {
+                highlightPresenter.UpdateIdleHover(view, screenPos, eventCamera);
+                return true;
+            }
+        }
+
+        if (sourceContainer == null) return false;
+
+        var targetContainer = FindOtherActiveContainer(sourceContainer);
+        if (targetContainer == null) return false;
+
+        var savedOrigin = item.Origin;
+        var savedRot = item.RotationSteps;
+        if (!grid.Remove(item)) return false;
+
+        targetContainer.TryAutoAdd(item.ItemData, item.StackCount, out var remaining);
+        if (remaining > 0)
+        {
+            item.SetStackCount(remaining);
+            RestoreSingleItem(item, sourceContainer, grid, savedOrigin, savedRot);
+        }
+
+        highlightPresenter.UpdateIdleHover(view, screenPos, eventCamera);
+        return true;
+    }
+
+    private InventoryContainer FindOtherActiveContainer(InventoryContainer exclude)
+    {
+        for (var i = 0; i < registeredViews.Count; i++)
+        {
+            var view = registeredViews[i];
+            if (view == null || !view.isActiveAndEnabled) continue;
+            if (!viewOwners.TryGetValue(view, out var owner)) continue;
+
+            if (owner != null && owner != exclude)
+                return owner;
+        }
+
+        return null;
+    }
+
+    private bool IsPointerOverAnyRegisteredViewPanel(Vector2 screenPos, Camera eventCamera)
+    {
+        for (var i = 0; i < registeredViews.Count; i++)
+        {
+            var view = registeredViews[i];
+            if (view == null || !view.isActiveAndEnabled) continue;
+
+            if (view.transform is RectTransform rt
+                && RectTransformUtility.RectangleContainsScreenPoint(rt, screenPos, eventCamera))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void TryPickUpItem(
