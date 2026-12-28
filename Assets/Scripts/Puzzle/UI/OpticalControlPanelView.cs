@@ -26,6 +26,9 @@ public class OpticalControlPanelView : MonoBehaviour
 
     [Header("Сводка схемы и выработки Света")]
     [SerializeField] private TMP_Text debugSummaryText;
+    [SerializeField] private TMP_Text topBannerText;
+    [SerializeField] private Color bannerOpenColor = new(0.94f, 0.76f, 0.34f, 1f);
+    [SerializeField] private Color bannerClosedColor = new(0.76f, 0.70f, 0.60f, 1f);
 
     private readonly StringBuilder summaryBuilder = new(256);
     private UnityAction[] emitterHandlers;
@@ -210,7 +213,7 @@ public class OpticalControlPanelView : MonoBehaviour
 
     private void RefreshSummary()
     {
-        if (debugSummaryText == null || boardManager == null) return;
+        if (boardManager == null) return;
 
         summaryBuilder.Clear();
         summaryBuilder.AppendLine(boardManager.HasUnappliedChanges ? "Черновик (не запущен)" : "Активная схема");
@@ -226,6 +229,8 @@ public class OpticalControlPanelView : MonoBehaviour
         var targets = boardManager.OuterTargets;
         var activeResult = boardManager.ActiveResult;
         var draftResult = boardManager.DraftResult;
+        var anyPortalActive = false;
+        var anyPortalDraft = false;
 
         for (var i = 0; i < targets.Count; i++)
         {
@@ -234,6 +239,12 @@ public class OpticalControlPanelView : MonoBehaviour
             var draftPower = draftResult.GetTargetPower(target.TargetId);
             var activeOk = activePower >= target.RequiredPower;
             var draftOk = draftPower >= target.RequiredPower;
+
+            if (target.TargetType == OuterTargetType.Nightmare)
+            {
+                if (activeOk) anyPortalActive = true;
+                if (draftOk) anyPortalDraft = true;
+            }
 
             summaryBuilder.Append(target.DisplayName).Append(": ");
 
@@ -258,6 +269,28 @@ public class OpticalControlPanelView : MonoBehaviour
             summaryBuilder.AppendLine();
         }
 
-        debugSummaryText.text = summaryBuilder.ToString();
+        if (debugSummaryText != null)
+            debugSummaryText.text = summaryBuilder.ToString();
+
+        if (topBannerText != null)
+        {
+            if (anyPortalActive)
+            {
+                topBannerText.text = boardManager.HasUnappliedChanges
+                    ? $"КОШМАР ОТКРЫТ  •  СВЕТ +{activeLight} → +{draftLight}"
+                    : $"КОШМАР ОТКРЫТ  •  СВЕТ +{activeLight}";
+                topBannerText.color = bannerOpenColor;
+            }
+            else if (anyPortalDraft)
+            {
+                topBannerText.text = $"ПОРТАЛ ГОТОВ  •  ПОТЯНИТЕ РЫЧАГ (+{draftLight} СВЕТА)";
+                topBannerText.color = bannerOpenColor;
+            }
+            else
+            {
+                topBannerText.text = "ПОРТАЛ ЗАКРЫТ  •  НАПРАВЬТЕ ЛУЧ НА КОШМАР";
+                topBannerText.color = bannerClosedColor;
+            }
+        }
     }
 }
