@@ -139,9 +139,9 @@ public class GameHudView : MonoBehaviour
 
         return result.endType switch
         {
-            RunEndType.MainExit => $"Основной выход! Вынесено Янтаря: +{result.savedAmber}{rootTag}",
-            RunEndType.EmergencyExit => $"Аварийный выход! Сохранено: +{result.savedAmber} (потеряно {result.lostAmber}){rootTag}",
-            RunEndType.Defeat => $"Поражение: погас фонарь! Потеряно Янтаря: {result.lostAmber}",
+            RunEndType.MainExit => $"Выход! В рюкзаке янтаря: {result.savedAmber}, Чистый свет: +{result.earnedPureLight}{rootTag}",
+            RunEndType.EmergencyExit => $"Аварийный выход! Янтарь в рюкзаке: {result.savedAmber}, Свет: +{result.earnedPureLight}{rootTag}",
+            RunEndType.Defeat => $"Поражение: погас фонарь! Потеряно янтаря: {result.lostAmber}",
             _ => string.Empty
         };
     }

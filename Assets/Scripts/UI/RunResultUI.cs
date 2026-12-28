@@ -66,7 +66,7 @@ public class RunResultUI : MonoBehaviour
 
             case RunEndType.EmergencyExit:
                 title = "АВАРИЙНЫЙ ВЫХОД";
-                subtitle = "Экстренное отступление. Часть янтаря осталась в тумане.";
+                subtitle = "Экстренное отступление. Маяк выработал половину Чистого света.";
                 accent = emergencyColor;
                 break;
 
@@ -92,12 +92,22 @@ public class RunResultUI : MonoBehaviour
         if (statsText != null)
         {
             statsBuilder.Clear();
-            statsBuilder.Append("Вынесено янтаря: +").Append(result.savedAmber);
 
-            if (result.lostAmber > 0)
-                statsBuilder.AppendLine().Append("Потеряно в тумане: -").Append(result.lostAmber);
+            if (result.endType == RunEndType.Defeat)
+            {
+                if (result.savedAmber > 0)
+                    statsBuilder.Append("Спасено янтаря: +").Append(result.savedAmber).AppendLine();
 
-            statsBuilder.AppendLine()
+                if (result.lostAmber > 0)
+                    statsBuilder.Append("Потеряно в тумане: -").Append(result.lostAmber).AppendLine();
+            }
+            else
+            {
+                statsBuilder.Append("Добыто янтаря (в рюкзаке): ").Append(result.savedAmber).AppendLine();
+                statsBuilder.Append("Чистый свет Маяка: +").Append(result.earnedPureLight).AppendLine();
+            }
+
+            statsBuilder
                 .Append("Корень Кошмара: ")
                 .Append(result.rootCleared ? "Выжжен" : "Не тронут");
 

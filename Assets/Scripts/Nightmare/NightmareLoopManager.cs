@@ -8,8 +8,10 @@ public class NightmareLoopManager : MonoBehaviour
     [SerializeField] private PlayerMovementController playerController;
     [SerializeField] private PlayerOilSystem playerOil;
     [SerializeField] private PlayerLanternController playerLantern;
+    [SerializeField] private PlayerLootCollector lootCollector;
     [SerializeField] private InventoryContainer playerBackpack;
     [SerializeField] private InventoryDragController dragController;
+    [SerializeField] private OpticalBoardManager boardManager;
     [SerializeField] private CurrencyManager currencyManager;
     [SerializeField] private UpgradeTreeManager treeManager;
     [SerializeField] private CameraManager cameraManager;
@@ -20,9 +22,14 @@ public class NightmareLoopManager : MonoBehaviour
     [SerializeField] private Transform nightmareSpawnPoint;
     [SerializeField] private GameObject nightmareAreaRoot;
 
-    [Header("Баланс выходов и фидбек Корня")]
+    [Header("Выработка Чистого света и фидбек Корня")]
+    [Min(1)]
+    [Tooltip("Сколько ценности янтаря нужно собрать за забег для 100% выработки Маяка (защита от пустого спринта).")]
+    [SerializeField] private int fullYieldAmberQuota = 50;
+    [Min(1f)]
+    [SerializeField] private float rootClearedLightMultiplier = 1.5f;
     [Range(0f, 1f)]
-    [SerializeField] private float emergencyKeepRatio = 0.5f;
+    [SerializeField] private float emergencyLightMultiplier = 0.5f;
     [Min(0f)]
     [SerializeField] private float rootClearedShakeIntensity = 0.35f;
     [Min(0f)]
@@ -47,6 +54,7 @@ public class NightmareLoopManager : MonoBehaviour
 
     private float lightPulseStunDuration;
     private bool lightPulseReady;
+    private int collectedAmberValueInRun;
 
     public bool IsInNightmare { get; private set; }
     public bool IsRootCleared { get; private set; }
@@ -76,6 +84,9 @@ public class NightmareLoopManager : MonoBehaviour
             playerOil.OnOilChanged += HandleOilChanged;
         }
 
+        if (lootCollector != null)
+            lootCollector.OnItemCollected += HandleItemCollected;
+
         if (treeManager != null)
             treeManager.OnStatsRecalculated += RefreshStatsFromTree;
 
@@ -92,6 +103,9 @@ public class NightmareLoopManager : MonoBehaviour
             playerOil.OnOilDepleted -= HandleDefeat;
             playerOil.OnOilChanged -= HandleOilChanged;
         }
+
+        if (lootCollector != null)
+            lootCollector.OnItemCollected -= HandleItemCollected;
 
         if (treeManager != null)
             treeManager.OnStatsRecalculated -= RefreshStatsFromTree;
@@ -133,6 +147,7 @@ public class NightmareLoopManager : MonoBehaviour
         IsInNightmare = true;
         IsRootCleared = false;
         BurnedRootsCount = 0;
+        collectedAmberValueInRun = 0;
         lightPulseReady = true;
         ClearChaseTracking(notify: false);
 
@@ -164,17 +179,17 @@ public class NightmareLoopManager : MonoBehaviour
 
         CancelActiveInventoryDrag();
 
-        var carried = playerBackpack != null ? playerBackpack.ExtractAllAmber() : 0;
-        var finalReward = ApplyResourceMultiplier(carried);
-
-        if (currencyManager != null)
-            currencyManager.AddCurrency(CurrencyType.SleepAmber, finalReward);
+        //физический янтарь остаётся в рюкзаке для продажи в Магазине
+        var earnedLight = CalculateRunPureLight(collectedAmberValueInRun, isEmergency: false);
+        if (earnedLight > 0 && currencyManager != null)
+            currencyManager.AddCurrency(CurrencyType.PureLight, earnedLight);
 
         CompleteRun(new RunResultData
         {
             endType = RunEndType.MainExit,
-            savedAmber = finalReward,
+            savedAmber = collectedAmberValueInRun,
             lostAmber = 0,
+            earnedPureLight = earnedLight,
             rootCleared = IsRootCleared
         });
     }
@@ -185,21 +200,46 @@ public class NightmareLoopManager : MonoBehaviour
 
         CancelActiveInventoryDrag();
 
-        var carried = playerBackpack != null ? playerBackpack.ExtractAllAmber() : 0;
-        var kept = Mathf.RoundToInt(carried * emergencyKeepRatio);
-        var lost = carried - kept;
-        var finalReward = ApplyResourceMultiplier(kept);
-
-        if (currencyManager != null)
-            currencyManager.AddCurrency(CurrencyType.SleepAmber, finalReward);
+        var earnedLight = CalculateRunPureLight(collectedAmberValueInRun, isEmergency: true);
+        if (earnedLight > 0 && currencyManager != null)
+            currencyManager.AddCurrency(CurrencyType.PureLight, earnedLight);
 
         CompleteRun(new RunResultData
         {
             endType = RunEndType.EmergencyExit,
-            savedAmber = finalReward,
-            lostAmber = lost,
+            savedAmber = collectedAmberValueInRun,
+            lostAmber = 0,
+            earnedPureLight = earnedLight,
             rootCleared = IsRootCleared
         });
+    }
+
+    private void HandleItemCollected(ItemSO item, int count)
+    {
+        if (!IsInNightmare || item == null || count <= 0) return;
+
+        if (item.Category == ItemCategory.Amber)
+            collectedAmberValueInRun += count * item.AmberValue;
+    }
+
+    private int CalculateRunPureLight(int runAmberValue, bool isEmergency)
+    {
+        if (boardManager == null) return 0;
+
+        var baseYield = boardManager.ActivePureLightYield;
+        if (baseYield <= 0) return 0;
+
+        var quota = Mathf.Max(1, fullYieldAmberQuota);
+        var activityRatio = IsRootCleared ? 1f : Mathf.Clamp01((float)runAmberValue / quota);
+        if (activityRatio <= 0f) return 0;
+
+        var multiplier = (IsRootCleared ? rootClearedLightMultiplier : 1f)
+            * (isEmergency ? emergencyLightMultiplier : 1f);
+
+        if (treeManager != null)
+            multiplier *= 1f + Mathf.Max(0f, treeManager.GetTotalStatBonus(StatType.ResourceMultiplier));
+
+        return Mathf.RoundToInt(baseYield * activityRatio * multiplier);
     }
 
     private void HandlePortalTriggered(PortalType portalType)
@@ -330,6 +370,7 @@ public class NightmareLoopManager : MonoBehaviour
             endType = RunEndType.Defeat,
             savedAmber = saved,
             lostAmber = lost,
+            earnedPureLight = 0,
             rootCleared = IsRootCleared
         });
     }
@@ -348,6 +389,7 @@ public class NightmareLoopManager : MonoBehaviour
         IsInNightmare = false;
         IsRootCleared = false;
         BurnedRootsCount = 0;
+        collectedAmberValueInRun = 0;
         lightPulseReady = false;
         ClearChaseTracking(notify: true);
 
@@ -539,14 +581,6 @@ public class NightmareLoopManager : MonoBehaviour
     {
         if (dragController != null)
             dragController.CancelActiveDrag();
-    }
-
-    private int ApplyResourceMultiplier(int baseAmount)
-    {
-        if (treeManager == null || baseAmount <= 0) return baseAmount;
-
-        var bonus = treeManager.GetTotalStatBonus(StatType.ResourceMultiplier);
-        return Mathf.RoundToInt(baseAmount * (1f + bonus));
     }
 
     private void TeleportPlayer(Vector3 targetPosition)
