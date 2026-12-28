@@ -22,7 +22,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   isKeystone: 0
   maxLevel: 3
-  costCurrency: 0
+  costCurrency: 1
   baseCost: 40
   costMultiplier: 1.5
   costsByLevel: 280000004b00000073000000

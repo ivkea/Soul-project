@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 409cd9b96dc14bc4691ffb76fc4b933d, type: 3}
   m_Name: Bridge_SO
   m_EditorClassIdentifier: Assembly-CSharp::BridgeModuleSO
-  displayName: 
-  icon: {fileID: 0}
+  displayName: "\u041C\u043E\u0441\u0442"
+  icon: {fileID: -7538299839619202656, guid: 2fefe378d1b5df04fa31d7a195afd144, type: 3}
   iconRotationOffset: 0
   iconPivot: {x: 0.5, y: 0.5}

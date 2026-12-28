@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bae53ea7454fe614d87718265ee2dd2c, type: 3}
   m_Name: Amplifier_SO
   m_EditorClassIdentifier: Assembly-CSharp::AmplifierModuleSO
-  displayName: 
-  icon: {fileID: 0}
+  displayName: "\u041B\u0438\u043D\u0437\u0430 (\xD71.5)"
+  icon: {fileID: -4863499486350791868, guid: 3eddb94af2db6074a915e63e0af74a08, type: 3}
   iconRotationOffset: 0
   iconPivot: {x: 0.5, y: 0.5}
   hitRadiusRatio: 0.48
