@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class OpticalControlPanelView : MonoBehaviour
@@ -8,21 +9,26 @@ public class OpticalControlPanelView : MonoBehaviour
     [Header("Системы")]
     [SerializeField] private OpticalBoardManager boardManager;
 
-    [Header("Управление углом Ядра (0–359°)")]
+    [Header("Управление углом Ядра (шаг 60°)")]
     [SerializeField] private CoreDialUI coreAngleDial;
     [SerializeField] private Button angleMinusButton;
     [SerializeField] private Button anglePlusButton;
     [SerializeField] private TMP_Text coreAngleText;
+
+    [Header("Обойма лучей (опционально, для 2–4 лучей)")]
+    [SerializeField] private Button[] emitterToggleButtons;
+    [SerializeField] private TMP_Text[] emitterToggleLabels;
 
     [Header("Запуск и сброс схемы")]
     [SerializeField] private PullLeverUI commitLever;
     [SerializeField] private Button revertButton;
     [SerializeField] private Button clearBoardButton;
 
-    [Header("Дебаг-сводка (временно для тестов)")]
+    [Header("Сводка схемы и выработки Света")]
     [SerializeField] private TMP_Text debugSummaryText;
 
-    private readonly StringBuilder debugBuilder = new(256);
+    private readonly StringBuilder summaryBuilder = new(256);
+    private UnityAction[] emitterHandlers;
 
     private void OnEnable()
     {
@@ -43,6 +49,8 @@ public class OpticalControlPanelView : MonoBehaviour
 
         if (clearBoardButton != null)
             clearBoardButton.onClick.AddListener(HandleClearBoardClicked);
+
+        SubscribeEmitterButtons();
 
         if (boardManager != null)
         {
@@ -73,10 +81,43 @@ public class OpticalControlPanelView : MonoBehaviour
         if (clearBoardButton != null)
             clearBoardButton.onClick.RemoveListener(HandleClearBoardClicked);
 
+        UnsubscribeEmitterButtons();
+
         if (boardManager != null)
         {
             boardManager.OnDraftRecalculated -= HandleBoardUpdated;
             boardManager.OnActiveSchemeChanged -= HandleBoardUpdated;
+        }
+    }
+
+    private void SubscribeEmitterButtons()
+    {
+        if (emitterToggleButtons == null || emitterToggleButtons.Length == 0) return;
+
+        emitterHandlers = new UnityAction[emitterToggleButtons.Length];
+        for (var i = 0; i < emitterToggleButtons.Length; i++)
+        {
+            var btn = emitterToggleButtons[i];
+            if (btn == null) continue;
+
+            var capturedIndex = i;
+            emitterHandlers[i] = () =>
+            {
+                if (boardManager != null)
+                    boardManager.ToggleEmitterMuted(capturedIndex);
+            };
+            btn.onClick.AddListener(emitterHandlers[i]);
+        }
+    }
+
+    private void UnsubscribeEmitterButtons()
+    {
+        if (emitterToggleButtons == null || emitterHandlers == null) return;
+
+        for (var i = 0; i < emitterToggleButtons.Length && i < emitterHandlers.Length; i++)
+        {
+            if (emitterToggleButtons[i] != null && emitterHandlers[i] != null)
+                emitterToggleButtons[i].onClick.RemoveListener(emitterHandlers[i]);
         }
     }
 
@@ -89,13 +130,13 @@ public class OpticalControlPanelView : MonoBehaviour
     private void HandleAngleMinusClicked()
     {
         if (boardManager != null)
-            boardManager.SetCoreAngle(boardManager.CoreAngleDegrees - 1f);
+            boardManager.SetCoreAngle(boardManager.CoreAngleDegrees - 60f);
     }
 
     private void HandleAnglePlusClicked()
     {
         if (boardManager != null)
-            boardManager.SetCoreAngle(boardManager.CoreAngleDegrees + 1f);
+            boardManager.SetCoreAngle(boardManager.CoreAngleDegrees + 60f);
     }
 
     private void HandleLeverPulled()
@@ -116,10 +157,7 @@ public class OpticalControlPanelView : MonoBehaviour
             boardManager.ClearDraftBoard();
     }
 
-    private void HandleBoardUpdated(BeamTraceResult _)
-    {
-        RefreshUI();
-    }
+    private void HandleBoardUpdated(BeamTraceResult _) => RefreshUI();
 
     private void RefreshUI()
     {
@@ -142,17 +180,48 @@ public class OpticalControlPanelView : MonoBehaviour
         if (clearBoardButton != null)
             clearBoardButton.interactable = boardManager.PlacedModules.Count > 0;
 
-        RefreshDebugSummary();
+        RefreshEmitterButtons();
+        RefreshSummary();
     }
 
-    private void RefreshDebugSummary()
+    private void RefreshEmitterButtons()
+    {
+        if (emitterToggleButtons == null || boardManager == null) return;
+
+        var unlocked = boardManager.UnlockedEmittersCount;
+        var showControls = unlocked > 1;
+
+        for (var i = 0; i < emitterToggleButtons.Length; i++)
+        {
+            var btn = emitterToggleButtons[i];
+            if (btn == null) continue;
+
+            var visible = showControls && i < unlocked;
+            if (btn.gameObject.activeSelf != visible)
+                btn.gameObject.SetActive(visible);
+
+            if (!visible) continue;
+
+            var isMuted = boardManager.IsEmitterMuted(i);
+            if (emitterToggleLabels != null && i < emitterToggleLabels.Length && emitterToggleLabels[i] != null)
+                emitterToggleLabels[i].text = isMuted ? $"Луч {i + 1}: ВЫКЛ" : $"Луч {i + 1}: ВКЛ";
+        }
+    }
+
+    private void RefreshSummary()
     {
         if (debugSummaryText == null || boardManager == null) return;
 
-        debugBuilder.Clear();
-        debugBuilder.AppendLine(boardManager.HasUnappliedChanges
-            ? "Статус: Черновик"
-            : "Статус: Активная схема");
+        summaryBuilder.Clear();
+        summaryBuilder.AppendLine(boardManager.HasUnappliedChanges ? "Черновик (не запущен)" : "Активная схема");
+
+        var activeLight = boardManager.ActivePureLightYield;
+        var draftLight = boardManager.DraftPureLightYield;
+
+        summaryBuilder.Append("Свет за вылазку: +").Append(activeLight);
+        if (draftLight != activeLight)
+            summaryBuilder.Append(" → +").Append(draftLight);
+        summaryBuilder.AppendLine();
 
         var targets = boardManager.OuterTargets;
         var activeResult = boardManager.ActiveResult;
@@ -161,27 +230,34 @@ public class OpticalControlPanelView : MonoBehaviour
         for (var i = 0; i < targets.Count; i++)
         {
             var target = targets[i];
-            var required = target.RequiredPower;
             var activePower = activeResult.GetTargetPower(target.TargetId);
             var draftPower = draftResult.GetTargetPower(target.TargetId);
-            var activeOk = activePower >= required;
-            var draftOk = draftPower >= required;
+            var activeOk = activePower >= target.RequiredPower;
+            var draftOk = draftPower >= target.RequiredPower;
 
-            debugBuilder.Append(target.DisplayName)
-                .Append(" [").Append(target.TargetId).Append("]: ")
-                .Append(Mathf.RoundToInt(activePower))
-                .Append(" -> ")
-                .Append(Mathf.RoundToInt(draftPower))
-                .Append('/').Append(Mathf.RoundToInt(required));
+            summaryBuilder.Append(target.DisplayName).Append(": ");
+
+            if (target.TargetType == OuterTargetType.LightCondenser && target.MaxPowerCapacity > 0f)
+            {
+                var effActive = Mathf.RoundToInt(target.GetEffectivePower(activePower));
+                var effDraft = Mathf.RoundToInt(target.GetEffectivePower(draftPower));
+                summaryBuilder.Append(effDraft).Append('/').Append(Mathf.RoundToInt(target.MaxPowerCapacity));
+                if (effDraft != effActive)
+                    summaryBuilder.Append(" (было ").Append(effActive).Append(')');
+            }
+            else
+            {
+                summaryBuilder.Append(Mathf.RoundToInt(draftPower)).Append('/').Append(Mathf.RoundToInt(target.RequiredPower));
+            }
 
             if (draftOk != activeOk)
-                debugBuilder.Append(draftOk ? " [ВКЛ]" : " [ВЫКЛ]");
+                summaryBuilder.Append(draftOk ? " [ВКЛ]" : " [ВЫКЛ]");
             else if (draftOk)
-                debugBuilder.Append(" [РАБОТАЕТ]");
+                summaryBuilder.Append(" [OK]");
 
-            debugBuilder.AppendLine();
+            summaryBuilder.AppendLine();
         }
 
-        debugSummaryText.text = debugBuilder.ToString();
+        debugSummaryText.text = summaryBuilder.ToString();
     }
 }
