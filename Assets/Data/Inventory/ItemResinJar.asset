@@ -16,10 +16,12 @@ MonoBehaviour:
   displayName: 
   description: 
   category: 2
-  icon: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  icon: {fileID: 21300000, guid: bc59b4d1e95165644aab821e164fc943, type: 3}
   maxStack: 1
   canRotate: 1
   canAssignToHotbar: 1
+  amberValue: 0
+  oilRestoreAmount: 0
   shapeWidth: 2
   shapeHeight: 2
   shapeMask: 01010101

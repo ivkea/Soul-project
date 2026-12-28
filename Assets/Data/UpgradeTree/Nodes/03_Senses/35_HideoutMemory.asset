@@ -19,7 +19,7 @@ MonoBehaviour:
     \u0443\u043A\u0440\u044B\u0442\u0438\u044F \u043D\u0430 \u0440\u0430\u0441\u0441\u0442\u043E\u044F\u043D\u0438\u0438
     \u0434\u043E 6 \u043C\u0435\u0442\u0440\u043E\u0432."
   branch: 2
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 402f52113987f80429be7e4123af0f87, type: 3}
   isKeystone: 0
   maxLevel: 1
   costCurrency: 1

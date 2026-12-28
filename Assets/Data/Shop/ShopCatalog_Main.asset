@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopCatalogSO
   offers:
   - offerId: consumable_oil
-    displayName: ItemOilFlask
+    displayName: "\u0424\u043B\u044F\u0433\u0430 \u043C\u0430\u0441\u043B\u0430"
     description: "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u0430\u0432\u043B\u0438\u0432\u0430\u0435\u0442
       35 \u043C\u0430\u0441\u043B\u0430"
     offerType: 0

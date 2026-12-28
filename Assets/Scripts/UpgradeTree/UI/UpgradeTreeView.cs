@@ -279,9 +279,23 @@ public class UpgradeTreeView : MonoBehaviour
         if (inspectorUI == null || treeManager == null) return;
 
         var activeId = !string.IsNullOrEmpty(hoveredNodeId) ? hoveredNodeId : selectedNodeId;
-        var displayCurrency = !string.IsNullOrEmpty(activeId)
-            ? treeManager.GetNodeCostCurrency(activeId)
-            : CurrencyType.SleepAmber;
+        var displayCurrency = CurrencyType.PureLight;
+        if (!string.IsNullOrEmpty(activeId))
+        {
+            displayCurrency = treeManager.GetNodeCostCurrency(activeId);
+        }
+        else if (treeManager.TreeConfig != null)
+        {
+            var allNodes = treeManager.TreeConfig.AllNodes;
+            for (var i = 0; i < allNodes.Count; i++)
+            {
+                if (allNodes[i] != null)
+                {
+                    displayCurrency = allNodes[i].CostCurrency;
+                    break;
+                }
+            }
+        }
 
         if (currencyManager != null)
             inspectorUI.SetBalance(currencyManager.GetBalance(displayCurrency), displayCurrency);

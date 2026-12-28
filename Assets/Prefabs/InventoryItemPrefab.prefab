@@ -268,7 +268,7 @@ MonoBehaviour:
   stackText: {fileID: 4222577561355405109}
   tileSprite: {fileID: 21300000, guid: e13c5a90d3fa9e841961898a42b267a1, type: 3}
   tileColor: {r: 0.76, g: 0.65, b: 0.48, a: 0.38}
-  iconPadding: 6
+  iconPadding: 4
   tileInset: 3
 --- !u!1 &8051711670567789074
 GameObject:
@@ -328,7 +328,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9433962, g: 0.5473478, b: 0.5473478, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -337,7 +337,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 0}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

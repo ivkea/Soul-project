@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: ItemOilFlask
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemId: ItemAmber
-  displayName: 
+  displayName: "\u0424\u043B\u044F\u0433\u0430 \u043C\u0430\u0441\u043B\u0430"
   description: 
   category: 0
-  icon: {fileID: 21300000, guid: 11993e61646bc3948be94519ccac11e5, type: 3}
+  icon: {fileID: 21300000, guid: ffbac793b0841604c8b1516c57a5a7ac, type: 3}
   maxStack: 1
   canRotate: 1
   canAssignToHotbar: 1
