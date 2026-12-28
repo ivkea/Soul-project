@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 public class PlayerLootCollector : MonoBehaviour
 {
@@ -20,6 +21,8 @@ public class PlayerLootCollector : MonoBehaviour
     private float totalMagnetRadius;
 
     public float TotalMagnetRadius => totalMagnetRadius;
+
+    public event Action<ItemSO, int> OnItemCollected;
 
     private void Reset()
     {
@@ -97,6 +100,7 @@ public class PlayerLootCollector : MonoBehaviour
         if (addedCount <= 0) return;
 
         pickup.TryTake(addedCount, out _);
+        OnItemCollected?.Invoke(pickup.ItemData, addedCount);
         Debug.Log($"[Добыча] +{addedCount} x {pickup.ItemData.DisplayName}", this);
     }
 

@@ -8,6 +8,7 @@ public class PlayerMovementController : MonoBehaviour, IPlayerActor
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private MovementLockController movementLock;
     [SerializeField] private UpgradeTreeManager treeManager;
+    [SerializeField] private PlayerOilSystem playerOil;
 
     [Header("Ввод (Input System)")]
     [SerializeField] private InputActionReference moveAction;
@@ -22,6 +23,9 @@ public class PlayerMovementController : MonoBehaviour, IPlayerActor
     [SerializeField] private float sprintSpeedMultiplier = 1.6f;
     [Range(0.1f, 1f)]
     [SerializeField] private float stealthSpeedMultiplier = 0.5f;
+    [Min(0f)]
+    [Tooltip("Дополнительный расход масла в секунду при спринте в Кошмаре (на Острове спринт бесплатный).")]
+    [SerializeField] private float sprintOilDrainPerSecond = 4f;
 
     [Header("Настройки радиуса шума")]
     [Min(0f)]
@@ -118,6 +122,15 @@ public class PlayerMovementController : MonoBehaviour, IPlayerActor
         ReadInput();
         UpdateMovementMode();
         CalculateCurrentParameters();
+
+        if (CurrentMode == MovementMode.Sprint
+            && sprintOilDrainPerSecond > 0f
+            && playerOil != null
+            && playerOil.IsDraining)
+        {
+            playerOil.ConsumeOil(sprintOilDrainPerSecond * Time.deltaTime);
+        }
+
         TickNoiseEmission();
     }
 
@@ -196,7 +209,8 @@ public class PlayerMovementController : MonoBehaviour, IPlayerActor
 
     private void UpdateMovementMode()
     {
-        if (isSprintPressed && moveInput.sqrMagnitude > 0.01f)
+        var canSprint = playerOil == null || !playerOil.IsDraining || playerOil.CurrentOil > 0.01f;
+        if (isSprintPressed && canSprint && moveInput.sqrMagnitude > 0.01f)
         {
             CurrentMode = MovementMode.Sprint;
             return;
