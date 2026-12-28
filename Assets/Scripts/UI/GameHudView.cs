@@ -15,6 +15,7 @@ public class GameHudView : MonoBehaviour
     [SerializeField] private TMP_Text bagAmberText;
     [SerializeField] private TMP_Text bankAmberText;
     [SerializeField] private TMP_Text pureLightText;
+    [SerializeField] private TMP_Text layerProgressText;
     [SerializeField] private TMP_Text statusMessageText;
 
     [Header("Тексты статуса")]
@@ -44,6 +45,7 @@ public class GameHudView : MonoBehaviour
             loopManager.OnNightmareStateChanged += HandleNightmareStateChanged;
             loopManager.OnRootCleared += HandleRootCleared;
             loopManager.OnRunFinished += HandleRunFinished;
+            loopManager.OnLayerProgressChanged += UpdateLayerProgressUI;
         }
 
         RefreshAll();
@@ -68,6 +70,7 @@ public class GameHudView : MonoBehaviour
             loopManager.OnNightmareStateChanged -= HandleNightmareStateChanged;
             loopManager.OnRootCleared -= HandleRootCleared;
             loopManager.OnRunFinished -= HandleRunFinished;
+            loopManager.OnLayerProgressChanged -= UpdateLayerProgressUI;
         }
     }
 
@@ -87,6 +90,7 @@ public class GameHudView : MonoBehaviour
         if (loopManager != null)
         {
             UpdateNightmareVisibility(loopManager.IsInNightmare);
+            UpdateLayerProgressUI(loopManager.ClearedNightmaresCount, loopManager.TargetNightmaresToClear);
             RefreshStatusFromLoopState();
         }
     }
@@ -172,6 +176,15 @@ public class GameHudView : MonoBehaviour
     {
         if (pureLightText != null)
             pureLightText.text = $"Свет: {balance}";
+    }
+
+    private void UpdateLayerProgressUI(int cleared, int target)
+    {
+        if (layerProgressText == null) return;
+
+        layerProgressText.text = cleared >= target
+            ? $"Слой I очищен ({cleared}/{target})"
+            : $"Корни: {cleared}/{target}";
     }
 
     private void UpdateStatusUI(string message)

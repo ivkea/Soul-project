@@ -108,8 +108,17 @@ public class RunResultUI : MonoBehaviour
             }
 
             statsBuilder
-                .Append("Корень Кошмара: ")
-                .Append(result.rootCleared ? "Выжжен" : "Не тронут");
+                            .Append("Корень Кошмара: ")
+                            .Append(result.rootCleared ? "Выжжен" : "Не тронут");
+
+            if (result.rootCleared && result.endType != RunEndType.Defeat && loopManager != null)
+            {
+                statsBuilder.AppendLine();
+                if (loopManager.IsLayerCompleted)
+                    statsBuilder.Append("СЛОЙ I ОЧИЩЕН! Все Корни уничтожены.");
+                else
+                    statsBuilder.Append($"Ядро Маяка усилено: открыт луч #{Mathf.Min(4, 1 + loopManager.ClearedNightmaresCount)}");
+            }
 
             statsText.text = statsBuilder.ToString();
         }
