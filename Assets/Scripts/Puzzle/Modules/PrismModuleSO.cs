@@ -37,11 +37,12 @@ public class PrismModuleSO : OpticalModuleSO
     }
 
     public override void ResolveHit(
-        in PlacedModuleState module,
-        Vector2 incomingDir,
-        float incomingPower,
-        in ModuleRayHit hit,
-        List<EmittedRay> emittedRays)
+            in PlacedModuleState module,
+            Vector2 incomingDir,
+            float incomingPower,
+            in ModuleRayHit hit,
+            List<EmittedRay> emittedRays,
+            bool allowAmplification = true)
     {
         var apexAngleRad = (module.RotationAngle + angleOffset) * Mathf.Deg2Rad;
         var n0 = DirectionFromAngle(apexAngleRad + Mathf.PI);

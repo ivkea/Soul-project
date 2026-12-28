@@ -1,5 +1,7 @@
 ﻿public enum OpticalModuleType
 {
-    Mirror,
-    Prism
+    Mirror = 0,
+    Prism = 1,
+    Amplifier = 2,
+    Bridge = 3
 }

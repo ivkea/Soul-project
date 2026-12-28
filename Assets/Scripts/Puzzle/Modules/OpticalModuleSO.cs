@@ -15,6 +15,26 @@ public abstract class OpticalModuleSO : ScriptableObject
     public float IconRotationOffset => iconRotationOffset;
     public Vector2 IconPivot => iconPivot;
 
+    public virtual int RotationStepCount => 6;
+    public virtual bool CanRotate => RotationStepCount > 1;
+    public virtual bool DisallowAdjacentSameType => false;
+    public virtual bool AllowsBeamCrossing => false;
+    public virtual bool PreventRepeatAmplification => false;
+
+    public int NormalizeRotationStep(int step)
+    {
+        var count = Mathf.Max(1, RotationStepCount);
+        return ((step % count) + count) % count;
+    }
+
+    public float GetRotationAngle(int rotationStep)
+    {
+        var count = Mathf.Max(1, RotationStepCount);
+        if (count <= 1) return 0f;
+
+        return -NormalizeRotationStep(rotationStep) * (360f / count);
+    }
+
     public abstract bool TryIntersect(
         in PlacedModuleState module,
         Vector2 rayOrigin,
@@ -27,5 +47,6 @@ public abstract class OpticalModuleSO : ScriptableObject
         Vector2 incomingDir,
         float incomingPower,
         in ModuleRayHit hit,
-        List<EmittedRay> emittedRays);
+        List<EmittedRay> emittedRays,
+        bool allowAmplification = true);
 }
