@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 16_LightPulse
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: 16
+  title: "\u0421\u0432\u0435\u0442\u043E\u0432\u043E\u0439 \u0438\u043C\u043F\u0443\u043B\u044C\u0441"
+  description: "\u041F\u0440\u0438 \u043F\u043E\u0433\u043E\u043D\u0435 \u0438 \u0437\u0430\u043F\u0430\u0441\u0435
+    \u043C\u0430\u0441\u043B\u0430 \u043D\u0435 \u0432\u044B\u0448\u0435 15% \u0444\u043E\u043D\u0430\u0440\u044C
+    \u0432\u0441\u043F\u044B\u0445\u0438\u0432\u0430\u0435\u0442 \u0438 \u043E\u0433\u043B\u0443\u0448\u0430\u0435\u0442
+    \u0432\u0440\u0430\u0433\u043E\u0432 \u0432 \u043A\u0440\u0443\u0433\u0435 \u0441\u0432\u0435\u0442\u0430."
+  branch: 0
+  icon: {fileID: 0}
+  isKeystone: 1
+  maxLevel: 1
+  costCurrency: 0
+  baseCost: 140
+  costMultiplier: 1.5
+  costsByLevel: 8c000000
+  coordinates:
+    radius: 640
+    angleDegrees: 45
+  modifiers:
+  - statType: 105
+    operation: 2
+    valuePerLevel: 2
+    valuesByLevel:
+    - 2
+    effectLabel: 
+    valueSuffix: " \u0441\u0435\u043A."
+    displayAsNegative: 0
+    customDisplayByLevel: []
+  logicMode: 0
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: ade3181fec1164740af1f799b41fd637, type: 2}
+    requiredLevel: 1
+  - requiredNode: {fileID: 11400000, guid: f1aa719c6ed3f3c458377a7a48d03bd2, type: 2}
+    requiredLevel: 1

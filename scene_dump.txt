@@ -1,0 +1,529 @@
+﻿SCENE: 0 (Assets/_Recovery/0.unity)
+ROOT OBJECTS: 9
+============================================================
+- Managers pos(-5.5,1.23)
+    * CurrencyManager [saveService=Managers, persistBalances=1]
+    * NightmareLoopManager [playerController=Player, playerOil=Player, playerLantern=Player, playerBackpack=Player, dragController=Canvas, currencyManager=Managers, treeManager=Managers, cameraManager=CameraRig, levelGenerator=NightmareArea, lobbySpawnPoint=LobbySpawnPoint, nightmareSpawnPoint=NULL, nightmareAreaRoot=NightmareArea]
+    * UpgradeTreeManager [treeConfig=Tree, currencyManager=Managers, saveService=Managers, useFogOfWar=0, persistProgress=1]
+    * MovementLockController
+    * GameSaveService [persistenceEnabled=1]
+    * NightmareAtmosphereController [loopManager=Managers, playerLantern=Player, globalLight=Global Light 2D]
+- AudioDirector pos(319.07,413.51)
+    * GameAudioDirector [audioService=AudioDirector, loopManager=Managers, playerOil=Player, islandMusic=nightmare amb, nightmareMusic=nightmare amb, chaseMusic=chase-sound2_6w2XssEi, damageSfx=NULL, rootClearedSfx=смерть корня, victorySfx=NULL, defeatSfx=defeat]
+    * AudioService [musicSourceA=AudioDirector, musicSourceB=AudioDirector, sfxSource=AudioDirector]
+    * AudioSource
+    * AudioSource
+    * AudioSource
+- Global Light 2D pos(0,0)
+    * Light2D
+- CameraRig pos(0,0)
+    * CameraFollow2D [mainCamera=Main Camera, target=Player, movementLock=Managers]
+    * CameraManager [cameraFollow=CameraRig, cameraShake=Main Camera]
+  - Main Camera pos(0,0)
+      * Camera
+      * AudioListener
+      * UniversalAdditionalCameraData
+      * CameraShake
+- Canvas {layer:UI} rect(pos=638,294 size=2121.3x977.5)
+    * Canvas
+    * CanvasScaler
+    * GraphicRaycaster
+    * UIWindowManager [movementLock=Managers, hudRoot=HudLayer, cancelAction=UI/Cancel]
+    * InventoryDragController [windowManager=Canvas, dragLayer=InventoryDragLayer, dragGhost=InventoryDragGhost, rotateClockwiseAction=UI/RotateClockwise, rotateCounterClockwiseAction=UI/RotateCounterClockwise, secondaryRotateAction=UI/RightClick]
+  - HudLayer {layer:UI} rect(pos=0,0 size=0x0)
+      * GameHudView [loopManager=Managers, playerOil=Player, playerBackpack=Player, currencyManager=Managers, oilSlider=OilSlider, bagAmberText=BagAmberText, bankAmberText=BankAmberText, pureLightText=PureLightText, statusMessageText=StatusText, lobbyIdleMessage="Островок (Лобби). Настро...", runStartedMessage="Вылазка началась! Собери...", rootClearedMessage="Корень выжжен! Возвращай...", nightmareOnlyRoot=NULL]
+      * DamageFeedbackUI [playerOil=Player, loopManager=Managers, treeManager=Managers, overlayImage=DamageOverlay, sixthSenseOverlayImage=NULL]
+    - DamageOverlay {layer:UI} rect(pos=0,0 size=0x0)
+        * Image [disabled] sprite=staints color=(1,1,1,1)
+    - DamageOverlay (1) {layer:UI} rect(pos=0,0 size=0x0)
+        * Image sprite=staints color=(1,1,1,1)
+    - OilSlider {layer:UI} rect(pos=0,0 size=320x50)
+        * Slider
+      - Background {layer:UI} rect(pos=0,0 size=0x0)
+          * Image sprite=Background color=(0.46,0.45,0.09,1)
+      - Fill Area {layer:UI} rect(pos=-5,0 size=-20x0)
+        - Fill {layer:UI} rect(pos=0,0 size=10x0)
+            * Image sprite=UISprite color=(0.97,0.99,0.03,1)
+      - Handle Slide Area {layer:UI} rect(pos=0,0 size=-20x0)
+        - Handle {layer:UI} rect(pos=0,0 size=20x0)
+            * Image sprite=Knob color=(1,1,1,1)
+    - TextObject {layer:UI} rect(pos=0,-25 size=0x-50)
+        * HorizontalLayoutGroup
+      - BagAmberText [OFF] {layer:UI} rect(pos=818,0 size=109.7x1037)
+          * TextMeshProUGUI text="New Text" size=24
+      - spacing [OFF] {layer:UI} rect(pos=826.1,0 size=6.1x1037)
+          * TextMeshProUGUI text="|" size=24
+      - BankAmberText {layer:UI} rect(pos=1060.6,0 size=109.7x927.5)
+          * TextMeshProUGUI text="New Text" size=24
+      - spacing (1) [OFF] {layer:UI} rect(pos=1013.7,0 size=6.1x1037)
+          * TextMeshProUGUI text="|" size=24
+      - PureLightText [OFF] {layer:UI} rect(pos=1021.7,0 size=109.7x1037)
+          * TextMeshProUGUI text="New Text" size=24
+    - StatusText {layer:UI} rect(pos=0,18 size=820x36)
+        * TextMeshProUGUI text="New Text" size=20
+    - InteractionPromptRoot {layer:UI} rect(pos=0,0 size=100x100)
+        * InteractionPromptView [playerInteractor=Player, worldCamera=Main Camera, promptRoot=InteractionPrompt, promptRect=InteractionPrompt, promptText=PromptText]
+      - InteractionPrompt [OFF] {layer:UI} rect(pos=0,0 size=240x40)
+          * Image sprite=none color=(0,0,0,0.48)
+        - PromptText {layer:UI} rect(pos=0,0 size=-16x-16)
+            * TextMeshProUGUI text="New Text" size=18
+    - HotbarRoot {layer:UI} rect(pos=25,25 size=100x100)
+        * HorizontalLayoutGroup
+        * ContentSizeFitter
+        * HotbarView [hotbar=Player, dragController=Canvas, slotPrefab=HotbarSlotPrefab, slotsContainer=HotbarRoot]
+    - help {layer:UI} rect(pos=-20,-20 size=400x50)
+        * TextMeshProUGUI text="[WASD] Ходьба\n[Shift] Бег\n[Ctrl] К..." size=36
+      - TMP SubMeshUI [LiberationSans SDF Material + LiberationSans SDF Atlas] {layer:UI} rect(pos=0,0 size=0x0)
+          * LayoutElement
+          * TMP_SubMeshUI
+    - help (1) {layer:UI} rect(pos=20,-20 size=400x50)
+        * TextMeshProUGUI text="В маяке нужно провести луч(его можно..." size=36
+      - TMP SubMeshUI [LiberationSans SDF Material + LiberationSans SDF Atlas] {layer:UI} rect(pos=0,0 size=0x0)
+          * LayoutElement
+          * TMP_SubMeshUI
+  - WindowsLayer {layer:UI} rect(pos=0,0 size=0x0)
+      * RunResultUI [loopManager=Managers, windowManager=Canvas, resultWindowId=Run Result, accentImage=RunResultPanel, titleText=TitleText, subtitleText=SubtitleText, statsText=StatsText]
+    - TreePanel [OFF] {layer:UI} rect(pos=0,0 size=0x0)
+        * Image sprite=Background color=(0.04,0.05,0.07,0.92)
+        * UpgradeTreeView [treeManager=Managers, currencyManager=Managers, inspectorUI=NodeInspectorPanel, linesContainer=LinesContainer, nodesContainer=NodesContainer, nodePrefab=Button, upgradeOnDirectClick=0, upgradeOnSecondClick=1]
+        * UIWindow [windowId=Upgrade Tree, windowMode=Exclusive, lockPlayerMovement=1, closeOnCancel=1, hideHudWhenOpen=1, closeButton=CloseButton]
+      - TreeViewport {layer:UI} rect(pos=-180,0 size=-400x-40)
+          * Image sprite=none color=(0.08,0.09,0.12,0.96)
+          * RectMask2D
+          * UpgradeTreeViewportController [viewportRect=TreeViewport, contentRect=TreeContent, centerButton=CenterViewButton, panWithLeftMouse=1, panWithMiddleMouse=1, resetOnEnable=1]
+        - TreeContent {layer:UI} rect(pos=0,0 size=100x100)
+          - LinesContainer {layer:UI} rect(pos=0,0 size=100x100)
+          - CenterAltarMark {layer:UI} rect(pos=0,0 size=76x76)
+              * Image sprite=none color=(0.27,0.28,0.36,0.9)
+            - Inner {layer:UI} rect(pos=0,0 size=-4x-4)
+                * Image sprite=none color=(0.11,0.12,0.16,0.98)
+              - Label {layer:UI} rect(pos=0,0 size=0x0)
+                  * TextMeshProUGUI text="АЛТАРЬ" size=11
+          - NodesContainer {layer:UI} rect(pos=0,0 size=100x100)
+      - CenterViewButton {layer:UI} rect(pos=36,36 size=110x36)
+          * Image sprite=none color=(0.27,0.28,0.36,0.9)
+          * Button
+        - Fill {layer:UI} rect(pos=0,0 size=-2x-2)
+            * Image sprite=none color=(0.14,0.15,0.21,0.98)
+          - Label {layer:UI} rect(pos=0,0 size=-12x-4)
+              * TextMeshProUGUI text="В центр" size=14
+      - NodeInspectorPanel {layer:UI} rect(pos=-20,0 size=340x-40)
+          * Image sprite=none color=(0.27,0.28,0.36,0.9)
+          * UpgradeNodeInspectorUI [contentRoot=Content, emptyStateRoot=EmptyState, iconImage=Icon, branchAccentImage=DividerLine, balanceText=BalanceText, branchText=BranchText, titleText=TitleText, keystoneTag=KeystoneTag, levelText=LevelText, descriptionText=DescriptionText, effectsText=EffectsText, costText=CostText, statusText=StatusText, upgradeButton=UpgradeButton, upgradeButtonImage=Fill, upgradeButtonLabel=Label]
+        - PanelBody {layer:UI} rect(pos=0,0 size=-4x-4)
+            * Image sprite=none color=(0.11,0.12,0.16,0.98)
+          - HeaderBar {layer:UI} rect(pos=0,0 size=0x56)
+            - BalanceText {layer:UI} rect(pos=0,0 size=-96x0)
+                * TextMeshProUGUI text="Янтарь: 0" size=16
+            - CloseButton {layer:UI} rect(pos=-12,0 size=34x34)
+                * Image sprite=none color=(0.27,0.28,0.36,0.9)
+                * Button
+              - Fill {layer:UI} rect(pos=0,0 size=-2x-2)
+                  * Image sprite=none color=(0.14,0.15,0.21,0.98)
+                - Label {layer:UI} rect(pos=0,0 size=-12x-4)
+                    * TextMeshProUGUI text="×" size=22
+          - HeaderDivider {layer:UI} rect(pos=0,-56 size=-40x1)
+              * Image sprite=none color=(0.27,0.28,0.36,0.55)
+          - EmptyState {layer:UI} rect(pos=0,-20 size=-56x-96)
+            - HintText {layer:UI} rect(pos=0,0 size=0x0)
+                * TextMeshProUGUI text="Выберите узел на схеме,\nчтобы посмо..." size=16
+          - Content [OFF] {layer:UI} rect(pos=0,-20 size=-56x-96)
+              * VerticalLayoutGroup
+            - BranchText {layer:UI} rect(pos=0,0 size=100x100)
+                * TextMeshProUGUI text="ПЛАМЯ" size=12
+                * LayoutElement
+            - TitleText {layer:UI} rect(pos=0,0 size=100x100)
+                * TextMeshProUGUI text="Запас масла" size=24
+                * LayoutElement
+            - KeystoneTag {layer:UI} rect(pos=0,0 size=100x100)
+                * TextMeshProUGUI text="Ключевой узел" size=13
+                * LayoutElement
+            - DividerWrap {layer:UI} rect(pos=0,0 size=100x100)
+                * LayoutElement
+              - DividerLine {layer:UI} rect(pos=0,0 size=140x1)
+                  * Image sprite=none color=(0.27,0.28,0.36,0.9)
+            - Icon [OFF] {layer:UI} rect(pos=0,0 size=100x100)
+                * Image sprite=none color=(1,1,1,1)
+                * LayoutElement
+            - LevelText {layer:UI} rect(pos=0,0 size=100x100)
+                * TextMeshProUGUI text="Уровень 0 / 3" size=15
+                * LayoutElement
+            - DescriptionText {layer:UI} rect(pos=0,0 size=100x100)
+                * TextMeshProUGUI text="Описание узла" size=15
+                * LayoutElement
+            - EffectBox {layer:UI} rect(pos=0,0 size=100x100)
+                * Image sprite=none color=(0.27,0.28,0.36,0.65)
+                * LayoutElement
+                * VerticalLayoutGroup
+              - EffectInner {layer:UI} rect(pos=0,0 size=100x100)
+                  * Image sprite=none color=(0.08,0.08,0.12,0.98)
+                  * VerticalLayoutGroup
+                - EffectsText {layer:UI} rect(pos=0,0 size=100x100)
+                    * TextMeshProUGUI text="+5 ед." size=15
+            - CostText {layer:UI} rect(pos=0,0 size=100x100)
+                * TextMeshProUGUI text="20 Янтаря" size=18
+                * LayoutElement
+            - StatusText {layer:UI} rect(pos=0,0 size=100x100)
+                * TextMeshProUGUI text="Недостаточно ресурсов" size=13
+                * LayoutElement
+            - UpgradeButton {layer:UI} rect(pos=0,0 size=100x100)
+                * Image sprite=none color=(0.27,0.28,0.36,0.9)
+                * Button
+                * LayoutElement
+              - Fill {layer:UI} rect(pos=0,0 size=-2x-2)
+                  * Image sprite=none color=(0.66,0.5,0.24,1)
+                - Label {layer:UI} rect(pos=0,0 size=-12x-4)
+                    * TextMeshProUGUI text="Улучшить" size=17
+    - OpticalConsolePanel [OFF] {layer:UI} rect(pos=0,0 size=0x0)
+        * Image sprite=Background color=(1,1,1,0)
+        * ModuleInventory
+        * UIWindow [windowId=Optical Console, windowMode=Exclusive, lockPlayerMovement=1, closeOnCancel=1, hideHudWhenOpen=1, closeButton=NULL]
+      - ControlPanel {layer:UI} rect(pos=0,0 size=260x0)
+          * Image sprite=Background color=(1,1,1,0)
+          * VerticalLayoutGroup
+          * OpticalControlPanelView [boardManager=BoardContent, coreAngleDial=CoreAngleDial, angleMinusButton=AngleMinusBnt, anglePlusButton=AnglePlusBnt (1), coreAngleText=AngleValueText, commitLever=Lever, revertButton=RevertButton, clearBoardButton=ClearBoardButton, debugSummaryText=Debug_test]
+        - AngleSelector {layer:UI} rect(pos=130,-298.9 size=236x565.8)
+            * VerticalLayoutGroup
+          - AngleTitleText {layer:UI} rect(pos=118,-51.2 size=236x102.4)
+              * TextMeshProUGUI text="Угол" size=18
+          - AngleValueText {layer:UI} rect(pos=118,-161.8 size=236x106.9)
+              * TextMeshProUGUI text="New Text" size=22
+          - CoreAngleDial {layer:UI} rect(pos=118,-332.4 size=236x222.3)
+              * Image sprite=Circle color=(0.57,0.33,0.33,1)
+              * LayoutElement
+              * CanvasGroup
+              * CoreDialUI [dialRect=CoreAngleDial, knobVisual=KnobVisual, canvasGroup=CoreAngleDial, enableScrollStep=1]
+            - KnobVisual {layer:UI} rect(pos=0,0 size=120x120)
+                * Image sprite=Circle color=(0.66,0.64,0.32,1)
+              - Pointer {layer:UI} rect(pos=0,34 size=10x44)
+                  * Image sprite=none color=(0.4,0.25,0.2,1)
+          - AngleStepRow {layer:UI} rect(pos=118,-507.7 size=236x116.3)
+              * HorizontalLayoutGroup
+              * LayoutElement
+            - AngleMinusBnt {layer:UI} rect(pos=57,-17 size=114x34)
+                * Image sprite=UISprite color=(1,1,1,1)
+                * Button
+                * LayoutElement
+              - Text (TMP) {layer:UI} rect(pos=0,0 size=0x0)
+                  * TextMeshProUGUI text="-1" size=16
+            - AnglePlusBnt (1) {layer:UI} rect(pos=179,-17 size=114x34)
+                * Image sprite=UISprite color=(1,1,1,1)
+                * Button
+                * LayoutElement
+              - Text (TMP) {layer:UI} rect(pos=0,0 size=0x0)
+                  * TextMeshProUGUI text="+1" size=16
+        - Debug_test {layer:UI} rect(pos=130,-640.8 size=236x90)
+            * TextMeshProUGUI text="New Text" size=15
+            * LayoutElement
+        - LeverSelector {layer:UI} rect(pos=130,-792.8 size=236x185.9)
+            * VerticalLayoutGroup
+          - LevelStatusDebug {layer:UI} rect(pos=118,-8.9 size=200x17.9)
+              * TextMeshProUGUI text="New Text" size=16
+              * LayoutElement
+          - Lever {layer:UI} rect(pos=118,-105.9 size=36x160)
+              * Slider
+              * PullLeverUI [leverSlider=Lever, canvasGroup=Lever, fillImage=FillLevel, statusLabel=LevelStatusDebug, activeSchemeText="Схема активна", pullToCommitText="Потяните вниз для запуск...", releaseToCommitText="Отпустите для запуска"]
+              * CanvasGroup
+              * LayoutElement
+            - Background {layer:UI} rect(pos=0,0 size=0x0)
+                * Image sprite=Background color=(1,1,1,1)
+            - Fill Area {layer:UI} rect(pos=0,5 size=0x-20)
+              - FillLevel {layer:UI} rect(pos=0,0 size=0x10)
+                  * Image sprite=UISprite color=(1,1,1,1)
+            - Handle Slide Area {layer:UI} rect(pos=0,0 size=0x-20)
+              - Handle {layer:UI} rect(pos=0,0 size=44x28)
+                  * Image sprite=UISprite color=(1,1,1,1)
+        - ActionsRow {layer:UI} rect(pos=130,-958.9 size=236x118.3)
+            * HorizontalLayoutGroup
+            * LayoutElement
+          - RevertButton {layer:UI} rect(pos=57,-59.1 size=114x118.3)
+              * Image sprite=UISprite color=(1,1,1,1)
+              * Button
+              * LayoutElement
+            - Text (TMP) {layer:UI} rect(pos=0,0 size=0x0)
+                * TextMeshProUGUI text="Rev" size=16
+          - ClearBoardButton {layer:UI} rect(pos=179,-59.1 size=114x118.3)
+              * Image sprite=UISprite color=(1,1,1,1)
+              * Button
+              * LayoutElement
+            - Text (TMP) {layer:UI} rect(pos=0,0 size=0x0)
+                * TextMeshProUGUI text="clear" size=16
+      - InventoryPanel {layer:UI} rect(pos=0,0 size=260x0)
+          * Image sprite=Background color=(1,1,1,0)
+          * ModuleInventoryView [inventory=OpticalConsolePanel, boardController=BoardContent, cardPrefab=ModuleCardPrefab, cardsContainer=CardsContainer]
+        - CardsContainer {layer:UI} rect(pos=0,0 size=-32x-32)
+            * VerticalLayoutGroup
+      - BoardViewport {layer:UI} rect(pos=0,0 size=-520x-80)
+          * Image sprite=none color=(0.05,0.05,0.42,1)
+          * RectMask2D
+          * BoardViewportController [viewportRect=BoardViewport, boardContent=BoardContent, panWithLeftMouse=1, panWithMiddleMouse=1]
+        - BoardContent {layer:UI} rect(pos=0,0 size=100x100)
+            * BoardView [boardManager=BoardContent, beamRenderer=BeamsContainer, cellPrefab=HexCellPrefab, cellsContainer=CellsContainer, outerRingView=OuterRingContainer, wallPrefab=BoardWallPrefab, wallsContainer=WallsContainer, modulePrefab=HexModulePrefab, modulesContainer=ModulesContainer, modulesOpticsContainer=ModulesOpticsContainer]
+            * OpticalBoardManager [boardConfig=BoardConfig_Default, inventory=OpticalConsolePanel]
+            * OpticalBoardController [boardManager=BoardContent, boardView=BoardContent, dragLayer=DragLayer, rotateClockwiseAction=UI/RotateClockwise, rotateCounterClockwiseAction=UI/RotateCounterClockwise]
+          - CellsContainer {layer:UI} rect(pos=0,0 size=100x100)
+          - OuterRingContainer {layer:UI} rect(pos=0,0 size=100x100)
+              * OuterRingView [ringTrackVisual=RingTrack, targetsContainer=OuterTargets, targetNodePrefab=OuterTargetNodePrefab]
+            - RingTrack {layer:UI} rect(pos=0,0 size=100x100)
+                * Image sprite=none color=(1,1,1,0)
+            - OuterTargets {layer:UI} rect(pos=0,0 size=100x100)
+          - ModulesContainer {layer:UI} rect(pos=0,0 size=100x100)
+          - BeamsContainer {layer:UI} rect(pos=0,0 size=100x100)
+              * BeamRendererUI [segmentPrefab=BeamSegmentPrefab, segmentsContainer=BeamsContainer]
+          - ModulesOpticsContainer {layer:UI} rect(pos=0,0 size=100x100)
+          - WallsContainer {layer:UI} rect(pos=0,0 size=100x100)
+      - DragLayer {layer:UI} rect(pos=0,0 size=0x0)
+    - ShopPanel [OFF] {layer:UI} rect(pos=0,0 size=-200x-200)
+        * Image sprite=Background color=(1,1,1,0.39)
+        * UIWindow [windowId=Shop, windowMode=Exclusive, lockPlayerMovement=1, closeOnCancel=1, hideHudWhenOpen=1, closeButton=Close]
+      - Close {layer:UI} rect(pos=0,0 size=160x30)
+          * Image sprite=UISprite color=(1,1,1,1)
+          * Button
+        - Text (TMP) {layer:UI} rect(pos=0,0 size=0x0)
+            * TextMeshProUGUI text="Close" size=24
+    - StoragePanel [OFF] {layer:UI} rect(pos=0,0 size=-200x-200)
+        * Image sprite=Background color=(1,1,1,0.39)
+        * UIWindow [windowId=Storage, windowMode=Exclusive, lockPlayerMovement=1, closeOnCancel=1, hideHudWhenOpen=1, closeButton=Close]
+        * StorageWindowView [storageContainer=BuildingStorage, storageCompartmentId="storage", playerBackpack=Player, storageGridView=StorageGrid, embeddedBackpackView=StorageBackpackView, dragController=Canvas, layoutRootToRebuild=ContentRow, overrideCellMetrics=1]
+      - Close {layer:UI} rect(pos=0,0 size=160x30)
+          * Image sprite=UISprite color=(1,1,1,1)
+          * Button
+        - Text (TMP) {layer:UI} rect(pos=0,0 size=0x0)
+            * TextMeshProUGUI text="Close" size=24
+      - ContentRow {layer:UI} rect(pos=0,0 size=100x100)
+          * HorizontalLayoutGroup
+        - StorageGrid {layer:UI} rect(pos=108,-50 size=216x138)
+            * Image sprite=none color=(0.1,0.11,0.14,0.84)
+            * VerticalLayoutGroup
+            * LayoutElement
+            * InventoryGridView [rectTransform=StorageGrid, layoutElement=StorageGrid, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+          - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+              * TextMeshProUGUI text="отделение" size=15
+          - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+              * Image sprite=none color=(1,1,1,0)
+            - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+            - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+        - StorageBackpackView {layer:UI} rect(pos=932,-50 size=692x346)
+            * Image sprite=none color=(0.07,0.08,0.1,0.92)
+            * VerticalLayoutGroup
+            * ContentSizeFitter
+            * BackpackView [backpackContainer=Player, dragController=Canvas, overrideCellMetrics=1, capacityText=Header, layoutRootToRebuild=StorageBackpackView]
+          - Header {layer:UI} rect(pos=52.8,-25 size=81.6x26)
+              * TextMeshProUGUI text="New Text" size=20
+              * LayoutElement
+          - CompartmentRow {layer:UI} rect(pos=346,-191 size=668x286)
+              * HorizontalLayoutGroup
+            - LeftColumn {layer:UI} rect(pos=221,-143 size=442x286)
+                * VerticalLayoutGroup
+              - TopPouchesRow {layer:UI} rect(pos=221,-69 size=442x138)
+                  * HorizontalLayoutGroup
+                - LeftPouch {layer:UI} rect(pos=108,-69 size=216x138)
+                    * Image sprite=none color=(0.1,0.11,0.14,0.84)
+                    * VerticalLayoutGroup
+                    * LayoutElement
+                    * InventoryGridView [rectTransform=LeftPouch, layoutElement=LeftPouch, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+                  - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+                      * TextMeshProUGUI text="отделение" size=15
+                  - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+                      * Image sprite=none color=(1,1,1,0)
+                    - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+                    - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+                - RightPouch {layer:UI} rect(pos=334,-69 size=216x138)
+                    * Image sprite=none color=(0.1,0.11,0.14,0.84)
+                    * VerticalLayoutGroup
+                    * LayoutElement
+                    * InventoryGridView [rectTransform=RightPouch, layoutElement=RightPouch, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+                  - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+                      * TextMeshProUGUI text="отделение" size=15
+                  - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+                      * Image sprite=none color=(1,1,1,0)
+                    - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+                    - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+              - MainCompartment {layer:UI} rect(pos=108,-217 size=216x138)
+                  * Image sprite=none color=(0.1,0.11,0.14,0.84)
+                  * VerticalLayoutGroup
+                  * LayoutElement
+                  * InventoryGridView [rectTransform=MainCompartment, layoutElement=MainCompartment, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+                - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+                    * TextMeshProUGUI text="отделение" size=15
+                - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+                    * Image sprite=none color=(1,1,1,0)
+                  - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+                  - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+            - SidePouch {layer:UI} rect(pos=452,-286 size=216x138)
+                * Image sprite=none color=(0.1,0.11,0.14,0.84)
+                * VerticalLayoutGroup
+                * LayoutElement
+                * InventoryGridView [rectTransform=SidePouch, layoutElement=SidePouch, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+              - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+                  * TextMeshProUGUI text="отделение" size=15
+              - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+                  * Image sprite=none color=(1,1,1,0)
+                - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+                - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+    - BackpackPanel [OFF] {layer:UI} rect(pos=-24,0 size=692x346)
+        * Image sprite=none color=(0.07,0.08,0.1,0.92)
+        * VerticalLayoutGroup
+        * ContentSizeFitter
+        * UIWindow [windowId=Player Inventory, windowMode=Overlay, lockPlayerMovement=0, closeOnCancel=1, hideHudWhenOpen=0, closeButton=NULL]
+        * BackpackView [backpackContainer=Player, dragController=Canvas, overrideCellMetrics=1, capacityText=Header, layoutRootToRebuild=BackpackPanel]
+      - Header {layer:UI} rect(pos=52.8,-25 size=81.6x26)
+          * TextMeshProUGUI text="New Text" size=20
+          * LayoutElement
+      - CompartmentRow {layer:UI} rect(pos=346,-191 size=668x286)
+          * HorizontalLayoutGroup
+        - LeftColumn {layer:UI} rect(pos=221,-143 size=442x286)
+            * VerticalLayoutGroup
+          - TopPouchesRow {layer:UI} rect(pos=221,-69 size=442x138)
+              * HorizontalLayoutGroup
+            - LeftPouchB {layer:UI} rect(pos=108,-69 size=216x138)
+                * Image sprite=none color=(0.1,0.11,0.14,0.84)
+                * VerticalLayoutGroup
+                * LayoutElement
+                * InventoryGridView [rectTransform=LeftPouchB, layoutElement=LeftPouchB, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+              - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+                  * TextMeshProUGUI text="отделение" size=15
+              - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+                  * Image sprite=none color=(1,1,1,0)
+                - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+                - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+            - RightPouchB {layer:UI} rect(pos=334,-69 size=216x138)
+                * Image sprite=none color=(0.1,0.11,0.14,0.84)
+                * VerticalLayoutGroup
+                * LayoutElement
+                * InventoryGridView [rectTransform=RightPouchB, layoutElement=RightPouchB, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+              - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+                  * TextMeshProUGUI text="отделение" size=15
+              - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+                  * Image sprite=none color=(1,1,1,0)
+                - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+                - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+          - MainCompartmentB {layer:UI} rect(pos=108,-217 size=216x138)
+              * Image sprite=none color=(0.1,0.11,0.14,0.84)
+              * VerticalLayoutGroup
+              * LayoutElement
+              * InventoryGridView [rectTransform=MainCompartmentB, layoutElement=MainCompartmentB, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+            - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+                * TextMeshProUGUI text="отделение" size=15
+            - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+                * Image sprite=none color=(1,1,1,0)
+              - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+              - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+        - SidePouchB {layer:UI} rect(pos=452,-286 size=216x138)
+            * Image sprite=none color=(0.1,0.11,0.14,0.84)
+            * VerticalLayoutGroup
+            * LayoutElement
+            * InventoryGridView [rectTransform=SidePouchB, layoutElement=SidePouchB, gridAreaRect=GridArea, cellsContainer=CellsContainer, itemsContainer=ItemContainer, titleText=TitleText, cellPrefab=InventoryCellPrefab, itemPrefab=InventoryItemPrefab]
+          - TitleText {layer:UI} rect(pos=108,-17 size=200x18)
+              * TextMeshProUGUI text="отделение" size=15
+          - GridArea {layer:UI} rect(pos=108,-80 size=100x100)
+              * Image sprite=none color=(1,1,1,0)
+            - CellsContainer {layer:UI} rect(pos=0,0 size=0x0)
+            - ItemContainer {layer:UI} rect(pos=0,0 size=0x0)
+    - RunResultPanel [OFF] {layer:UI} rect(pos=0,0 size=1908x1086)
+        * Image sprite=Background color=(0,0,0,0.49)
+        * UIWindow [windowId=Run Result, windowMode=Exclusive, lockPlayerMovement=1, closeOnCancel=1, hideHudWhenOpen=1, closeButton=ContinueButton]
+      - Card {layer:UI} rect(pos=0,0 size=520x320)
+          * Image sprite=none color=(0.61,0.61,0.61,1)
+        - AccentBar {layer:UI} rect(pos=0,0 size=-20x-20)
+            * Image sprite=none color=(0.08,0.08,0.13,1)
+        - TitleText {layer:UI} rect(pos=0,-20 size=200x50)
+            * TextMeshProUGUI text="New Text" size=32
+        - SubtitleText {layer:UI} rect(pos=0,57.8 size=200x50)
+            * TextMeshProUGUI text="New Text" size=16
+        - StatsText {layer:UI} rect(pos=0,-7.8 size=200x50)
+            * TextMeshProUGUI text="New Text" size=22
+        - ContinueButton {layer:UI} rect(pos=0,10 size=160x30)
+            * Image sprite=UISprite color=(1,1,1,1)
+            * Button
+          - Text (TMP) {layer:UI} rect(pos=0,0 size=0x0)
+              * TextMeshProUGUI text="Закрыть" size=24
+  - InventoryDragLayer {layer:UI} rect(pos=0,0 size=0x0)
+    - InventoryDragGhost [OFF] {layer:UI} rect(pos=603.1,50 size=100x100)
+        * CanvasGroup
+        * InventoryItemUI [rectTransform=InventoryDragGhost, canvasGroup=InventoryDragGhost, tilesContainer=TilesContainer, iconImage=IconImage, stackText=StackText, tileSprite=NULL]
+        * InventoryDragGhostUI [rectTransform=InventoryDragGhost, canvasGroup=InventoryDragGhost, itemVisual=InventoryDragGhost]
+      - TilesContainer {layer:UI} rect(pos=0,0 size=0x0)
+      - IconImage {layer:UI} rect(pos=0,0 size=100x100)
+          * Image sprite=none color=(0.94,0.55,0.55,1)
+      - StackText {layer:UI} rect(pos=0,0 size=42x22)
+          * TextMeshProUGUI text="x2" size=16
+- EventSystem pos(0,0)
+    * EventSystem
+    * InputSystemUIInputModule
+- Player pos(0,-2.1)
+    * SpriteRenderer sprite=front sort=World:0
+    * Rigidbody2D
+    * CapsuleCollider2D
+    * PlayerMovementController [rb=Player, movementLock=Managers, treeManager=Managers, moveAction=Player/Move, sprintAction=Player/Sprint, stealthAction=Player/Stealth, toggleStealth=0]
+    * PlayerOilSystem [treeManager=Managers]
+    * PlayerInteractor [movementLock=Managers, interactAction=Player/Interact]
+    * InventoryContainer [config=BackpackConfig, rightPouchUnlocked=1]
+    * BackpackUpgradeLink [treeManager=Managers, backpackContainer=Player, baseRightPouchUnlocked=0]
+    * InventoryHotbar [backpackContainer=Player, movementLock=Managers, dragController=Canvas]
+    * PlayerLootCollector [backpackContainer=Player, treeManager=Managers]
+    * PlayerCameraFeedback [playerOil=Player, cameraManager=CameraRig]
+    * PlayerLanternController [movementLock=Managers, playerOil=Player, treeManager=Managers, lanternLight=KeroseneLight, toggleDimAction=Player/DimLantern, flareAction=Player/FlareLantern, enabledInLobbyForDebug=0]
+    * PlayerFacingView [targetRenderer=Player, movementLock=Managers, worldCamera=Main Camera, moveAction=Player/Move, pointerPositionAction=UI/Point, aimModifierAction=NULL, frontSprite=front, backSprite=back, rightSprite=right, leftSprite=left, followCursor=0]
+    * PlayerConsumableHandler [hotbar=Player, playerOil=Player, treeManager=Managers, allowOilRestoreInLobby=1]
+  - LanternPivot pos(0,0)
+  - KeroseneLight pos(0,0.35)
+      * Light2D
+- Island pos(0,0)
+  - IslandGrnd pos(2.86,-2.41)
+      * SpriteRenderer sprite=Island_ground sort=Ground:-11
+      * EdgeCollider2D
+  - LobbySpawnPoint pos(2.7,-3.2)
+  - BuildingLighthouse pos(2.7,-1.15)
+      * WindowInteractable [windowManager=Canvas, targetWindow=Optical Console, promptText="[E] Маяк", promptAnchor=PromptAnchor]
+    - Visual pos(0,0)
+        * SpriteRenderer sprite=lighthouse sort=World:0
+    - FootprintCollider pos(0,0.25)
+        * EdgeCollider2D
+    - InteractionZone pos(0,1.39)
+        * CircleCollider2D
+    - PromptAnchor pos(0,3.3)
+  - BuildingShop pos(-5,-4)
+      * WindowInteractable [windowManager=Canvas, targetWindow=Shop, promptText="[E] Магазин", promptAnchor=PromptAnchor]
+    - Visual pos(0,0)
+        * SpriteRenderer sprite=store sort=World:0
+    - FootprintCollider pos(0,0.25)
+        * EdgeCollider2D
+    - InteractionZone pos(0,1)
+        * CircleCollider2D
+    - PromptAnchor pos(0,1.9)
+  - BuildingShrine pos(12.3,0.44)
+      * WindowInteractable [windowManager=Canvas, targetWindow=Upgrade Tree, promptText="[E] Алтарь", promptAnchor=PromptAnchor]
+    - Visual pos(0,0)
+        * SpriteRenderer sprite=altar_active sort=World:0
+    - FootprintCollider pos(0,0.25)
+        * EdgeCollider2D
+    - InteractionZone pos(0,0.77)
+        * CircleCollider2D
+    - PromptAnchor pos(0,2)
+  - BuildingStorage pos(7,-5)
+      * WindowInteractable [windowManager=Canvas, targetWindow=Storage, promptText="[E] Хранилище", promptAnchor=PromptAnchor]
+      * InventoryContainer [config=StorageConfig, rightPouchUnlocked=0]
+    - Visual pos(0,0)
+        * SpriteRenderer sprite=Storage_closed sort=World:0
+    - FootprintCollider pos(0,0.25)
+        * EdgeCollider2D
+    - InteractionZone pos(0,0)
+        * CircleCollider2D
+    - PromptAnchor pos(0,1.4)
+  - Portal_EnterNightmare pos(-4.55,3.72)
+      * NightmarePortalLink [boardManager=BoardContent, targetId="nightmare_1", activeVisual=Visual, lockedVisual=LockedVisual, portalSprite=NULL]
+      * NightmarePortalInteractable [portalLink=Portal_EnterNightmare, loopManager=Managers, promptAnchor=PromptAnchor, activePrompt="[E] Войти в Кошмар", lockedPrompt="Портал закрыт (направьте..."]
+    - Visual pos(0,0)
+        * SpriteRenderer sprite=Portal_active sort=World:0
+    - LockedVisual [OFF] pos(0,0)
+        * SpriteRenderer sprite=Portal_default sort=World:0
+    - FootprintCollider pos(0,0.25)
+        * BoxCollider2D
+    - InteractionZone pos(0.12,0.67)
+        * CircleCollider2D
+    - PromptAnchor pos(0,2.5)
+- NightmareArea pos(100,0)
+    * NightmareGraphPreviewer [disabled] [config=NightmareGenerationConfig_Default, generateOnStart=1]
+    * NightmareLevelGenerator [config=NightmareGenerationConfig_Default, roomsContainer=GeneratedRooms]
+  - GeneratedRooms pos(0,0)

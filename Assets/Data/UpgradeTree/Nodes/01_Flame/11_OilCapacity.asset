@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 11_OilCapacity
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: 11
+  title: "\u0417\u0430\u043F\u0430\u0441 \u043C\u0430\u0441\u043B\u0430"
+  description: "\u0423\u0432\u0435\u043B\u0438\u0447\u0438\u0432\u0430\u0435\u0442
+    \u043C\u0430\u043A\u0441\u0438\u043C\u0430\u043B\u044C\u043D\u044B\u0439 \u043E\u0431\u044A\u0451\u043C
+    \u043A\u043E\u043B\u0431\u044B \u0444\u043E\u043D\u0430\u0440\u044F."
+  branch: 0
+  icon: {fileID: 0}
+  isKeystone: 0
+  maxLevel: 3
+  costCurrency: 0
+  baseCost: 20
+  costMultiplier: 1.5
+  costsByLevel: 140000002800000046000000
+  coordinates:
+    radius: 160
+    angleDegrees: 45
+  modifiers:
+  - statType: 100
+    operation: 0
+    valuePerLevel: 5
+    valuesByLevel:
+    - 5
+    - 10
+    - 15
+    effectLabel: 
+    valueSuffix: " \u0435\u0434."
+    displayAsNegative: 0
+    customDisplayByLevel: []
+  logicMode: 0
+  requirements: []

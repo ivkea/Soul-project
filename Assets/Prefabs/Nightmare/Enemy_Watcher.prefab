@@ -204,7 +204,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NightmareEnemy
   rb: {fileID: 8480557690816646824}
   bodyRenderer: {fileID: 4583203787768622986}
-  trailEffect: {fileID: 0}
+  trailEffect: {fileID: 7931241613478669113}
   senses: -1
   obstacleLayerMask:
     serializedVersion: 2

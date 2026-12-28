@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90211367f5862df438af50b17cb53552, type: 3}
+  m_Name: 35_HideoutMemory
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeNodeSO
+  id: 35
+  title: "\u041F\u0430\u043C\u044F\u0442\u044C \u0443\u043A\u0440\u044B\u0442\u0438\u0439"
+  description: "\u041F\u043E\u0434\u0441\u0432\u0435\u0447\u0438\u0432\u0430\u0435\u0442
+    \u0440\u0430\u043D\u0435\u0435 \u043E\u0431\u043D\u0430\u0440\u0443\u0436\u0435\u043D\u043D\u044B\u0435
+    \u0443\u043A\u0440\u044B\u0442\u0438\u044F \u043D\u0430 \u0440\u0430\u0441\u0441\u0442\u043E\u044F\u043D\u0438\u0438
+    \u0434\u043E 6 \u043C\u0435\u0442\u0440\u043E\u0432."
+  branch: 2
+  icon: {fileID: 0}
+  isKeystone: 0
+  maxLevel: 1
+  costCurrency: 0
+  baseCost: 80
+  costMultiplier: 1.5
+  costsByLevel: 50000000
+  coordinates:
+    radius: 480
+    angleDegrees: 243
+  modifiers:
+  - statType: 304
+    operation: 2
+    valuePerLevel: 6
+    valuesByLevel:
+    - 6
+    effectLabel: 
+    valueSuffix: " \u043C"
+    displayAsNegative: 0
+    customDisplayByLevel: []
+  logicMode: 0
+  requirements:
+  - requiredNode: {fileID: 11400000, guid: 1330d8961b006f14ea8d47f84f539446, type: 2}
+    requiredLevel: 1

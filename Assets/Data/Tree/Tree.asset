@@ -14,9 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeTreeSO
   treeVersion: 1
   allNodes:
-  - {fileID: 11400000, guid: 9897fc1229a2a924bb91799340dbeb8f, type: 2}
-  - {fileID: 11400000, guid: 6663623f61843af41b6eae0fa4744776, type: 2}
-  - {fileID: 11400000, guid: 72abd97f0c84fbd4e90191883c9a3361, type: 2}
-  - {fileID: 11400000, guid: b7b3684dc9cd18b4c912f1ddcbd1791b, type: 2}
-  - {fileID: 11400000, guid: 43fb9e0e4535fc644a2371b8647f6a20, type: 2}
-  - {fileID: 11400000, guid: ec20497d9b1d4a043a64c66865f38df6, type: 2}
+  - {fileID: 11400000, guid: 4acf8b65750eacd49b360d77ac16d512, type: 2}
+  - {fileID: 11400000, guid: 9e4e6708fb28d454ba013f2679b5f835, type: 2}
+  - {fileID: 11400000, guid: fcca45e0574e8214580f54d4a986a205, type: 2}
+  - {fileID: 11400000, guid: ade3181fec1164740af1f799b41fd637, type: 2}
+  - {fileID: 11400000, guid: f1aa719c6ed3f3c458377a7a48d03bd2, type: 2}
+  - {fileID: 11400000, guid: cbee6aee315682c4c8c233298ed9576f, type: 2}
+  - {fileID: 11400000, guid: 1c63778f265ad36458868ca5851fe28a, type: 2}
+  - {fileID: 11400000, guid: eaaa9f07447dbc141b404363df8b0318, type: 2}
+  - {fileID: 11400000, guid: 6bac2487c33f2ea49b4b05f43db02f19, type: 2}
+  - {fileID: 11400000, guid: 2010b9bcd2117b844aff175213c076ab, type: 2}
+  - {fileID: 11400000, guid: dac1e5a71d84785409901b29482a6c19, type: 2}
+  - {fileID: 11400000, guid: 9c8024f834609eb4c83b5f849472ce56, type: 2}
+  - {fileID: 11400000, guid: 8d137c73cf1f4804385517b1f08ae116, type: 2}
+  - {fileID: 11400000, guid: 4d35502993b58d54e8af4da410c7eb10, type: 2}
+  - {fileID: 11400000, guid: 1330d8961b006f14ea8d47f84f539446, type: 2}
+  - {fileID: 11400000, guid: 4b402bfcd34caf3448738cf75423589d, type: 2}
+  - {fileID: 11400000, guid: c682b3818ee41aa49b06b5afb34271c9, type: 2}
+  - {fileID: 11400000, guid: 4450cac440942384ba3d21d0860ce17d, type: 2}
+  - {fileID: 11400000, guid: c150c5a3322f85b42bab23220b872599, type: 2}
+  - {fileID: 11400000, guid: a6710c55eceebf24bad237f7c92e2cfa, type: 2}
+  - {fileID: 11400000, guid: 69f5769bf0c083c4e99ddf4e3c25890c, type: 2}
+  - {fileID: 11400000, guid: f3a0faff1389df544ab375b777939f82, type: 2}
+  - {fileID: 11400000, guid: 0eccd22fdf722eb4e89c4af105a211d2, type: 2}
+  - {fileID: 11400000, guid: f26b951cb633bf640adf12c2220d2992, type: 2}
