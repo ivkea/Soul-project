@@ -16,6 +16,7 @@ public class GameHudView : MonoBehaviour
     [SerializeField] private TMP_Text bankAmberText;
     [SerializeField] private TMP_Text pureLightText;
     [SerializeField] private TMP_Text layerProgressText;
+    [SerializeField] private Slider layerProgressSlider;
     [SerializeField] private TMP_Text statusMessageText;
 
     [Header("Тексты статуса")]
@@ -180,11 +181,14 @@ public class GameHudView : MonoBehaviour
 
     private void UpdateLayerProgressUI(int cleared, int target)
     {
+        if (layerProgressSlider != null)
+            layerProgressSlider.value = target > 0 ? Mathf.Clamp01((float)cleared / target) : 0f;
+
         if (layerProgressText == null) return;
 
         layerProgressText.text = cleared >= target
-            ? $"Слой I очищен ({cleared}/{target})"
-            : $"Корни: {cleared}/{target}";
+            ? $"{cleared}/{target}"
+            : $"{cleared}/{target}";
     }
 
     private void UpdateStatusUI(string message)
@@ -197,5 +201,8 @@ public class GameHudView : MonoBehaviour
     {
         if (nightmareOnlyRoot != null && nightmareOnlyRoot.activeSelf != isInNightmare)
             nightmareOnlyRoot.SetActive(isInNightmare);
+
+        if (bagAmberText != null && bagAmberText.gameObject.activeSelf != isInNightmare)
+            bagAmberText.gameObject.SetActive(isInNightmare);
     }
 }
