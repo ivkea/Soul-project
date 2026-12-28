@@ -16,6 +16,9 @@ public class OpticalBoardManager : MonoBehaviour
     public OpticalBoardModel Model => model;
     public int BuildVersion => model.BuildVersion;
     public float CoreAngleDegrees => model.CoreAngleDegrees;
+    public int UnlockedEmittersCount => model.UnlockedEmittersCount;
+    public int MutedEmitterMask => model.MutedEmitterMask;
+    public int ClearedRootsCount => model.ClearedRootsCount;
     public float DefaultTargetRequiredPower => boardConfig != null ? boardConfig.DefaultTargetRequiredPower : 50f;
     public bool HasUnappliedChanges => model.HasUnappliedChanges;
     public BeamTraceResult DraftResult => model.DraftResult;
@@ -23,6 +26,24 @@ public class OpticalBoardManager : MonoBehaviour
     public BoardSchemeSnapshot ActiveScheme => model.ActiveScheme;
     public IReadOnlyDictionary<HexCoords, PlacedModuleRecord> PlacedModules => model.PlacedModules;
     public IReadOnlyList<TargetZone> OuterTargets => model.Targets;
+
+    public int ActivePureLightYield
+    {
+        get
+        {
+            EnsureInitialized();
+            return model.CalculatePureLightYield(model.ActiveResult);
+        }
+    }
+
+    public int DraftPureLightYield
+    {
+        get
+        {
+            EnsureInitialized();
+            return model.CalculatePureLightYield(model.DraftResult);
+        }
+    }
 
     public event Action OnBoardRebuilt;
     public event Action OnBeforeSchemeMutation;
@@ -67,20 +88,51 @@ public class OpticalBoardManager : MonoBehaviour
         return model.GetTargetRequiredPower(targetId);
     }
 
-    public bool CanPlaceModule(HexCoords coords)
+    public bool CanPlaceModule(HexCoords coords, OpticalModuleSO moduleData = null, HexCoords? ignoredCoords = null)
     {
         EnsureInitialized();
-        return model.CanPlaceModule(coords);
+        return model.CanPlaceModule(coords, moduleData, ignoredCoords);
     }
 
     public bool HasModuleInInventory(OpticalModuleSO moduleData) =>
         moduleData != null && inventory != null && inventory.GetCount(moduleData) > 0;
+
+    public bool IsEmitterMuted(int emitterIndex)
+    {
+        EnsureInitialized();
+        return model.IsEmitterMuted(emitterIndex);
+    }
 
     public void SetCoreAngle(float angleDegrees)
     {
         EnsureInitialized();
         if (!model.SetCoreAngle(angleDegrees)) return;
 
+        OnDraftRecalculated?.Invoke(model.DraftResult);
+    }
+
+    public void SetUnlockedEmittersCount(int count)
+    {
+        EnsureInitialized();
+        if (!model.SetUnlockedEmittersCount(count)) return;
+
+        OnDraftRecalculated?.Invoke(model.DraftResult);
+    }
+
+    public void ToggleEmitterMuted(int emitterIndex)
+    {
+        EnsureInitialized();
+        if (!model.ToggleEmitterMuted(emitterIndex)) return;
+
+        OnDraftRecalculated?.Invoke(model.DraftResult);
+    }
+
+    public void SetClearedRootsCount(int clearedRoots)
+    {
+        EnsureInitialized();
+        if (!model.SetClearedRootsCount(clearedRoots)) return;
+
+        OnBoardRebuilt?.Invoke();
         OnDraftRecalculated?.Invoke(model.DraftResult);
     }
 
@@ -95,7 +147,7 @@ public class OpticalBoardManager : MonoBehaviour
     public bool TryPlaceFromInventory(OpticalModuleSO moduleData, HexCoords targetCoords, int rotationStep = 0)
     {
         EnsureInitialized();
-        if (moduleData == null || !model.CanPlaceModule(targetCoords)) return false;
+        if (moduleData == null || !model.CanPlaceModule(targetCoords, moduleData)) return false;
         if (inventory == null || !inventory.TryConsume(moduleData)) return false;
 
         if (!model.TryPlaceModule(targetCoords, moduleData, rotationStep))
@@ -162,13 +214,13 @@ public class OpticalBoardManager : MonoBehaviour
         OnBeforeSchemeMutation?.Invoke();
         ReturnAllPlacedToInventory();
 
-        model.SetDraftStateDirect(model.ActiveScheme.CoreAngleDegrees);
+        model.SetDraftStateDirect(model.ActiveScheme.CoreAngleDegrees, model.ActiveScheme.MutedEmitterMask);
 
         var records = model.ActiveScheme.Modules;
         for (var i = 0; i < records.Count; i++)
         {
             var record = records[i];
-            if (record.ModuleData == null || !model.CanPlaceModule(record.Coords)) continue;
+            if (record.ModuleData == null || !model.CanPlaceModule(record.Coords, record.ModuleData)) continue;
             if (inventory != null && !inventory.TryConsume(record.ModuleData)) continue;
 
             if (!model.TryPlaceModuleWithoutTrace(record.Coords, record.ModuleData, record.RotationStep)

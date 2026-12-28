@@ -152,14 +152,15 @@ public class OpticalBoardController : MonoBehaviour
 
         if (fromInventory)
         {
-            if (droppedOnCell && targetCell.CanPlaceModule)
+            if (droppedOnCell && boardManager.CanPlaceModule(targetCell.Coords, moduleData))
                 boardManager.TryPlaceFromInventory(moduleData, targetCell.Coords, rotationStep);
             return;
         }
 
         if (droppedOnCell)
         {
-            var canDropHere = targetCell.Coords == sourceCoords || boardManager.CanPlaceModule(targetCell.Coords);
+            var canDropHere = targetCell.Coords == sourceCoords
+                || boardManager.CanPlaceModule(targetCell.Coords, moduleData, ignoredCoords: sourceCoords);
             if (canDropHere)
             {
                 boardManager.TryMoveModule(sourceCoords, targetCell.Coords, rotationStep);
@@ -232,7 +233,9 @@ public class OpticalBoardController : MonoBehaviour
     {
         if (activeDragPreview != null)
         {
-            dragRotationStep = OpticalBoardModel.NormalizeRotationStep(dragRotationStep + stepDelta);
+            if (dragModuleData == null || !dragModuleData.CanRotate) return;
+
+            dragRotationStep = dragModuleData.NormalizeRotationStep(dragRotationStep + stepDelta);
             activeDragPreview.SetRotationStep(dragRotationStep);
             return;
         }

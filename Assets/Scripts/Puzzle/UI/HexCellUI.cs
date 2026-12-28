@@ -15,7 +15,7 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     [SerializeField] private Color buildableColor = new(0.22f, 0.24f, 0.28f, 1f);
     [SerializeField] private Color coreColor = new(0.95f, 0.78f, 0.25f, 1f);
     [SerializeField] private Color blockedColor = new(0.14f, 0.15f, 0.18f, 0.75f);
-
+    [SerializeField] private Color overgrownColor = new(0.16f, 0.1f, 0.2f, 0.92f);
     public HexCoords Coords { get; private set; }
     public HexCellType CellType { get; private set; }
     public bool IsOccupied { get; private set; }
@@ -80,6 +80,7 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
             {
                 HexCellType.Core => coreColor,
                 HexCellType.Blocked => blockedColor,
+                HexCellType.Overgrown => overgrownColor,
                 _ => buildableColor
             };
         }
@@ -90,6 +91,7 @@ public class HexCellUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
             {
                 HexCellType.Core => "ЯДРО",
                 HexCellType.Blocked => "×",
+                HexCellType.Overgrown => "▓",
                 _ => string.Empty
             };
         }

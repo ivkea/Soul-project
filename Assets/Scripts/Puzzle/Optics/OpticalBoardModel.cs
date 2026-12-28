@@ -6,6 +6,14 @@ public class OpticalBoardModel
 {
     private const float UnitHexRadius = 1f;
 
+    private static readonly float[][] EmitterRigOffsets =
+    {
+        new[] { 0f },
+        new[] { 0f, 180f },
+        new[] { 0f, 120f, 240f },
+        new[] { 0f, 60f, 180f, 240f }
+    };
+
     private readonly BeamTracer2D tracer = new();
     private readonly BeamTraceResult draftResult = new();
     private readonly BeamTraceResult activeResult = new();
@@ -15,9 +23,11 @@ public class OpticalBoardModel
     private readonly Dictionary<HexCoords, PlacedModuleRecord> placedModules = new();
     private readonly List<BoardWallPlacement> walls = new();
     private readonly List<WallSegmentObstacle> wallObstacles = new();
+    private readonly List<Vector2> overgrownBlockers = new();
     private readonly List<TargetZone> targets = new();
     private readonly Dictionary<string, TargetZone> targetsById = new();
     private readonly List<PlacedModuleState> moduleStateBuffer = new();
+    private readonly List<float> activeEmitterAnglesBuffer = new(4);
     private readonly HashSet<(int, int, int)> usedEdges = new();
 
     private HexCoords? draggingModuleCoords;
@@ -27,6 +37,9 @@ public class OpticalBoardModel
     public int BuildVersion { get; private set; }
     public bool IsBuilt { get; private set; }
     public float CoreAngleDegrees { get; private set; }
+    public int UnlockedEmittersCount { get; private set; } = 1;
+    public int MutedEmitterMask { get; private set; }
+    public int ClearedRootsCount { get; private set; }
     public float UnitOuterRingRadius { get; private set; }
     public bool HasUnappliedChanges { get; private set; }
 
@@ -39,28 +52,24 @@ public class OpticalBoardModel
     public BeamTraceResult ActiveResult => activeResult;
     public BoardSchemeSnapshot ActiveScheme => activeScheme;
 
-    public bool Build(BoardConfigSO config)
+    public bool Build(BoardConfigSO config, int? unlockedEmittersOverride = null, int clearedRoots = 0)
     {
         ClearAll();
         Config = config;
         if (config == null) return false;
 
-        var gridRadius = config.GridRadius;
-        for (var q = -gridRadius; q <= gridRadius; q++)
-        {
-            var rMin = Mathf.Max(-gridRadius, -q - gridRadius);
-            var rMax = Mathf.Min(gridRadius, -q + gridRadius);
+        ClearedRootsCount = Mathf.Max(0, clearedRoots);
+        UnlockedEmittersCount = Mathf.Clamp(
+            unlockedEmittersOverride ?? config.DefaultUnlockedEmitters,
+            1,
+            EmitterRigOffsets.Length);
+        MutedEmitterMask = 0;
 
-            for (var r = rMin; r <= rMax; r++)
-            {
-                var coords = new HexCoords(q, r);
-                cells[coords] = ResolveCellType(coords, config.BlockInnerRing);
-            }
-        }
+        RebuildCellsAndOvergrown(config);
 
         var hexScale = Mathf.Max(1f, config.HexRadius);
         UnitOuterRingRadius = config.OuterRingRadius / hexScale;
-        CoreAngleDegrees = SnapAngle(config.InitialCoreAngle);
+        CoreAngleDegrees = SnapCoreAngle(config.InitialCoreAngle);
 
         BuildWalls(config, hexScale);
         BuildTargets(config, hexScale);
@@ -74,16 +83,86 @@ public class OpticalBoardModel
         return true;
     }
 
+    public bool SetUnlockedEmittersCount(int count)
+    {
+        if (!IsBuilt) return false;
+
+        var clamped = Mathf.Clamp(count, 1, EmitterRigOffsets.Length);
+        if (UnlockedEmittersCount == clamped) return false;
+
+        UnlockedEmittersCount = clamped;
+        MutedEmitterMask &= (1 << UnlockedEmittersCount) - 1;
+        RecalculateDraft();
+        return true;
+    }
+
+    public bool IsEmitterMuted(int emitterIndex)
+    {
+        if (emitterIndex < 0 || emitterIndex >= UnlockedEmittersCount)
+            return true;
+
+        return (MutedEmitterMask & (1 << emitterIndex)) != 0;
+    }
+
+    public bool ToggleEmitterMuted(int emitterIndex)
+    {
+        if (!IsBuilt || emitterIndex < 0 || emitterIndex >= UnlockedEmittersCount)
+            return false;
+
+        MutedEmitterMask ^= 1 << emitterIndex;
+        RecalculateDraft();
+        return true;
+    }
+
+    public bool SetClearedRootsCount(int clearedRoots)
+    {
+        if (!IsBuilt || Config == null) return false;
+
+        var clamped = Mathf.Max(0, clearedRoots);
+        if (ClearedRootsCount == clamped) return false;
+
+        ClearedRootsCount = clamped;
+        RebuildCellsAndOvergrown(Config);
+        BuildVersion++;
+        RecalculateDraft();
+        return true;
+    }
+
     public bool TryGetCellType(HexCoords coords, out HexCellType cellType) =>
         cells.TryGetValue(coords, out cellType);
 
     public bool TryGetPlacedModule(HexCoords coords, out PlacedModuleRecord record) =>
         placedModules.TryGetValue(coords, out record);
 
-    public bool CanPlaceModule(HexCoords coords) =>
-        cells.TryGetValue(coords, out var cellType)
-        && cellType == HexCellType.Buildable
-        && !placedModules.ContainsKey(coords);
+    public bool CanPlaceModule(HexCoords coords, OpticalModuleSO moduleData = null, HexCoords? ignoredCoords = null)
+    {
+        if (!cells.TryGetValue(coords, out var cellType) || cellType != HexCellType.Buildable)
+            return false;
+
+        if (placedModules.ContainsKey(coords) && (!ignoredCoords.HasValue || ignoredCoords.Value != coords))
+            return false;
+
+        if (moduleData != null && moduleData.DisallowAdjacentSameType)
+        {
+            foreach (var pair in placedModules)
+            {
+                if (ignoredCoords.HasValue && pair.Key == ignoredCoords.Value)
+                    continue;
+
+                if (draggingModuleCoords.HasValue && pair.Key == draggingModuleCoords.Value)
+                    continue;
+
+                if (pair.Value.ModuleData != null
+                    && pair.Value.ModuleData.ModuleType == moduleData.ModuleType
+                    && pair.Key.IsAdjacentTo(coords))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
 
     public bool TryGetTarget(string targetId, out TargetZone target)
     {
@@ -104,11 +183,35 @@ public class OpticalBoardModel
         return Config != null ? Config.DefaultTargetRequiredPower : 50f;
     }
 
+    public float CalculateTotalCondenserPower(BeamTraceResult traceResult)
+    {
+        if (traceResult == null) return 0f;
+
+        var total = 0f;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            var zone = targets[i];
+            if (zone.TargetType != OuterTargetType.LightCondenser) continue;
+
+            total += zone.GetEffectivePower(traceResult.GetTargetPower(zone.TargetId));
+        }
+
+        return total;
+    }
+
+    public int CalculatePureLightYield(BeamTraceResult traceResult)
+    {
+        if (Config == null || traceResult == null) return 0;
+
+        var effectivePower = CalculateTotalCondenserPower(traceResult);
+        return Mathf.RoundToInt(effectivePower * Config.PureLightPerPowerUnit);
+    }
+
     public bool SetCoreAngle(float angleDegrees)
     {
         if (!IsBuilt) return false;
 
-        var snapped = SnapAngle(angleDegrees);
+        var snapped = SnapCoreAngle(angleDegrees);
         if (Mathf.Approximately(CoreAngleDegrees, snapped)) return false;
 
         CoreAngleDegrees = snapped;
@@ -132,9 +235,9 @@ public class OpticalBoardModel
 
     public bool TryPlaceModule(HexCoords coords, OpticalModuleSO moduleData, int rotationStep)
     {
-        if (!IsBuilt || moduleData == null || !CanPlaceModule(coords)) return false;
+        if (!IsBuilt || moduleData == null || !CanPlaceModule(coords, moduleData)) return false;
 
-        placedModules[coords] = new PlacedModuleRecord(coords, moduleData, NormalizeRotationStep(rotationStep));
+        placedModules[coords] = new PlacedModuleRecord(coords, moduleData, moduleData.NormalizeRotationStep(rotationStep));
         RecalculateDraft();
         return true;
     }
@@ -143,7 +246,9 @@ public class OpticalBoardModel
     {
         if (!IsBuilt || !placedModules.TryGetValue(fromCoords, out var existing)) return false;
 
-        var normalizedRot = NormalizeRotationStep(rotationStep);
+        var normalizedRot = existing.ModuleData != null
+            ? existing.ModuleData.NormalizeRotationStep(rotationStep)
+            : NormalizeRotationStep(rotationStep);
 
         if (fromCoords == toCoords)
         {
@@ -153,7 +258,8 @@ public class OpticalBoardModel
             return true;
         }
 
-        if (!CanPlaceModule(toCoords)) return false;
+        if (!CanPlaceModule(toCoords, existing.ModuleData, ignoredCoords: fromCoords))
+            return false;
 
         draggingModuleCoords = null;
         placedModules.Remove(fromCoords);
@@ -165,8 +271,9 @@ public class OpticalBoardModel
     public bool TryRotateModule(HexCoords coords, int stepDelta)
     {
         if (!IsBuilt || !placedModules.TryGetValue(coords, out var existing)) return false;
+        if (existing.ModuleData == null || !existing.ModuleData.CanRotate) return false;
 
-        var nextStep = NormalizeRotationStep(existing.RotationStep + stepDelta);
+        var nextStep = existing.ModuleData.NormalizeRotationStep(existing.RotationStep + stepDelta);
         if (nextStep == existing.RotationStep) return false;
 
         placedModules[coords] = new PlacedModuleRecord(coords, existing.ModuleData, nextStep);
@@ -213,7 +320,7 @@ public class OpticalBoardModel
             RecalculateDraft();
         }
 
-        activeScheme.Capture(CoreAngleDegrees, placedModules);
+        activeScheme.Capture(CoreAngleDegrees, MutedEmitterMask, placedModules);
         isActiveSchemeInitialized = true;
         HasUnappliedChanges = false;
         activeResult.CopyFrom(draftResult);
@@ -222,17 +329,18 @@ public class OpticalBoardModel
 
     public bool CanRevertDraft() => IsBuilt && isActiveSchemeInitialized && HasUnappliedChanges;
 
-    public void SetDraftStateDirect(float coreAngleDegrees)
+    public void SetDraftStateDirect(float coreAngleDegrees, int mutedEmitterMask)
     {
         draggingModuleCoords = null;
-        CoreAngleDegrees = SnapAngle(coreAngleDegrees);
+        CoreAngleDegrees = SnapCoreAngle(coreAngleDegrees);
+        MutedEmitterMask = mutedEmitterMask & ((1 << UnlockedEmittersCount) - 1);
     }
 
     public bool TryPlaceModuleWithoutTrace(HexCoords coords, OpticalModuleSO moduleData, int rotationStep)
     {
-        if (!IsBuilt || moduleData == null || !CanPlaceModule(coords)) return false;
+        if (!IsBuilt || moduleData == null || !CanPlaceModule(coords, moduleData)) return false;
 
-        placedModules[coords] = new PlacedModuleRecord(coords, moduleData, NormalizeRotationStep(rotationStep));
+        placedModules[coords] = new PlacedModuleRecord(coords, moduleData, moduleData.NormalizeRotationStep(rotationStep));
         return true;
     }
 
@@ -241,23 +349,83 @@ public class OpticalBoardModel
         if (!IsBuilt || Config == null) return;
 
         BuildModuleStateBuffer();
+        BuildActiveEmitterAngles();
 
         tracer.Trace(
             Vector2.zero,
-            CoreAngleDegrees,
+            activeEmitterAnglesBuffer,
             Config.CoreBasePower,
             UnitOuterRingRadius,
             moduleStateBuffer,
             wallObstacles,
+            overgrownBlockers,
             targets,
             draftResult,
             Config.MaxBounces);
 
         HasUnappliedChanges = !isActiveSchemeInitialized
-            || !activeScheme.Matches(CoreAngleDegrees, placedModules, draggingModuleCoords.HasValue);
+            || !activeScheme.Matches(CoreAngleDegrees, MutedEmitterMask, placedModules, draggingModuleCoords.HasValue);
     }
 
-    public static int NormalizeRotationStep(int step) => ((step % 6) + 6) % 6;
+    public static int NormalizeRotationStep(int step, int stepCount = 6)
+    {
+        var count = Mathf.Max(1, stepCount);
+        return ((step % count) + count) % count;
+    }
+
+    public static float SnapCoreAngle(float angle)
+    {
+        var wrapped = Mathf.Repeat(angle, 360f);
+        return Mathf.Repeat(Mathf.Round(wrapped / 60f) * 60f, 360f);
+    }
+
+    private void RebuildCellsAndOvergrown(BoardConfigSO config)
+    {
+        cells.Clear();
+        overgrownBlockers.Clear();
+
+        var gridRadius = config.GridRadius;
+        for (var q = -gridRadius; q <= gridRadius; q++)
+        {
+            var rMin = Mathf.Max(-gridRadius, -q - gridRadius);
+            var rMax = Mathf.Min(gridRadius, -q + gridRadius);
+
+            for (var r = rMin; r <= rMax; r++)
+            {
+                var coords = new HexCoords(q, r);
+                cells[coords] = ResolveCellType(coords, config.BlockInnerRing);
+            }
+        }
+
+        var overgrownList = config.OvergrownCells;
+        if (overgrownList == null) return;
+
+        for (var i = 0; i < overgrownList.Count; i++)
+        {
+            var entry = overgrownList[i];
+            if (entry == null || ClearedRootsCount >= entry.UnlockAtClearedRoots) continue;
+            if (!cells.TryGetValue(entry.CellCoords, out var existingType) || existingType != HexCellType.Buildable)
+                continue;
+
+            cells[entry.CellCoords] = HexCellType.Overgrown;
+            if (entry.BlockBeams)
+                overgrownBlockers.Add(entry.CellCoords.ToLocalPosition(UnitHexRadius));
+        }
+    }
+
+    private void BuildActiveEmitterAngles()
+    {
+        activeEmitterAnglesBuffer.Clear();
+        var offsets = EmitterRigOffsets[Mathf.Clamp(UnlockedEmittersCount - 1, 0, EmitterRigOffsets.Length - 1)];
+
+        for (var i = 0; i < offsets.Length; i++)
+        {
+            if ((MutedEmitterMask & (1 << i)) != 0)
+                continue;
+
+            activeEmitterAnglesBuffer.Add(SnapCoreAngle(CoreAngleDegrees + offsets[i]));
+        }
+    }
 
     private void BuildWalls(BoardConfigSO config, float hexScale)
     {
@@ -268,8 +436,6 @@ public class OpticalBoardModel
         var totalLength = UnitHexRadius * config.WallLengthScale;
         var thickness = config.WallThickness / hexScale;
         var halfThickness = thickness * 0.5f;
-        var minGapMargin = 2f / hexScale;
-        var gapWidth = Mathf.Clamp(UnitHexRadius * config.SlitGapRatio, 0f, Mathf.Max(0f, totalLength - minGapMargin));
 
         for (var i = 0; i < wallConfigs.Count; i++)
         {
@@ -294,30 +460,13 @@ public class OpticalBoardModel
             var cellCenter = entry.CellCoords.ToLocalPosition(UnitHexRadius);
             var edgeCenter = cellCenter + normal * apothem;
 
-            if (entry.WallType == BoardWallType.Solid)
-            {
-                wallObstacles.Add(new WallSegmentObstacle(
-                    edgeCenter, tangent, normal, totalLength * 0.5f, halfThickness));
+            //на дискретной 60° сетке все стены глухие
+            wallObstacles.Add(new WallSegmentObstacle(
+                edgeCenter, tangent, normal, totalLength * 0.5f, halfThickness));
 
-                walls.Add(new BoardWallPlacement(
-                    entry.CellCoords, entry.Side, entry.WallType,
-                    edgeCenter, tangentAngleDeg, totalLength, 0f, 0f, thickness));
-            }
-            else
-            {
-                var pillarLength = (totalLength - gapWidth) * 0.5f;
-                var pillarHalfLength = pillarLength * 0.5f;
-                var pillarOffset = (gapWidth + pillarLength) * 0.5f;
-
-                wallObstacles.Add(new WallSegmentObstacle(
-                    edgeCenter - tangent * pillarOffset, tangent, normal, pillarHalfLength, halfThickness));
-                wallObstacles.Add(new WallSegmentObstacle(
-                    edgeCenter + tangent * pillarOffset, tangent, normal, pillarHalfLength, halfThickness));
-
-                walls.Add(new BoardWallPlacement(
-                    entry.CellCoords, entry.Side, entry.WallType,
-                    edgeCenter, tangentAngleDeg, totalLength, pillarLength, pillarOffset, thickness));
-            }
+            walls.Add(new BoardWallPlacement(
+                entry.CellCoords, entry.Side, BoardWallType.Solid,
+                edgeCenter, tangentAngleDeg, totalLength, 0f, 0f, thickness));
         }
     }
 
@@ -341,6 +490,7 @@ public class OpticalBoardModel
             var center = new Vector2(Mathf.Cos(angleRad), Mathf.Sin(angleRad)) * UnitOuterRingRadius;
             var unitHitRadius = entry.ResolveHitRadius(config.DefaultTargetHitRadius) / hexScale;
             var requiredPower = entry.ResolveRequiredPower(config.DefaultTargetRequiredPower);
+            var maxCapacity = entry.ResolveMaxPowerCapacity();
 
             var zone = new TargetZone(
                 entry.TargetId,
@@ -348,7 +498,8 @@ public class OpticalBoardModel
                 entry.TargetType,
                 center,
                 unitHitRadius,
-                requiredPower);
+                requiredPower,
+                maxCapacity);
 
             targets.Add(zone);
             targetsById[zone.TargetId] = zone;
@@ -368,7 +519,7 @@ public class OpticalBoardModel
             moduleStateBuffer.Add(new PlacedModuleState(
                 record.Coords,
                 record.Coords.ToLocalPosition(UnitHexRadius),
-                -record.RotationStep * 60f,
+                record.ModuleData.GetRotationAngle(record.RotationStep),
                 UnitHexRadius,
                 record.ModuleData));
         }
@@ -380,9 +531,11 @@ public class OpticalBoardModel
         placedModules.Clear();
         walls.Clear();
         wallObstacles.Clear();
+        overgrownBlockers.Clear();
         targets.Clear();
         targetsById.Clear();
         moduleStateBuffer.Clear();
+        activeEmitterAnglesBuffer.Clear();
         usedEdges.Clear();
         draftResult.Clear();
         activeResult.Clear();
@@ -415,6 +568,4 @@ public class OpticalBoardModel
 
         return HexCellType.Buildable;
     }
-
-    private static float SnapAngle(float angle) => Mathf.Repeat(Mathf.Round(angle), 360f);
 }

@@ -6,11 +6,16 @@ public class BoardSchemeSnapshot
     private readonly List<PlacedModuleRecord> modules = new();
 
     public float CoreAngleDegrees { get; private set; }
+    public int MutedEmitterMask { get; private set; }
     public IReadOnlyList<PlacedModuleRecord> Modules => modules;
 
-    public void Capture(float coreAngleDegrees, IReadOnlyDictionary<HexCoords, PlacedModuleRecord> placedModules)
+    public void Capture(
+        float coreAngleDegrees,
+        int mutedEmitterMask,
+        IReadOnlyDictionary<HexCoords, PlacedModuleRecord> placedModules)
     {
-        CoreAngleDegrees = SnapAngle(coreAngleDegrees);
+        CoreAngleDegrees = OpticalBoardModel.SnapCoreAngle(coreAngleDegrees);
+        MutedEmitterMask = mutedEmitterMask;
         modules.Clear();
 
         if (placedModules == null) return;
@@ -26,13 +31,17 @@ public class BoardSchemeSnapshot
 
     public bool Matches(
         float coreAngleDegrees,
+        int mutedEmitterMask,
         IReadOnlyDictionary<HexCoords, PlacedModuleRecord> placedModules,
         bool hasSuspendedModule = false)
     {
         if (hasSuspendedModule)
             return false;
 
-        if (!Mathf.Approximately(CoreAngleDegrees, SnapAngle(coreAngleDegrees)))
+        if (!Mathf.Approximately(CoreAngleDegrees, OpticalBoardModel.SnapCoreAngle(coreAngleDegrees)))
+            return false;
+
+        if (MutedEmitterMask != mutedEmitterMask)
             return false;
 
         if (placedModules == null)
@@ -53,6 +62,4 @@ public class BoardSchemeSnapshot
 
         return true;
     }
-
-    private static float SnapAngle(float angle) => Mathf.Repeat(Mathf.Round(angle), 360f);
 }

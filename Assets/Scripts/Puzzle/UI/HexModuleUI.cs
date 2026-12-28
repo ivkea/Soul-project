@@ -23,7 +23,9 @@ public class HexModuleUI : MonoBehaviour,
     public HexCoords Coords { get; private set; }
     public OpticalModuleSO ModuleData { get; private set; }
     public int RotationStep { get; private set; }
-    public float RotationAngle => -RotationStep * 60f;
+    public float RotationAngle => ModuleData != null
+        ? ModuleData.GetRotationAngle(RotationStep)
+        : -RotationStep * 60f;
     public bool IsPreview { get; private set; }
     public bool IsHiddenForDrag { get; private set; }
 
@@ -54,7 +56,9 @@ public class HexModuleUI : MonoBehaviour,
     public void Setup(OpticalModuleSO moduleData, int rotationStep = 0)
     {
         ModuleData = moduleData;
-        RotationStep = OpticalBoardModel.NormalizeRotationStep(rotationStep);
+        RotationStep = ModuleData != null
+            ? ModuleData.NormalizeRotationStep(rotationStep)
+            : OpticalBoardModel.NormalizeRotationStep(rotationStep);
 
         if (iconImage != null)
         {
@@ -77,7 +81,9 @@ public class HexModuleUI : MonoBehaviour,
     public void SetBoardPlacement(HexCoords coords, Vector2 boardLocalPosition, int rotationStep)
     {
         Coords = coords;
-        RotationStep = OpticalBoardModel.NormalizeRotationStep(rotationStep);
+        RotationStep = ModuleData != null
+            ? ModuleData.NormalizeRotationStep(rotationStep)
+            : OpticalBoardModel.NormalizeRotationStep(rotationStep);
 
         if (rectTransform != null)
         {
@@ -90,7 +96,9 @@ public class HexModuleUI : MonoBehaviour,
 
     public void SetRotationStep(int rotationStep)
     {
-        RotationStep = OpticalBoardModel.NormalizeRotationStep(rotationStep);
+        RotationStep = ModuleData != null
+            ? ModuleData.NormalizeRotationStep(rotationStep)
+            : OpticalBoardModel.NormalizeRotationStep(rotationStep);
         ApplyRotationVisual();
     }
 
