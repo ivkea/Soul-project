@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Mirror_SO
   m_EditorClassIdentifier: Assembly-CSharp::MirrorModuleSO
   displayName: "\u0417\u0435\u0440\u043A\u0430\u043B\u043E"
-  icon: {fileID: 21300000, guid: d19fd634b4805754fb4ecf622e51ddd3, type: 3}
-  iconRotationOffset: 90
+  icon: {fileID: 21300000, guid: aac2406dc0ecb3745a4706608e8b1e6c, type: 3}
+  iconRotationOffset: 0
   iconPivot: {x: 0.5, y: 0.5}
   halfLengthRatio: 0.5
   halfThicknessRatio: 0.08

@@ -130,8 +130,8 @@ MonoBehaviour:
   segmentB: {fileID: 3707715946568501620}
   segmentAImage: {fileID: 1931493428836430707}
   segmentBImage: {fileID: 2251490953699267181}
-  solidColor: {r: 0.16, g: 0.17, b: 0.21, a: 1}
-  slitColor: {r: 0.24, g: 0.26, b: 0.32, a: 1}
+  solidColor: {r: 0.1, g: 0.09, b: 0.12, a: 1}
+  slitColor: {r: 0.18, g: 0.16, b: 0.2, a: 1}
 --- !u!1 &8090162552443023970
 GameObject:
   m_ObjectHideFlags: 0

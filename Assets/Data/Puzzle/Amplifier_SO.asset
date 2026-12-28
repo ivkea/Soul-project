@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Amplifier_SO
   m_EditorClassIdentifier: Assembly-CSharp::AmplifierModuleSO
   displayName: "\u041B\u0438\u043D\u0437\u0430 (\xD71.5)"
-  icon: {fileID: -4863499486350791868, guid: 3eddb94af2db6074a915e63e0af74a08, type: 3}
+  icon: {fileID: 21300000, guid: bb7b6ec376462ed4583347e342b424a0, type: 3}
   iconRotationOffset: 0
   iconPivot: {x: 0.5, y: 0.5}
   hitRadiusRatio: 0.48

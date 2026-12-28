@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 772576356831933063}
   - component: {fileID: 2725322004438627132}
   - component: {fileID: 4222577561355405109}
+  - component: {fileID: 4265674968975797515}
   m_Layer: 5
   m_Name: StackText
   m_TagString: Untagged
@@ -110,7 +111,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.94, g: 0.89, b: 0.79, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -133,7 +134,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 1024
   m_textAlignment: 65535
@@ -172,6 +173,21 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4265674968975797515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3232707171859313304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.02, g: 0.02, b: 0.03, a: 0.92}
+  m_EffectDistance: {x: 1.5, y: -1.5}
+  m_UseGraphicAlpha: 1
 --- !u!1 &6693184833147285479
 GameObject:
   m_ObjectHideFlags: 0
@@ -250,10 +266,10 @@ MonoBehaviour:
   tilesContainer: {fileID: 4458400595331574298}
   iconImage: {fileID: 2560020987268297806}
   stackText: {fileID: 4222577561355405109}
-  tileSprite: {fileID: 0}
-  tileColor: {r: 0.28, g: 0.36, b: 0.44, a: 0.92}
-  iconPadding: 5
-  tileInset: 1
+  tileSprite: {fileID: 21300000, guid: e13c5a90d3fa9e841961898a42b267a1, type: 3}
+  tileColor: {r: 0.76, g: 0.65, b: 0.48, a: 0.38}
+  iconPadding: 6
+  tileInset: 3
 --- !u!1 &8051711670567789074
 GameObject:
   m_ObjectHideFlags: 0

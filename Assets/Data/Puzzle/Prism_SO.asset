@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Prism_SO
   m_EditorClassIdentifier: Assembly-CSharp::PrismModuleSO
   displayName: "\u041F\u0440\u0438\u0437\u043C\u0430"
-  icon: {fileID: 21300000, guid: 11993e61646bc3948be94519ccac11e5, type: 3}
-  iconRotationOffset: -90
-  iconPivot: {x: 0.5, y: 0.289}
+  icon: {fileID: 21300000, guid: a22cd2e85b5012a47a4c287d28c742d0, type: 3}
+  iconRotationOffset: 0
+  iconPivot: {x: 0.5, y: 0.5}
   radiusRatio: 0.58
   angleOffset: 0
   powerMultiplier: 1

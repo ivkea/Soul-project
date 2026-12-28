@@ -67,9 +67,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2135585597343286014, guid: d8084923e111c5841ae4cb82404b2de4, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9deac1dd47237194e843d28fab1687b2, type: 3}
   m_Type: 0
-  m_PreserveAspect: 1
+  m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -93,14 +93,10 @@ MonoBehaviour:
   backgroundImage: {fileID: 4016841652814263806}
   highlightImage: {fileID: 847287427511268378}
   roleLabel: {fileID: 0}
-  buildableColor: {r: 0.38679248, g: 0.3302332, b: 0.3302332, a: 1}
-  occupiedColor: {r: 0.8773585, g: 0.6351964, b: 0.16140087, a: 1}
-  coreColor: {r: 0.95, g: 0.78, b: 0.25, a: 1}
-  blockedColor: {r: 0.1934407, g: 0.21536858, b: 0.21698111, a: 1}
-  nightmareTargetColor: {r: 0.48027372, g: 0.23366857, b: 0.5566038, a: 1}
-  lightSourceTargetColor: {r: 0.23642753, g: 0.561538, b: 0.6509434, a: 1}
-  nightmarePoweredColor: {r: 0.88, g: 0.35, b: 1, a: 1}
-  lightSourcePoweredColor: {r: 0.45, g: 0.95, b: 1, a: 1}
+  buildableColor: {r: 0.42, g: 0.4, b: 0.44, a: 1}
+  coreColor: {r: 0.9, g: 0.68, b: 0.25, a: 1}
+  blockedColor: {r: 0.22, g: 0.22, b: 0.26, a: 0.94}
+  overgrownColor: {r: 0.24, g: 0.16, b: 0.28, a: 0.96}
 --- !u!1 &6971892970339960800
 GameObject:
   m_ObjectHideFlags: 0
@@ -159,14 +155,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.49056602, g: 0.49056602, b: 0.49056602, a: 0.6862745}
+  m_Color: {r: 0.96, g: 0.8, b: 0.4, a: 0.32}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2135585597343286014, guid: d8084923e111c5841ae4cb82404b2de4, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9deac1dd47237194e843d28fab1687b2, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
