@@ -26,15 +26,16 @@ MonoBehaviour:
   pureLightPerPowerUnit: 0.5
   outerTargets:
   - targetId: nightmare_1
-    displayName: "\u041A\u043E\u0448\u043C\u0430\u0440_1"
+    displayName: "\u041A\u043E\u0448\u043C\u0430\u0440"
     targetType: 0
     angleDegrees: 0
-    useDefaultRequiredPower: 1
+    useDefaultRequiredPower: 0
     customRequiredPower: 50
-    maxPowerCapacity: 120
+    maxPowerCapacity: 0
     customHitRadius: 0
   - targetId: condenser_1
-    displayName: "\u041A\u043E\u043D\u0434\u0435\u043D\u0441\u0430\u0442\u043E\u0440_1"
+    displayName: "\u041A\u043E\u043D\u0434\u0435\u043D\u0441\u0430\u0442\u043E\u0440
+      I"
     targetType: 1
     angleDegrees: 120
     useDefaultRequiredPower: 0
@@ -42,9 +43,10 @@ MonoBehaviour:
     maxPowerCapacity: 120
     customHitRadius: 0
   - targetId: condenser_2
-    displayName: "\u041A\u043E\u043D\u0434\u0435\u043D\u0441\u0430\u0442\u043E\u0440_2"
+    displayName: "\u041A\u043E\u043D\u0434\u0435\u043D\u0441\u0430\u0442\u043E\u0440
+      II"
     targetType: 1
-    angleDegrees: 120
+    angleDegrees: 240
     useDefaultRequiredPower: 0
     customRequiredPower: 80
     maxPowerCapacity: 240
@@ -62,4 +64,14 @@ MonoBehaviour:
       r: 0
     side: 1
     wallType: 1
-  overgrownCells: []
+  overgrownCells:
+  - cellCoords:
+      q: 2
+      r: -1
+    unlockAtClearedRoots: 1
+    blockBeams: 1
+  - cellCoords:
+      q: -2
+      r: 1
+    unlockAtClearedRoots: 2
+    blockBeams: 1
