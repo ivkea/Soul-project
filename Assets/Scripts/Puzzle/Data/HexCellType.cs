@@ -2,5 +2,6 @@
 {
     Buildable,
     Core,
-    Blocked
+    Blocked,
+    Overgrown
 }

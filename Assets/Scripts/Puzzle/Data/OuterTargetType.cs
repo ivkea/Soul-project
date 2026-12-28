@@ -1,4 +1,5 @@
 ﻿public enum OuterTargetType
 {
-    Nightmare
+    Nightmare = 0,
+    LightCondenser = 1
 }

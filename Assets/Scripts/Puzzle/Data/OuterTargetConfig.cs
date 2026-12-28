@@ -13,6 +13,9 @@ public class OuterTargetConfig
     [Min(1f)]
     [SerializeField] private float customRequiredPower = 50f;
     [Min(0f)]
+    [Tooltip("Потолок мощности для Конденсатора Света (0 = без ограничения).")]
+    [SerializeField] private float maxPowerCapacity = 120f;
+    [Min(0f)]
     [Tooltip("0 = использовать радиус приёма по умолчанию из BoardConfigSO.")]
     [SerializeField] private float customHitRadius = 0f;
 
@@ -26,4 +29,7 @@ public class OuterTargetConfig
 
     public float ResolveHitRadius(float defaultHitRadius) =>
         customHitRadius > 0f ? customHitRadius : defaultHitRadius;
+
+    public float ResolveMaxPowerCapacity() =>
+        targetType == OuterTargetType.LightCondenser ? Mathf.Max(0f, maxPowerCapacity) : 0f;
 }
